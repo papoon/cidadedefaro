@@ -151,6 +151,8 @@ Para perceber que páginas são mais usadas sem comprometer o objetivo de "sem t
 no site (`docs/ALERTAS.md` menciona explicitamente "Sem tracking" como critério de aceitação) —
 qualquer solução aqui tem de ser sem cookies e sem dados pessoais para não contradizer essa promessa.
 
+**Plano pronto (Cloudflare Web Analytics):** ver [PLANO_CLOUDFLARE_ANALYTICS.md](PLANO_CLOUDFLARE_ANALYTICS.md).
+
 ### 4.5 Formulário de reporte de problemas/sugestões
 **Esforço: Baixo** · Serviço externo gratuito (Formspree, Netlify Forms, ou simplesmente `mailto:`)
 
