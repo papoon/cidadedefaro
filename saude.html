@@ -34,7 +34,7 @@
     <!-- Security Headers -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <%- metaCommon %>
 </head>
@@ -125,6 +125,15 @@
             </div>
         </section>
 
+        <!-- Qualidade do ar e pólenes (src/data/ar-uv.js - Open-Meteo / CAMS) -->
+        <section class="service-card" aria-labelledby="air-title">
+            <h3 id="air-title"><span data-i18n="air.title">Qualidade do Ar e Pólenes</span></h3>
+            <p data-i18n="air.intro">Útil para quem tem asma, alergias ou problemas respiratórios.</p>
+            <div id="air-quality" class="live-data" aria-live="polite">
+                <p class="live-data-note" data-i18n="live_data.loading">A carregar…</p>
+            </div>
+        </section>
+
         <!-- Contactos de Emergência -->
         <section class="service-card">
             <h3 data-i18n="health.emergency_contacts_title">Contactos de Emergência</h3>
@@ -175,6 +184,7 @@
     <script type="module" src="src/vendor/leaflet.js"></script>
     
     <script type="module" src="src/data/farmacias.js"></script>
+    <script type="module" src="src/data/ar-uv.js"></script>
     <script>
         // Coordenadas dos serviços de saúde em Faro (excluindo farmácias, que serão carregadas do JSON)
         const servicosSaudeFixos = [

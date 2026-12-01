@@ -2357,5 +2357,76 @@
     "environment_desc": "Reciclagem e sustentabilidade",
     "seniors": "Faro para Idosos",
     "seniors_desc": "Apoios e serviços para seniores"
+  },
+  "live_data": {
+    "loading": "A carregar…",
+    "source_label": "Fonte:"
+  },
+  "sea": {
+    "title": "O Mar e o Sol Hoje",
+    "subtitle": "Estado do mar na Praia de Faro",
+    "waves": "Ondulação",
+    "wave_period": "(período de {s} s)",
+    "water_temp": "Temperatura da água",
+    "high_tide": "Próxima maré cheia",
+    "low_tide": "Próxima maré vazia",
+    "tide_today": "por volta das {time}",
+    "tide_tomorrow": "amanhã, por volta das {time}",
+    "tide_note": "Valores de modelo, indicativos. Não use para navegação.",
+    "unavailable": "Dados do mar indisponíveis de momento."
+  },
+  "uv": {
+    "title": "Índice UV",
+    "max_today": "Índice UV máximo hoje",
+    "now": "Índice UV agora",
+    "level_low": "Baixo",
+    "level_moderate": "Moderado",
+    "level_high": "Alto",
+    "level_very_high": "Muito alto",
+    "level_extreme": "Extremo",
+    "advice_low": "Não é preciso proteção especial.",
+    "advice_moderate": "Use protetor solar, óculos de sol e chapéu nas horas centrais do dia.",
+    "advice_high": "Proteção necessária: protetor solar FPS 30+, chapéu e sombra entre as 12h e as 16h.",
+    "advice_very_high": "Proteção reforçada: evite o sol entre as 11h e as 17h e proteja bem as crianças.",
+    "advice_extreme": "Evite a exposição ao sol nas horas centrais do dia. Proteja-se mesmo à sombra."
+  },
+  "air": {
+    "title": "Qualidade do Ar e Pólenes",
+    "intro": "Útil para quem tem asma, alergias ou problemas respiratórios.",
+    "aqi": "Qualidade do ar (índice europeu)",
+    "pm25": "Partículas finas PM2.5",
+    "pm10": "Partículas PM10",
+    "pollen": "Pólenes",
+    "pollen_grass": "Pólen de gramíneas",
+    "pollen_olive": "Pólen de oliveira",
+    "pollen_unit": "grãos/m³",
+    "pollen_none": "Sem pólen relevante no ar neste momento.",
+    "level_good": "Boa",
+    "level_fair": "Razoável",
+    "level_moderate": "Moderada",
+    "level_poor": "Má",
+    "level_very_poor": "Muito má",
+    "level_extremely_poor": "Extremamente má",
+    "note": "Valores de modelo (CAMS) para a zona de Faro.",
+    "unavailable": "Dados indisponíveis de momento."
+  },
+  "holidays": {
+    "badge": "Feriado",
+    "names": {
+      "new_year": "Ano Novo",
+      "good_friday": "Sexta-feira Santa",
+      "easter": "Páscoa",
+      "freedom_day": "Dia da Liberdade",
+      "labour_day": "Dia do Trabalhador",
+      "corpus_christi": "Corpo de Deus",
+      "portugal_day": "Dia de Portugal",
+      "assumption": "Assunção de Nossa Senhora",
+      "faro_day": "Dia da Cidade de Faro (feriado municipal)",
+      "republic_day": "Implantação da República",
+      "all_saints": "Dia de Todos os Santos",
+      "restoration": "Restauração da Independência",
+      "immaculate_conception": "Imaculada Conceição",
+      "christmas": "Natal"
+    }
   }
 }

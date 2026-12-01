@@ -83,6 +83,8 @@ A informação é compilada a partir de fontes públicas e abertas. Dados em tem
 | API/Fonte | Uso no site | URL |
 |-----------|-------------|-----|
 | 🌤️ **Open-Meteo** | Previsão do tempo (`src/data/tempo.js`) — licença CC BY 4.0 | [open-meteo.com](https://open-meteo.com) |
+| 🌊 **Open-Meteo Marine** | Ondulação, temperatura da água e marés indicativas em `praias.html` (`src/data/mar.js`) — licença CC BY 4.0 | [open-meteo.com](https://open-meteo.com/en/docs/marine-weather-api) |
+| ☀️ **Open-Meteo Air Quality (CAMS)** | Índice UV em `praias.html`, qualidade do ar e pólenes em `saude.html` (`src/data/ar-uv.js`) — licença CC BY 4.0 | [open-meteo.com](https://open-meteo.com/en/docs/air-quality-api) |
 | ⚠️ **IPMA** | Avisos meteorológicos para o distrito de Faro (`src/data/avisos-ipma.js`) — dados abertos do IPMA | [api.ipma.pt](https://api.ipma.pt) |
 | 🗺️ **OpenStreetMap / Overpass API** | Mapas e pontos de interesse (`src/data/mapa.js`); verificação de moradas, telefones e horários dos datasets em `assets/data/` — licença ODbL (© OpenStreetMap contributors) | [openstreetmap.org](https://www.openstreetmap.org) |
 | 📊 **INE** | População do concelho (Censos 2021) em `assets/data/municipio-faro.json` | [ine.pt](https://www.ine.pt) |

@@ -1,6 +1,6 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 const OFFLINE_URL_EN = './en/offline.html';
@@ -245,8 +245,10 @@ self.addEventListener('fetch', (event) => {
     }
     
     // Estratégia para APIs externas - Network Only (não cachear)
-    // (api.ipma.pt: avisos meteorológicos - nunca mostrar avisos antigos a partir da cache)
-    if (url.hostname === 'overpass-api.de' || url.hostname === 'api.ipma.pt') {
+    // (api.ipma.pt: avisos meteorológicos - nunca mostrar avisos antigos a partir da cache;
+    //  Open-Meteo Marine/Air Quality: mar, UV e ar - os widgets têm a sua própria cache com TTL)
+    const NETWORK_ONLY_HOSTS = ['overpass-api.de', 'api.ipma.pt', 'marine-api.open-meteo.com', 'air-quality-api.open-meteo.com'];
+    if (NETWORK_ONLY_HOSTS.includes(url.hostname)) {
         event.respondWith(fetch(request));
         return;
     }

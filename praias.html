@@ -34,7 +34,7 @@
     <!-- Security Headers -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
 
     <%- metaCommon %>
 </head>
@@ -95,6 +95,25 @@
         </section>
 
         <!-- Safety and water quality -->
+        <!-- Mar e sol hoje (src/data/mar.js, src/data/ar-uv.js - Open-Meteo) -->
+        <section class="service-card" aria-labelledby="sea-title">
+            <h3 id="sea-title"><span data-i18n="sea.title">O Mar e o Sol Hoje</span></h3>
+            <div class="live-data-grid">
+                <div>
+                    <h4 data-i18n="sea.subtitle">Estado do mar na Praia de Faro</h4>
+                    <div id="sea-conditions" class="live-data" aria-live="polite">
+                        <p class="live-data-note" data-i18n="live_data.loading">A carregar…</p>
+                    </div>
+                </div>
+                <div>
+                    <h4 data-i18n="uv.title">Índice UV</h4>
+                    <div id="uv-today" class="live-data" aria-live="polite">
+                        <p class="live-data-note" data-i18n="live_data.loading">A carregar…</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="service-card" aria-labelledby="safety-title">
             <h3 id="safety-title"><span data-i18n="beaches.safety_title">Segurança e Qualidade da Água</span></h3>
             <div class="service-info">
@@ -134,5 +153,7 @@
 
     <%- scriptsCommon %>
     <script type="module" src="src/data/barcos.js"></script>
+    <script type="module" src="src/data/mar.js"></script>
+    <script type="module" src="src/data/ar-uv.js"></script>
 </body>
 </html>

@@ -2357,5 +2357,76 @@
     "environment_desc": "Recycling and sustainability",
     "seniors": "Faro for Older People",
     "seniors_desc": "Support and services for older people"
+  },
+  "live_data": {
+    "loading": "Loading…",
+    "source_label": "Source:"
+  },
+  "sea": {
+    "title": "Sea and Sun Today",
+    "subtitle": "Sea conditions at Praia de Faro",
+    "waves": "Waves",
+    "wave_period": "({s} s period)",
+    "water_temp": "Water temperature",
+    "high_tide": "Next high tide",
+    "low_tide": "Next low tide",
+    "tide_today": "around {time}",
+    "tide_tomorrow": "tomorrow, around {time}",
+    "tide_note": "Model values, for guidance only. Not for navigation.",
+    "unavailable": "Sea data is unavailable right now."
+  },
+  "uv": {
+    "title": "UV Index",
+    "max_today": "Today's maximum UV index",
+    "now": "UV index now",
+    "level_low": "Low",
+    "level_moderate": "Moderate",
+    "level_high": "High",
+    "level_very_high": "Very high",
+    "level_extreme": "Extreme",
+    "advice_low": "No special protection needed.",
+    "advice_moderate": "Wear sunscreen, sunglasses and a hat around midday.",
+    "advice_high": "Protection needed: SPF 30+ sunscreen, a hat and shade between 12:00 and 16:00.",
+    "advice_very_high": "Extra protection: avoid the sun between 11:00 and 17:00 and keep children well covered.",
+    "advice_extreme": "Avoid sun exposure around midday. Protect yourself even in the shade."
+  },
+  "air": {
+    "title": "Air Quality and Pollen",
+    "intro": "Useful if you have asthma, allergies or breathing problems.",
+    "aqi": "Air quality (European index)",
+    "pm25": "Fine particles PM2.5",
+    "pm10": "Particles PM10",
+    "pollen": "Pollen",
+    "pollen_grass": "Grass pollen",
+    "pollen_olive": "Olive pollen",
+    "pollen_unit": "grains/m³",
+    "pollen_none": "No significant pollen in the air right now.",
+    "level_good": "Good",
+    "level_fair": "Fair",
+    "level_moderate": "Moderate",
+    "level_poor": "Poor",
+    "level_very_poor": "Very poor",
+    "level_extremely_poor": "Extremely poor",
+    "note": "Model values (CAMS) for the Faro area.",
+    "unavailable": "Data is unavailable right now."
+  },
+  "holidays": {
+    "badge": "Public holiday",
+    "names": {
+      "new_year": "New Year's Day",
+      "good_friday": "Good Friday",
+      "easter": "Easter Sunday",
+      "freedom_day": "Freedom Day",
+      "labour_day": "Labour Day",
+      "corpus_christi": "Corpus Christi",
+      "portugal_day": "Portugal Day",
+      "assumption": "Assumption Day",
+      "faro_day": "Faro City Day (municipal holiday)",
+      "republic_day": "Republic Day",
+      "all_saints": "All Saints' Day",
+      "restoration": "Restoration of Independence",
+      "immaculate_conception": "Immaculate Conception",
+      "christmas": "Christmas Day"
+    }
   }
 }
