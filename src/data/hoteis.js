@@ -1,4 +1,5 @@
 // hoteis.js - Sistema de listagem e filtros de hotéis e alojamento
+import { siteUrl } from '../utils/site-root.js';
 
 /**
  * Classe para gerir hotéis e alojamentos
@@ -22,7 +23,7 @@ class HoteisManager {
      */
     async loadHoteis() {
         try {
-            const response = await fetch('assets/data/hoteis.json');
+            const response = await fetch(siteUrl('assets/data/hoteis.json'));
             if (!response.ok) {
                 throw new Error('Erro ao carregar dados dos hotéis');
             }

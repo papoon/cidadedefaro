@@ -1,4 +1,5 @@
 // farmacias.js - Sistema de carregamento dinâmico de farmácias
+import { siteUrl } from '../utils/site-root.js';
 
 /**
  * Classe para gerir farmácias
@@ -13,7 +14,7 @@ class FarmaciasManager {
      */
     async loadFarmacias() {
         try {
-            const response = await fetch('assets/data/farmacias.json');
+            const response = await fetch(siteUrl('assets/data/farmacias.json'));
             if (!response.ok) {
                 throw new Error('Erro ao carregar dados das farmácias');
             }

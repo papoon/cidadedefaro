@@ -1,8 +1,9 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
+const OFFLINE_URL_EN = './en/offline.html';
 
 // Cache não-versionado (não apagado no 'activate') que guarda que alertas já
 // geraram uma notificação via periodicsync, para não notificar duplicado
@@ -20,9 +21,12 @@ const ALERTS_URL = './assets/data/alertas.json';
 // previsíveis aqui. Em vez disso, a estratégia "Cache First" no fetch
 // handler abaixo (para .css/.js/.json) cacheia os bundles reais assim que
 // cada página é visitada.
+// As versões inglesas (build-en.mjs) vivem em ./en/ com o mesmo nome de ficheiro.
 const PRECACHE_URLS = [
     './index.html',
-    './offline.html'
+    './offline.html',
+    './en/index.html',
+    './en/offline.html'
 ];
 
 // Páginas HTML para cache
@@ -46,7 +50,26 @@ const HTML_PAGES = [
     './idosos.html',
     './frases-uteis.html',
     './sobre-projeto.html',
-    './demo-alertas.html'
+    './demo-alertas.html',
+    './en/transportes.html',
+    './en/chegar-a-faro.html',
+    './en/saude.html',
+    './en/saude-onde-ir-agora.html',
+    './en/ambiente.html',
+    './en/lazer.html',
+    './en/praias.html',
+    './en/restaurantes.html',
+    './en/hoteis.html',
+    './en/oque-fazer-hoje.html',
+    './en/mapa.html',
+    './en/problemas-frequentes.html',
+    './en/viver-em-faro.html',
+    './en/mobilidade.html',
+    './en/historia-faro.html',
+    './en/favoritos.html',
+    './en/idosos.html',
+    './en/frases-uteis.html',
+    './en/sobre-projeto.html'
 ];
 
 // Dados JSON
@@ -139,8 +162,9 @@ self.addEventListener('fetch', (event) => {
                         if (cachedResponse) {
                             return cachedResponse;
                         }
-                        // Se não tiver no cache, mostrar página offline
-                        return caches.match(OFFLINE_URL);
+                        // Se não tiver no cache, mostrar página offline (na língua da página)
+                        const isEnglish = url.pathname.startsWith('/en/');
+                        return caches.match(isEnglish ? OFFLINE_URL_EN : OFFLINE_URL);
                     });
                 })
         );

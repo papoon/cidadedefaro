@@ -1,5 +1,6 @@
 // PWA Install Prompt Module
 // Handles the display of PWA installation prompt on mobile devices
+import { siteUrl } from './site-root.js';
 
 let deferredPrompt = null;
 
@@ -41,7 +42,7 @@ function createInstallModal() {
             <div class="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" aria-describedby="pwa-modal-desc">
                 <div class="pwa-install-header">
                     <div class="pwa-install-icon">
-                        <img src="./assets/branding/pwa/icon-192x192.png" alt="Faro Formoso">
+                        <img src="${siteUrl('assets/branding/pwa/icon-192x192.png')}" alt="Faro Formoso">
                     </div>
                     <div class="pwa-install-title-group">
                         <h2 id="pwa-modal-title" data-i18n="pwa_install.modal_title">Instalar Faro Formoso</h2>
@@ -87,7 +88,7 @@ function createInstallModal() {
             <div class="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" aria-describedby="pwa-modal-desc">
                 <div class="pwa-install-header">
                     <div class="pwa-install-icon">
-                        <img src="./assets/branding/pwa/icon-192x192.png" alt="Faro Formoso">
+                        <img src="${siteUrl('assets/branding/pwa/icon-192x192.png')}" alt="Faro Formoso">
                     </div>
                     <div class="pwa-install-title-group">
                         <h2 id="pwa-modal-title" data-i18n="pwa_install.modal_title">Instalar Faro Formoso</h2>

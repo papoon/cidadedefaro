@@ -11,6 +11,7 @@
 //      app fechada (ver o handler 'periodicsync' em sw.js).
 // Não há entrega garantida com a app totalmente fechada em todos os
 // navegadores - ver docs/ALERTAS.md para detalhes e limitações.
+import { siteUrl } from './site-root.js';
 
 (function () {
     'use strict';
@@ -60,10 +61,10 @@
             const registration = await navigator.serviceWorker.ready;
             await registration.showNotification(title, {
                 body,
-                icon: './assets/branding/pwa/icon-192x192.png',
-                badge: './assets/branding/pwa/icon-192x192.png',
+                icon: siteUrl('assets/branding/pwa/icon-192x192.png'),
+                badge: siteUrl('assets/branding/pwa/icon-192x192.png'),
                 tag: alerta.id,
-                data: { url: './index.html' }
+                data: { url: siteUrl('index.html') }
             });
         } catch (error) {
             console.error('Erro ao mostrar notificação:', error);

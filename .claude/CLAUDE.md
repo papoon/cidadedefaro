@@ -17,7 +17,8 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
 
 ## Structure
 
-- `*.html` at repo root — one file per page (index, transportes, saude, ambiente, lazer, restaurantes, hoteis, mobilidade, etc.), each listed in `htmlPages` in `vite.config.js`
+- `*.html` at repo root — one file per page (index, transportes, saude, ambiente, lazer, restaurantes, hoteis, mobilidade, etc.), each listed in `htmlPages` in `scripts/pages.mjs`
+  (shared by `vite.config.js`, `scripts/build-en.mjs` and `scripts/check-site.mjs`)
 - `src/core/` — app bootstrap
 - `src/data/` — static data modules (e.g. `mapa.js`, `restaurantes.js`, `hoteis.js`, `mobilidade.js`, `farmacias.js`, `dados-api.js`)
 - `src/ui/` — UI behavior (accessibility, alerts, UX helpers, voice navigation)
@@ -28,7 +29,7 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
 
 ## Conventions
 
-- New pages must be added to the `htmlPages` array in `vite.config.js` or they won't be built.
+- New pages must be added to the `htmlPages` array in `scripts/pages.mjs` or they won't be built.
 - Shared header/nav/footer/meta live in `src/partials/*.html` — edit there, not per-page, to change site-wide chrome.
   New scripts common to all pages go in `src/partials/scripts-common.html`; new global stylesheets go in
   `src/partials/meta-common.html`. Never add a manual `<script>`/`<link>` for something already included via
@@ -43,13 +44,32 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
 - Keep the site fully static — no backend/server-side logic. Data comes from public/open APIs and sources listed in the root [README.md](../README.md).
 - Respect accessibility (WCAG) and dark-mode support already present in `src/ui/accessibility.js` and site-wide styles.
 - Newer pages have gone in without being linked from `src/partials/navigation.html` and without a `sitemap.xml`
-  entry (e.g. `saude-onde-ir-agora.html`) — when adding a page, add both, not just the `vite.config.js` entry.
+  entry (e.g. `saude-onde-ir-agora.html`) — when adding a page, add both, not just the `scripts/pages.mjs` entry.
+  `npm run check` lists everything a new page still needs (sitemap PT + `/en/`, hreflang, `sw.js`, meta keys).
+
+## English pages are static HTML under `/en/`, generated after the Vite build
+
+- `npm run build` = `vite build && node scripts/build-en.mjs`. The post-build step reads each `dist/<page>.html`,
+  translates it with `src/intl/apply-translations.js` (the same code the browser uses) and writes
+  `dist/en/<page>.html` with its own canonical, `og:locale` and language switcher. It also sets
+  `<html data-static-lang data-root>` on both versions. `/en/` exists only in `dist/`; `npm run dev` keeps
+  translating in the browser (`?lang=en`).
+- Only content with `data-i18n` is translated in `/en/`. Text in `<main>` without it stays Portuguese; the build
+  prints a per-page count (`node scripts/build-en.mjs --verbose` lists it after a `vite build`).
+- Every page's `<head>` needs `hreflang` `pt`/`en`/`x-default` pointing at `/page.html` and `/en/page.html`, and
+  `data-i18n` + `data-i18n-attr="content"` on `description`, `og:title`/`og:description` and the `twitter:*`
+  equivalents (keys `meta.<page_slug>.*`). Never link `?lang=` — it now only redirects.
+- Runtime paths in JS (`fetch('assets/...')`, the SW URL, icons) must go through `siteUrl()` from
+  `src/utils/site-root.js`; a bare relative path 404s from `/en/`. Links between pages stay relative on purpose
+  (inside `/en/` they lead to the English pages).
+- `sitemap.xml` has two `<url>` entries per page (PT and `/en/`), each with the three alternates.
+- `sw.js` lists both `./page.html` and `./en/page.html`.
 
 ## The build actually bundles and hashes JS/CSS — don't assume it doesn't
 
 This tripped up a prior session badly, so it's spelled out explicitly:
 
-- `vite.config.js` builds a real multi-page Rollup app (`rollupOptions.input` = every page in `htmlPages`).
+- `vite.config.js` builds a real multi-page Rollup app (`rollupOptions.input` = every page in `htmlPages`, from `scripts/pages.mjs`).
   Any `<script src="src/...">` or `<link href="assets/styles/...">` referenced **from an HTML entry page** gets
   bundled and renamed to a content-hashed file under `dist/assets/` (e.g. `assets/main-<hash>.js`,
   `assets/mapa-<hash>.js`, `assets/main-<hash>.css`). The built HTML is rewritten to point at these hashed files.

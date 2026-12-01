@@ -3,6 +3,119 @@
     "title": "Faro Formoso",
     "description": "Faro Formoso — viver, descobrir e participar na cidade. Guia completo para viver e visitar Faro - informações sobre transportes, saúde, ambiente e lazer na cidade"
   },
+  "meta": {
+    "ambiente": {
+      "description": "Informações sobre ambiente e sustentabilidade em Faro: reciclagem, ecopontos, espaços verdes, parques e iniciativas ambientais na cidade.",
+      "og_title": "Ambiente e Reciclagem em Faro - Sustentabilidade e Espaços Verdes",
+      "og_description": "Informações sobre ambiente e sustentabilidade em Faro: reciclagem, ecopontos, espaços verdes, parques e iniciativas ambientais na cidade."
+    },
+    "chegar_a_faro": {
+      "description": "Como ir do Aeroporto de Faro ao centro: autocarro 16, táxi, Uber/Bolt, comboio e autocarros para o resto do Algarve. Dicas para quem aterra à noite.",
+      "og_title": "Chegar a Faro: do aeroporto ao centro",
+      "og_description": "Autocarro 16, táxi, TVDE, comboio e autocarros regionais — e o que fazer se aterrar à noite."
+    },
+    "declaracao_acessibilidade": {
+      "og_title": "Declaração de Acessibilidade - Faro Formoso",
+      "og_description": "Declaração de acessibilidade do Faro Formoso: estado de conformidade com as WCAG 2.1, funcionalidades, limitações conhecidas e contacto."
+    },
+    "favoritos": {
+      "description": "Seus locais e páginas favoritos salvos no Faro Formoso. Acesso rápido aos seus conteúdos preferidos."
+    },
+    "frases_uteis": {
+      "description": "Frases úteis em português de Portugal, com tradução inglesa e pronúncia: farmácia, médico, restaurante, transportes, emergências e serviços.",
+      "og_title": "Frases úteis em português (com pronúncia)",
+      "og_description": "Português de Portugal para farmácia, médico, restaurante, transportes e emergências."
+    },
+    "historia_faro": {
+      "description": "Descubra a rica história de Faro desde os tempos romanos até à atualidade. Cronologia completa, monumentos históricos e património da cidade.",
+      "og_title": "História de Faro - Cronologia e Património Histórico",
+      "og_description": "Descubra a rica história de Faro desde os tempos romanos até à atualidade. Cronologia completa, monumentos históricos e património da cidade."
+    },
+    "hoteis": {
+      "description": "Encontre uma seleção de hotéis, hostels e alojamentos em Faro. Guia completo de acomodações para todos os orçamentos no Algarve.",
+      "og_title": "Onde Ficar em Faro - Hotéis, Hostels e Alojamento",
+      "og_description": "Encontre uma seleção de hotéis, hostels e alojamentos em Faro. Guia completo de acomodações para todos os orçamentos no Algarve."
+    },
+    "idosos": {
+      "description": "Informação para a população sénior de Faro: apoios sociais, centros de dia, transporte, contactos úteis e atividades. Guia acessível e claro.",
+      "og_title": "Faro para Idosos - Apoio, Serviços e Atividades",
+      "og_description": "Informação para a população sénior de Faro: apoios sociais, centros de dia, transporte, contactos úteis e atividades."
+    },
+    "index": {
+      "og_title": "Faro Formoso - Viver, Descobrir e Participar na Cidade de Faro, Portugal",
+      "og_description": "Faro Formoso — viver, descobrir e participar na cidade. Guia completo com informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilíngue."
+    },
+    "lazer": {
+      "description": "Descubra o melhor de Faro: cultura, turismo, museus, teatros, praias, eventos e atividades de lazer na cidade. Guia completo de pontos turísticos.",
+      "og_title": "Lazer e Cultura em Faro - Turismo, Museus e Eventos",
+      "og_description": "Descubra o melhor de Faro: cultura, turismo, museus, teatros, praias, eventos e atividades de lazer na cidade."
+    },
+    "mapa": {
+      "description": "Mapa interativo de Faro com pontos de interesse, serviços, transportes e atrações turísticas. Explore a cidade com nosso mapa detalhado.",
+      "og_title": "Mapa Interativo de Faro - Explore a Cidade",
+      "og_description": "Mapa interativo de Faro com pontos de interesse, serviços, transportes e atrações turísticas."
+    },
+    "mobilidade": {
+      "description": "Mobilidade em Faro: simulador de tempos de deslocação a pé, de bicicleta e de carro, e informação sobre estacionamento na cidade.",
+      "og_title": "Mobilidade em Faro - Tempos de Deslocação e Estacionamento",
+      "og_description": "Mobilidade em Faro: simulador de tempos de deslocação e informação sobre estacionamento na cidade."
+    },
+    "offline": {
+      "description": "Página offline do Faro Formoso. Esta página é exibida quando não há conexão à internet."
+    },
+    "oque_fazer_hoje": {
+      "description": "Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade e no Algarve.",
+      "og_title": "O que fazer hoje em Faro - Eventos e Atividades",
+      "og_description": "Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade."
+    },
+    "politica_privacidade": {
+      "og_title": "Política de Privacidade - Faro Formoso",
+      "og_description": "Política de privacidade do Faro Formoso. Como tratamos seus dados e protegemos sua privacidade."
+    },
+    "praias": {
+      "description": "Como ir às praias e ilhas de Faro: horários dos barcos para a Ilha do Farol e Culatra, último barco de regresso, Ilha Deserta, autocarro para a Praia de Faro e praia acessível.",
+      "og_title": "Praias e Ilhas de Faro: barcos e horários",
+      "og_description": "Horários dos barcos para a Ilha do Farol e Culatra, último regresso, Ilha Deserta e como chegar à Praia de Faro."
+    },
+    "problemas_frequentes": {
+      "description": "Perguntas frequentes e soluções para problemas urbanos em Faro. Saiba como resolver questões comuns relacionadas com serviços municipais e vida na cidade.",
+      "og_title": "Problemas Frequentes em Faro - FAQ e Soluções",
+      "og_description": "Perguntas frequentes e soluções para problemas urbanos em Faro."
+    },
+    "restaurantes": {
+      "description": "Descubra uma seleção de restaurantes, cafés e pastelarias em Faro. Guia completo com opções de gastronomia portuguesa, internacional e especialidades locais.",
+      "og_title": "Onde Comer em Faro - Restaurantes, Cafés e Pastelarias",
+      "og_description": "Descubra uma seleção de restaurantes, cafés e pastelarias em Faro. Guia completo com opções de gastronomia portuguesa, internacional e especialidades locais."
+    },
+    "saude_onde_ir_agora": {
+      "description": "Precisa de cuidados de saúde imediatos em Faro? Encontre rapidamente urgências, SNS 24, centros de saúde abertos e farmácias de serviço.",
+      "og_title": "Saúde: Onde Ir Agora - Faro",
+      "og_description": "Acesso rápido a informações de saúde essenciais: urgências, SNS 24, centros de saúde e farmácias de serviço em Faro."
+    },
+    "saude": {
+      "description": "Informações sobre serviços de saúde em Faro: centros de saúde, hospitais, farmácias de serviço, clínicas e cuidados médicos. Guia completo e atualizado.",
+      "og_title": "Saúde em Faro - Centros de Saúde, Hospitais e Farmácias",
+      "og_description": "Informações sobre serviços de saúde em Faro: centros de saúde, hospitais, farmácias de serviço, clínicas e cuidados médicos."
+    },
+    "sobre_projeto": {
+      "og_title": "Sobre o Projeto - Faro Formoso",
+      "og_description": "Conheça o Faro Formoso: projeto comunitário e independente, tecnologias utilizadas, APIs integradas e objetivo social."
+    },
+    "termos_condicoes": {
+      "og_title": "Termos e Condições - Faro Formoso",
+      "og_description": "Termos e condições de utilização do Faro Formoso."
+    },
+    "transportes": {
+      "description": "Como se deslocar à noite em Faro: últimos autocarros da Próximo, táxis, TVDE (Uber, Bolt), caminhos seguros e contactos de emergência.",
+      "og_title": "Transportes Noturnos em Faro - Autocarros, Táxis e TVDE",
+      "og_description": "Como se deslocar à noite em Faro: últimos autocarros, táxis, TVDE e caminhos seguros."
+    },
+    "viver_em_faro": {
+      "description": "Guia completo para viver em Faro: informações essenciais para novos residentes, custo de vida, serviços públicos, documentação e integração na cidade.",
+      "og_title": "Viver em Faro - Guia Essencial para Novos Residentes",
+      "og_description": "Guia completo para viver em Faro: informações essenciais para novos residentes, custo de vida, serviços públicos, documentação e integração na cidade."
+    }
+  },
   "nav": {
     "home": "Início",
     "transport": "Transportes",
@@ -175,7 +288,8 @@
     "contact_support_link": "Fazer uma doação voluntária",
     "api_meteo_desc": "Previsão do tempo para Faro, através de uma API aberta e gratuita.",
     "api_ine_desc": "Dados de população do concelho (Censos 2021).",
-    "api_official_desc": "Câmara Municipal de Faro, gov.pt / ePortugal, SNS, VisitPortugal e entidades como a FAGAR, consultadas para verificar contactos e moradas."
+    "api_official_desc": "Câmara Municipal de Faro, gov.pt / ePortugal, SNS, VisitPortugal e entidades como a FAGAR, consultadas para verificar contactos e moradas.",
+    "official_sources_title": "Fontes oficiais"
   },
   "privacy": {
     "hero_title": "Política de Privacidade",
@@ -332,7 +446,15 @@
     "map_services_title": "Mapa de Serviços de Saúde",
     "note_emergency": "Nota importante: Em caso de emergência médica grave, ligue sempre para o 112.",
     "hospital_name": "Unidade Local de Saúde do Algarve – Hospital de Faro",
-    "show_less_pharmacies": "Ver menos farmácias"
+    "show_less_pharmacies": "Ver menos farmácias",
+    "available_24h": "Disponível 24 horas",
+    "hospital_services": "Urgências gerais, cirurgia, medicina interna, pediatria, obstetrícia, e outras especialidades",
+    "emergency_call_prefix": "Em caso de emergência médica grave, ligue sempre para o",
+    "general_emergency": "Emergência Geral",
+    "see_all_emergency": "Ver Todos os Contactos de Emergência",
+    "see_all_emergency_desc": "Acesso rápido a urgências, centros de saúde, farmácias de serviço e mais informações detalhadas.",
+    "services_map_title": "Mapa de Serviços de Saúde",
+    "sns24_available": "A <strong>SNS 24 (808 24 24 24)</strong> está disponível 24 horas para aconselhamento de saúde não urgente."
   },
   "transport": {
     "hero_title": "Transportes Noturnos em Faro",
@@ -423,7 +545,9 @@
     "fagar_24h": "linha 24h: 808 289 808",
     "bin_blue": "Papelão Azul",
     "bin_green": "Vidrão Verde",
-    "bin_red": "Pilhão Vermelho"
+    "bin_red": "Pilhão Vermelho",
+    "link_fagar": "FAGAR – Faro, Gestão de Águas e Resíduos",
+    "link_algar": "ALGAR – Valorização e Tratamento de Resíduos"
   },
   "faq": {
     "hero_title": "FAQ da Cidade - Perguntas Frequentes",
@@ -434,7 +558,33 @@
     "where_to_ask_help": "Onde pedir ajuda e apoio?",
     "health_help": "Onde obter cuidados de saúde?",
     "hero_description": "Respostas rápidas para as perguntas mais comuns sobre serviços e problemas urbanos em Faro. Saiba onde tratar, onde reclamar e onde pedir ajuda.",
-    "urban_problems_title": "Problemas Urbanos Específicos"
+    "urban_problems_title": "Problemas Urbanos Específicos",
+    "contact_citizen_card": "Loja de Cidadão de Faro (Mercado Municipal, Largo Dr. Francisco Sá Carneiro, piso 1) | 300 003 990",
+    "contact_driving_licence": "IMT – balcão na Loja de Cidadão; delegação na Rua Aboim Ascensão, 10/14 | 210 488 488",
+    "contact_social_security": "Rua Pintor Carlos Porfírio, 35 e balcão na Loja de Cidadão | 300 502 502",
+    "contact_tax": "Serviço de Finanças de Faro (Mercado Municipal, piso 1) | 289 895 100",
+    "contact_council": "Câmara Municipal de Faro | 289 870 870",
+    "complaints_any_business": "Para qualquer estabelecimento comercial",
+    "contact_urban_problems": "Câmara Municipal | 289 870 870 | geral@cm-faro.pt · Iluminação pública: E-REDES 800 506 506",
+    "contact_parking": "Polícia Municipal (via Câmara Municipal) | 289 870 870",
+    "contact_noise": "PSP | 289 078 100 ou 112",
+    "contact_water": "FAGAR | 289 860 900 · avarias de água 962 800 111",
+    "contact_electricity": "E-REDES (avarias) | 800 506 506",
+    "contact_gas": "Operador respetivo (consultar contrato)",
+    "contact_health_centre_appointments": "Consultas programadas – contacte a sua USF (ver página Saúde)",
+    "contact_health_centre": "contacte a sua USF (ver página Saúde)",
+    "contact_sos_voz_amiga": "213 544 545 (apoio emocional)",
+    "contacts_at": "contactos em",
+    "contact_hospital": "Serviço de Urgência 24h | 289 891 100",
+    "check_at": "Consultar em",
+    "potholes_title": "Buracos nas Estradas",
+    "rubbish_title": "Lixo Fora do Horário",
+    "rubbish_household": "Recolha pela FAGAR – consulte os horários de deposição em fagar.pt",
+    "rubbish_recycling": "Disponível 24h, pode depositar a qualquer hora",
+    "rubbish_bulky": "Apenas com marcação prévia",
+    "street_lighting_title": "Iluminação Pública",
+    "parking_title": "Estacionamento",
+    "general_info_title": "Informações Gerais"
   },
   "activities": {
     "hero_title": "O que fazer hoje em Faro",
@@ -463,7 +613,28 @@
     "events_intro": "Faro tem um calendário cultural rico, com eventos tradicionais, festivais de música, gastronomia e celebrações religiosas ao longo de todo o ano.",
     "events_agenda": "<strong>Agenda Cultural:</strong> Consulte a agenda cultural completa no site da Câmara Municipal de Faro ou no posto de turismo para datas exatas e programação detalhada dos eventos.",
     "other_activities_title": "Outras Atividades de Lazer",
-    "tourist_info_title": "Informações Turísticas"
+    "tourist_info_title": "Informações Turísticas",
+    "beach_faro_desc": "A praia mais próxima da cidade, localizada na Península do Ancão. Extensa faixa de areia dourada com excelentes infraestruturas.",
+    "beach_deserta_desc": "Também chamada Ilha da Barreta, onde fica o Cabo de Santa Maria, o ponto mais a sul de Portugal continental. Quilómetros de praia virgem. Acessível apenas por barco, perfeita para quem procura tranquilidade e natureza intocada.",
+    "beach_culatra_desc": "Ilha-barreira com os núcleos piscatórios da Culatra, Farol e Hangares. No Farol fica o Farol de Santa Maria, perto do ponto mais a sul de Portugal continental (Cabo de Santa Maria, na Ilha da Barreta/Deserta).",
+    "event_carnival": "Carnaval de Faro",
+    "month_feb_mar": "Fevereiro/Março",
+    "event_carnival_desc": "Desfile de carros alegóricos e grupos carnavalescos pelas ruas da cidade. Música, dança e muita animação.",
+    "event_holy_week": "Semana Santa",
+    "month_mar_apr": "Março/Abril",
+    "event_holy_week_desc": "Procissões religiosas tradicionais, como a Procissão do Senhor dos Passos.",
+    "month_aug": "Agosto",
+    "event_ria_formosa_desc": "Festival de marisco e gastronomia do mar no Largo de São Francisco, com concertos todas as noites.",
+    "month_oct": "Outubro",
+    "event_santa_iria_desc": "Uma das feiras mais antigas e populares do Algarve, com diversões, artesanato, gastronomia e concertos durante cerca de dez dias.",
+    "month_sep": "Setembro",
+    "event_festival_f_desc": "Festival de música portuguesa com vários palcos espalhados pela Cidade Velha. Entrada com bilhete.",
+    "event_moto": "Concentração Internacional de Motos de Faro",
+    "month_jul": "Julho",
+    "event_moto_desc": "Organizada pelo Moto Clube de Faro no Vale das Almas, reúne milhares de motociclistas, com concertos.",
+    "event_christmas": "Mercado de Natal",
+    "month_dec": "Dezembro",
+    "event_christmas_desc": "Mercado natalício com produtos artesanais, gastronomia típica e decorações festivas."
   },
   "restaurants": {
     "page_title": "Onde Comer em Faro",
@@ -549,7 +720,81 @@
     "zones_title": "Zonas da Cidade",
     "zones_intro": "Faro é dividida em várias zonas, cada uma com características próprias. Conheça as principais áreas:",
     "zones_tip": "<strong>Dica de Escolha:</strong> Visite diferentes zonas antes de decidir onde morar. Considere a proximidade ao trabalho, transportes e serviços que são importantes para si.",
-    "additional_info_title": "Informações Úteis Adicionais"
+    "additional_info_title": "Informações Úteis Adicionais",
+    "bus_operator": "Próximo - Transportes Urbanos de Faro",
+    "bus_tickets": "A bordo (incluindo pagamento contactless) ou com cartão recarregável",
+    "bus_price": "Consulte o tarifário em vigor em proximo.pt",
+    "bus_pass": "Disponível para utilizadores frequentes, com preço reduzido pelo programa de redução tarifária (PART) da AMAL",
+    "bus_timetables_at": "Consulte horários em",
+    "train_station": "Liga Faro a outras cidades do Algarve e do país",
+    "train_destinations": "Lisboa, Albufeira, Loulé, Olhão, Tavira",
+    "train_tickets": "Disponíveis nas bilheteiras, máquinas ou online em",
+    "train_card": "Permite descontos em viagens frequentes",
+    "taxis": "Disponíveis em praças de táxi e por chamada (289 895 795)",
+    "ride_hailing": "Aplicações disponíveis na cidade",
+    "cycle_paths": "Faro tem uma rede crescente de ciclovias",
+    "cycle_tip": "Ideal para deslocações curtas e para explorar o centro histórico",
+    "hospital": "ULS Algarve – Rua Leão Penedo – Urgências 24h (289 891 100)",
+    "health_centres": "Centro de Saúde de Faro e USF (Unidades de Saúde Familiar)",
+    "appointments": "Através da Linha SNS 24 (808 24 24 24) ou online",
+    "pharmacy_hours": "Maioria funciona das 9h às 19h (segunda a sábado)",
+    "pharmacy_rota": "Escala de serviço rotativa – há sempre uma farmácia de serviço",
+    "pharmacy_check": "Ligue para a Linha 1400 ou visite",
+    "health_insurance": "Recomenda-se ter um seguro privado para complementar o SNS",
+    "emergency_112": "112 (para emergências médicas graves)",
+    "emergency_sns24": "808 24 24 24 (aconselhamento não urgente)",
+    "emergency_firefighters": "289 888 000 (Sapadores Bombeiros)",
+    "cost_t1_centre": "Apartamento T1 (centro)",
+    "cost_t2_centre": "Apartamento T2 (centro)",
+    "cost_t1_outskirts": "Apartamento T1 (periferia)",
+    "cost_t2_outskirts": "Apartamento T2 (periferia)",
+    "cost_500_800": "€500-800/mês",
+    "cost_700_1100": "€700-1100/mês",
+    "cost_400_600": "€400-600/mês",
+    "cost_550_850": "€550-850/mês",
+    "cost_groceries": "Compras mensais (1 pessoa)",
+    "cost_restaurant_meal": "Refeição em restaurante",
+    "cost_menu_do_dia": "Menu do dia",
+    "cost_coffee": "Café",
+    "cost_utilities": "Água, Luz, Gás (T2)",
+    "cost_80_120": "€80-120/mês",
+    "cost_30_50": "€30-50/mês",
+    "cost_mobile": "Telemóvel",
+    "cost_10_30": "€10-30/mês",
+    "cost_gym": "Ginásio",
+    "cost_25_40": "€25-40/mês",
+    "cost_bus_pass": "Passe mensal autocarro",
+    "cost_petrol": "Gasolina (litro)",
+    "cost_taxi_start": "Táxi (início)",
+    "area_old_town_features": "Zona histórica dentro das muralhas, com ruas estreitas e edifícios antigos.",
+    "area_old_town_ideal": "Quem aprecia história e quer viver no coração turístico da cidade.",
+    "area_old_town_services": "Restaurantes, cafés, museus, catedral.",
+    "area_old_town_housing": "Apartamentos em edifícios antigos, alguns renovados. Preços variáveis.",
+    "area_centre_features": "Zona comercial central com lojas, bancos e serviços.",
+    "area_centre_ideal": "Quem quer estar perto de tudo e não precisa de carro.",
+    "area_centre_services": "Centro comercial Forum Algarve próximo, supermercados, transportes públicos.",
+    "area_centre_housing": "Apartamentos modernos e antigos, preços médios a altos.",
+    "area_west_features": "Zona residencial tranquila a oeste do centro.",
+    "area_west_ideal": "Famílias e quem procura mais espaço e sossego.",
+    "area_west_services": "Escolas, centro de saúde, supermercados, espaços verdes.",
+    "area_west_housing": "Moradias e apartamentos mais espaçosos, preços moderados.",
+    "area_university_features": "Zona residencial em expansão, próxima à Universidade do Algarve.",
+    "area_university_ideal": "Estudantes e jovens profissionais.",
+    "area_university_services": "Campus universitário, centros comerciais, transportes públicos.",
+    "area_university_housing": "Apartamentos modernos, residências estudantis, preços acessíveis a moderados.",
+    "area_ria_features": "Zona junto à Ria Formosa e praias.",
+    "area_ria_ideal": "Quem gosta de estar perto do mar e atividades aquáticas.",
+    "area_ria_services": "Restaurantes de peixe, cafés, acesso às praias.",
+    "area_ria_housing": "Apartamentos com vista para a ria, preços mais elevados no verão.",
+    "area_rural_features": "Zonas mais periféricas e rurais.",
+    "area_rural_ideal": "Quem prefere tranquilidade e natureza.",
+    "area_rural_services": "Serviços básicos, necessário carro para deslocações.",
+    "area_rural_housing": "Moradias, quintas, preços mais acessíveis.",
+    "university_campus": "Campus em Gambelas e Penha",
+    "psp": "Rua da Polícia de Segurança Pública, 32, Faro | Comando Distrital: 289 078 100 (emergência: 112)",
+    "gnr": "Também presente na cidade e arredores",
+    "climate_summer": "Quente e seco (25-35°C) - junho a setembro",
+    "climate_winter": "Ameno (10-17°C) - dezembro a fevereiro"
   },
   "map": {
     "location_of_faro": "Localização de Faro",
@@ -1196,7 +1441,48 @@
     "copy_2024_guia_de_faro": "&copy; 2025–2026 Faro Formoso",
     "fontes_de_dados_cmara_municipal_de_faro": "Fontes de dados: Câmara Municipal de Faro, Turismo do Algarve",
     "apoie_este_projeto_de_forma_voluntria": "Apoie este projeto de forma voluntária",
-    "apoiar_o_projeto": "Apoiar o Projeto"
+    "apoiar_o_projeto": "Apoiar o Projeto",
+    "day_any": "Qualquer dia",
+    "day_mon": "Segunda-feira",
+    "day_tue": "Terça-feira",
+    "day_wed": "Quarta-feira",
+    "day_thu": "Quinta-feira",
+    "day_fri": "Sexta-feira",
+    "day_sat": "Sábado",
+    "day_sun": "Domingo",
+    "desc_departure_islands": "Ponto de partida para as ilhas",
+    "desc_road_9km": "Acessível por estrada (cerca de 9 km do centro)",
+    "how_boat_porta_nova": "Carreiras regulares a partir do Cais da Porta Nova",
+    "how_bus_16": "Linha 16 para Praia de Faro",
+    "how_car_praia_faro": "Estacionamento disponível na Praia de Faro",
+    "desc_by_marina": "Junto à marina",
+    "desc_old_town": "Centro histórico",
+    "how_walk_city_centre": "Centro da cidade (5-10 min do centro histórico)",
+    "how_bus_marina": "Várias linhas param na marina",
+    "how_bike_paths": "Ciclovias ao longo do percurso",
+    "desc_ria_formosa_park": "Parque Natural da Ria Formosa",
+    "how_bus_olhao": "Autocarro Vamus Algarve até Olhão; a Quinta de Marim fica a cerca de 2 km do centro de Olhão",
+    "how_car_free_on_site": "Estacionamento gratuito no local",
+    "desc_tour_operators": "Vários operadores turísticos",
+    "how_walk_10_old_town": "10 minutos do centro histórico",
+    "desc_old_town_entrance": "Entrada do centro histórico",
+    "how_bus_all_centre": "Todas as linhas param no centro",
+    "how_walk_centre": "Centro da cidade",
+    "desc_20km": "20 km de Faro",
+    "desc_25km": "25 km de Faro",
+    "how_car_a22": "A22 ou N125 (30 min)",
+    "available": "Disponível",
+    "hours_museum": "Terça a domingo (encerra à segunda); horário sazonal",
+    "how_walk_in_old_town": "No centro histórico",
+    "how_car_parking": "Estacionamento disponível",
+    "how_bus_proximo_doca": "Autocarros urbanos Próximo (centro / Doca)",
+    "desc_shopping_centre": "Centro comercial",
+    "how_bus_proximo": "Autocarros urbanos Próximo (consulte a linha em proximo.pt)",
+    "how_car_free": "Estacionamento gratuito",
+    "how_walk_15": "15 minutos do centro",
+    "how_walk_10": "10 minutos do centro",
+    "how_bus_several": "Várias linhas urbanas",
+    "hours_forum": "Todos os dias, com horário alargado (lojas e restauração podem variar)"
   },
   "problemas_frequentes": {
     "112": "112",
@@ -1406,7 +1692,6 @@
     "key_3": "",
     "key_4": "",
     "nota_importante": "Nota importante:",
-    "linha_sade_24_808_24_24_24_1": "SNS 24 (808 24 24 24)",
     "key_5": "",
     "localizao_dos_principais_servios_de_sade": "Localização dos principais serviços de saúde em Faro:",
     "apoie_este_projeto_de_forma_voluntria": "Apoie este projeto de forma voluntária",
@@ -1863,7 +2148,8 @@
     "related_transport": "Autocarros, comboios e táxis",
     "related_map": "Mapa interativo de Faro",
     "more_link": "Barcos, horários e como chegar às praias",
-    "accessible_map_link": "Casas de banho acessíveis e estacionamento no mapa"
+    "accessible_map_link": "Casas de banho acessíveis e estacionamento no mapa",
+    "official_timetable_link": "Horário oficial (PDF, Câmara Municipal de Faro)"
   },
   "arrival": {
     "hero_title": "Chegar a Faro",
@@ -2051,5 +2337,25 @@
   "listings": {
     "contact_label": "Contacto",
     "contact_see_listing": "Consulte a ficha no mapa ou o site do estabelecimento"
+  },
+  "related": {
+    "title": "Páginas Relacionadas",
+    "health": "Saúde em Faro",
+    "health_desc_full": "Centros de saúde, hospitais e farmácias de serviço",
+    "health_now": "Saúde: Onde Ir Agora",
+    "health_now_desc_full": "Contactos de emergência e urgências médicas",
+    "transport": "Transportes",
+    "transport_desc_full": "Informações sobre transportes públicos e mobilidade",
+    "living": "Viver em Faro",
+    "living_desc": "Guia completo para residentes",
+    "health_desc": "Centros de saúde, hospitais e farmácias",
+    "health_now_desc": "Contactos de emergência e urgências",
+    "transport_desc": "Autocarros, comboios e mobilidade urbana",
+    "faq": "Problemas Frequentes",
+    "faq_desc": "Soluções para problemas urbanos comuns",
+    "environment": "Ambiente",
+    "environment_desc": "Reciclagem e sustentabilidade",
+    "seniors": "Faro para Idosos",
+    "seniors_desc": "Apoios e serviços para seniores"
   }
 }

@@ -156,7 +156,7 @@ saturated fills (`.btn-call-large`, `.map-pin`, `.favorites-count`).
 - Use tokens for every colour, space, radius and shadow.
 - Reuse `.hero`, `.entry`, `.callout`, `.btn`, `.tag`, table/form base styles.
 - Test at 1280, 768 and 375px; light, dark and high contrast; PT and EN.
-- Add new pages to `vite.config.js` `htmlPages`, the Índice panel in `navigation.html`, and
+- Add new pages to `htmlPages` in `scripts/pages.mjs`, the Índice panel in `navigation.html`, and
   `sitemap.xml`.
 - Add PT **and** EN strings for every new `data-i18n` key, with real translations.
 

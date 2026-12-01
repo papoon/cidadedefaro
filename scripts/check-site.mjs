@@ -4,8 +4,11 @@
 // Erros (falham o CI):
 //   - chaves presentes só em pt.json ou só em en.json
 //   - chaves data-i18n / data-i18n2 usadas em HTML que não existem nos JSON
-//   - páginas em htmlPages (vite.config.js) sem entrada em sitemap.xml, sem link na
+//   - páginas em htmlPages (scripts/pages.mjs) sem entrada em sitemap.xml, sem link na
 //     navegação/rodapé, ou fora do precache de sw.js
+//   - versões inglesas (/en/, geradas por scripts/build-en.mjs): URL /en/ no sitemap com
+//     alternates recíprocos, hreflang pt/en/x-default no <head>, metadados traduzíveis
+//     (data-i18n) e a versão ./en/ em sw.js
 // Avisos (não falham):
 //   - valores idênticos em PT e EN (possível tradução esquecida)
 //
@@ -14,6 +17,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { htmlPages, NO_EN, SITE_URL } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
@@ -71,34 +75,77 @@ for (const [key, file] of usedKeys) {
 }
 
 // ---------- páginas ----------
-const viteConfig = read('vite.config.js');
-const pagesBlock = viteConfig.match(/const htmlPages\s*=\s*\[([\s\S]*?)\]/);
-if (!pagesBlock) {
-    errors.push('vite.config.js: não foi possível encontrar o array htmlPages');
-} else {
-    const pages = [...pagesBlock[1].matchAll(/'([^']+\.html)'/g)].map((m) => m[1]);
-    const rootHtml = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+const pages = htmlPages;
+const rootHtml = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
 
-    for (const f of rootHtml) {
-        if (!pages.includes(f)) errors.push(`vite.config.js: ${f} existe na raiz mas não está em htmlPages (não vai ser construída)`);
+for (const f of rootHtml) {
+    if (!pages.includes(f)) errors.push(`scripts/pages.mjs: ${f} existe na raiz mas não está em htmlPages (não vai ser construída)`);
+}
+
+const sitemap = read('sitemap.xml');
+const chrome = read('src/partials/navigation.html') + read('src/partials/footer.html');
+const sw = read('sw.js');
+
+for (const page of pages) {
+    if (page === 'index.html') continue;
+    if (!NOT_IN_SITEMAP.has(page) && !sitemap.includes(`/${page}</loc>`)) {
+        errors.push(`sitemap.xml: falta a página ${page}`);
     }
+    if (!NOT_IN_NAV.has(page) && !chrome.includes(`href="${page}"`)) {
+        errors.push(`navegação: ${page} não tem link em src/partials/navigation.html nem footer.html`);
+    }
+    if (!NOT_IN_SW.has(page) && !sw.includes(`'./${page}'`)) {
+        errors.push(`sw.js: ${page} não está em PRECACHE_URLS/HTML_PAGES (não funciona offline)`);
+    }
+}
 
-    const sitemap = read('sitemap.xml');
-    const chrome = read('src/partials/navigation.html') + read('src/partials/footer.html');
-    const sw = read('sw.js');
+// ---------- versões inglesas (/en/) ----------
+const urlsOf = (page) => page === 'index.html'
+    ? { pt: `${SITE_URL}/`, en: `${SITE_URL}/en/` }
+    : { pt: `${SITE_URL}/${page}`, en: `${SITE_URL}/en/${page}` };
 
-    for (const page of pages) {
-        if (page === 'index.html') continue;
-        if (!NOT_IN_SITEMAP.has(page) && !sitemap.includes(`/${page}</loc>`)) {
-            errors.push(`sitemap.xml: falta a página ${page}`);
+// Cada <url> do sitemap: loc -> conjunto de alternates "lang=href"
+const sitemapEntries = new Map();
+for (const m of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = m[1].match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const alts = new Set([...m[1].matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((a) => `${a[1]}=${a[2]}`));
+    if (loc) sitemapEntries.set(loc, alts);
+}
+
+for (const page of pages) {
+    if (NO_EN.has(page)) continue;
+    const html = read(page);
+    const urls = urlsOf(page);
+    const expected = [`pt=${urls.pt}`, `en=${urls.en}`, `x-default=${urls.pt}`];
+    const indexable = !NOT_IN_SITEMAP.has(page);
+
+    if (indexable) {
+        for (const loc of [urls.pt, urls.en]) {
+            const alts = sitemapEntries.get(loc);
+            if (!alts) errors.push(`sitemap.xml: falta <loc>${loc}</loc>`);
+            else for (const e of expected) if (!alts.has(e)) errors.push(`sitemap.xml: ${loc} sem alternate ${e}`);
         }
-        if (!NOT_IN_NAV.has(page) && !chrome.includes(`href="${page}"`)) {
-            errors.push(`navegação: ${page} não tem link em src/partials/navigation.html nem footer.html`);
-        }
-        if (!NOT_IN_SW.has(page) && !sw.includes(`'./${page}'`)) {
-            errors.push(`sw.js: ${page} não está em PRECACHE_URLS/HTML_PAGES (não funciona offline)`);
+        for (const e of expected) {
+            const [lang, href] = e.split('=');
+            if (!html.includes(`hreflang="${lang}" href="${href}"`)) {
+                errors.push(`${page}: falta <link rel="alternate" hreflang="${lang}" href="${href}">`);
+            }
         }
     }
+    if (html.includes('?lang=')) errors.push(`${page}: ainda tem URLs ?lang= (usar /en/)`);
+
+    // Metadados que mudam de língua têm de ter data-i18n, senão ficam em PT na versão /en/
+    for (const m of html.matchAll(/<meta (?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description)")[^>]*>/g)) {
+        if (!m[0].includes('data-i18n=')) errors.push(`${page}: metadado sem data-i18n (fica em PT em /en/): ${m[0].slice(0, 80)}`);
+    }
+    if (!/<title data-i18n="/.test(html)) errors.push(`${page}: <title> sem data-i18n`);
+
+    if (!NOT_IN_SW.has(page) && page !== 'index.html' && page !== 'offline.html' && !sw.includes(`'./en/${page}'`)) {
+        errors.push(`sw.js: falta './en/${page}' em HTML_PAGES`);
+    }
+}
+for (const p of ['./en/index.html', './en/offline.html']) {
+    if (!sw.includes(`'${p}'`)) errors.push(`sw.js: falta '${p}' em PRECACHE_URLS`);
 }
 
 // ---------- resultado ----------

@@ -408,10 +408,14 @@ body.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
     border-radius: var(--radius-sm);
     overflow: hidden;
 }
-#lang-switcher button {
+#lang-switcher a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0 var(--space-2);
+    text-decoration: none;
     border: 0;
     background: transparent;
     color: var(--ink-3);
@@ -419,9 +423,9 @@ body.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
     letter-spacing: 0.08em;
     cursor: pointer;
 }
-#lang-switcher button + button { border-left: 1px solid var(--rule); }
-#lang-switcher button:hover { color: var(--ink); background: var(--paper-2); }
-#lang-switcher button.active { background: var(--ink); color: var(--paper); }
+#lang-switcher a + a { border-left: 1px solid var(--rule); }
+#lang-switcher a:hover { color: var(--ink); background: var(--paper-2); }
+#lang-switcher a.active { background: var(--ink); color: var(--paper); }
 
 .masthead-brand {
     grid-area: brand;

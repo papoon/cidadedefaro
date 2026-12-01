@@ -1,4 +1,5 @@
 // restaurantes.js - Sistema de listagem e filtros de restaurantes
+import { siteUrl } from '../utils/site-root.js';
 
 /**
  * Classe para gerir restaurantes
@@ -21,7 +22,7 @@ class RestaurantesManager {
      */
     async loadRestaurantes() {
         try {
-            const response = await fetch(new URL('assets/data/restaurantes.json', location.href).href);
+            const response = await fetch(siteUrl('assets/data/restaurantes.json'));
             if (!response.ok) {
                 throw new Error('Erro ao carregar dados dos restaurantes');
             }

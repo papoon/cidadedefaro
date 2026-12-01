@@ -3,6 +3,7 @@
 // Dados: assets/data/barcos.json (transcritos do horário oficial da Câmara de Faro; ver "source").
 // Mostra, para cada ligação, o estado de HOJE em hora de Lisboa: fora de época, próximo barco
 // e — em destaque — a hora do último regresso. Tudo construído com createElement/textContent.
+import { siteUrl } from '../utils/site-root.js';
 
 const DATA_URL = 'assets/data/barcos.json';
 
@@ -174,7 +175,7 @@ async function init() {
     const container = document.getElementById('ferry-routes');
     if (!container) return;
     try {
-        const response = await fetch(DATA_URL);
+        const response = await fetch(siteUrl(DATA_URL));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         cachedData = await response.json();
         render(container, cachedData);

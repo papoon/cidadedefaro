@@ -1,5 +1,6 @@
 // alertas.js - Carrega alertas ativos de assets/data/alertas.json e mostra-os
 // através do sistema de alertas locais (src/ui/alerts.js).
+import { siteUrl } from '../utils/site-root.js';
 
 // Um alerta sem "expires" (ou com data inválida) nunca expira.
 export function isExpired(alerta, now = Date.now()) {
@@ -15,7 +16,7 @@ export function isExpired(alerta, now = Date.now()) {
     const ALERTS_URL = 'assets/data/alertas.json';
 
     function pickLang() {
-        return localStorage.getItem('guiafaro-lang') || 'pt';
+        return document.documentElement.dataset.staticLang || localStorage.getItem('guiafaro-lang') || 'pt';
     }
 
     async function carregarAlertas() {
@@ -25,7 +26,7 @@ export function isExpired(alerta, now = Date.now()) {
         }
 
         try {
-            const resposta = await fetch(ALERTS_URL);
+            const resposta = await fetch(siteUrl(ALERTS_URL));
             if (!resposta.ok) {
                 throw new Error(`Falha ao carregar ${ALERTS_URL}: ${resposta.status}`);
             }

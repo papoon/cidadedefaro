@@ -1,51 +1,122 @@
 // i18n.js - Internationalization system for Faro Formoso
+//
+// Two modes:
+// - Static (production build): scripts/build-en.mjs writes every page as static HTML in
+//   Portuguese (/page.html) and English (/en/page.html), with <html data-static-lang="pt|en">.
+//   The page language is fixed; the switcher is a link to the sibling page. Old ?lang= links
+//   and a saved preference redirect to the right URL.
+// - Dynamic (npm run dev, or a page the build does not pre-render): one HTML file, translated
+//   in the browser from ?lang=, the saved preference, or Portuguese by default.
+// In both modes the language JSON is loaded, because t() is used by dynamic content.
+
+import { applyTranslations as applyTo, getNested } from './apply-translations.js';
+import { siteUrl } from '../utils/site-root.js';
+
+const LANGS = ['pt', 'en'];
+const STORAGE_KEY = 'guiafaro-lang';
+const staticLang = LANGS.includes(document.documentElement.dataset.staticLang)
+    ? document.documentElement.dataset.staticLang
+    : null;
 
 // Current language and translations cache
-let currentLang = 'pt';
+let currentLang = staticLang || 'pt';
 let translations = {};
+
+function readPref() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+}
+
+function savePref(lang) {
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* storage unavailable */ }
+}
+
+function switcherLink(lang) {
+    return document.querySelector(`#lang-switcher [data-lang="${lang}"]`);
+}
+
+// URL of this page in another language (static mode): the switcher's href, keeping the
+// current query string (minus ?lang=) and hash.
+function siblingUrl(lang) {
+    const link = switcherLink(lang);
+    if (!link || !link.getAttribute('href')) return null;
+    const url = new URL(link.getAttribute('href'), location.href);
+    const params = new URLSearchParams(location.search);
+    params.delete('lang');
+    url.search = params.toString();
+    url.hash = location.hash;
+    return url.href;
+}
+
+// Where a static page should send the visitor, or null to stay
+function redirectTarget() {
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    const wanted = LANGS.includes(urlLang) ? urlLang : readPref();
+    if (!LANGS.includes(wanted) || wanted === staticLang) return null;
+    return siblingUrl(wanted);
+}
 
 // Initialize i18n system
 function initI18n() {
-    // ?lang=pt|en (used by hreflang alternate URLs) takes precedence, then localStorage, then Portuguese
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    let savedLang = null;
-    try { savedLang = localStorage.getItem('guiafaro-lang'); } catch (e) { /* storage unavailable */ }
-    const lang = ['pt', 'en'].includes(urlLang) ? urlLang : (savedLang || 'pt');
-    loadLanguage(lang);
+    if (staticLang) {
+        const target = redirectTarget();
+        if (target) {
+            location.replace(target);
+            return;
+        }
+        // Keep the query string and hash when switching language
+        for (const lang of LANGS) {
+            const link = switcherLink(lang);
+            const href = siblingUrl(lang);
+            if (link && href) link.setAttribute('href', href);
+        }
+    }
+
+    document.querySelectorAll('#lang-switcher [data-lang]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (staticLang) {
+                // The link navigates by itself; remember the choice for the next visit
+                savePref(link.dataset.lang);
+            } else {
+                event.preventDefault();
+                switchLanguage(link.dataset.lang);
+            }
+        });
+    });
+
+    if (staticLang) {
+        loadLanguage(staticLang, { save: false });
+    } else {
+        // ?lang=pt|en takes precedence, then the saved preference, then Portuguese
+        const urlLang = new URLSearchParams(location.search).get('lang');
+        const savedLang = readPref();
+        loadLanguage(LANGS.includes(urlLang) ? urlLang : (LANGS.includes(savedLang) ? savedLang : 'pt'));
+    }
 }
 
 // Load language file and apply translations
-async function loadLanguage(lang) {
+async function loadLanguage(lang, { save = true } = {}) {
     try {
-        const response = await fetch(`assets/lang/${lang}.json`);
+        const response = await fetch(siteUrl(`assets/lang/${lang}.json`));
         if (!response.ok) {
             throw new Error(`Failed to load language file: ${lang}`);
         }
-        
+
         translations = await response.json();
         currentLang = lang;
-        
-        // Save to localStorage
-        try { localStorage.setItem('guiafaro-lang', lang); } catch (e) { /* storage unavailable */ }
-        
-        // Update HTML lang attribute
+
+        if (save) savePref(lang);
+
         document.documentElement.setAttribute('lang', lang);
-        
-        // Apply translations to the page
         applyTranslations();
-        
-        // Update language switcher UI
         updateLanguageSwitcher();
-        
+
         // Dispatch event for other components
         document.dispatchEvent(new CustomEvent('i18nLoaded', { detail: { language: lang } }));
         document.dispatchEvent(new CustomEvent('languageChanged', { detail: { language: lang } }));
-        
-        console.log(`Language loaded: ${lang}`);
     } catch (error) {
         console.error('Error loading language:', error);
-        // Fallback to Portuguese if there's an error
-        if (lang !== 'pt') {
+        // Fallback to Portuguese if there's an error (dynamic mode only)
+        if (lang !== 'pt' && !staticLang) {
             loadLanguage('pt');
         }
     }
@@ -53,121 +124,31 @@ async function loadLanguage(lang) {
 
 // Apply translations to all elements with data-i18n attribute
 function applyTranslations() {
-    const elements = document.querySelectorAll('[data-i18n]');
-    
-    elements.forEach(element => {
-        const key = element.getAttribute('data-i18n');
-        const translation = getNestedTranslation(key);
-        
-        if (translation) {
-            // Check if element has data-i18n-attr to translate attribute instead of content
-            const attr = element.getAttribute('data-i18n-attr');
-            const htmlMode = element.getAttribute('data-i18n-html') === 'true';
-            if (attr) {
-                // Support multiple attributes separated by comma
-                const attrs = attr.split(',').map(a => a.trim());
-                attrs.forEach(a => {
-                    element.setAttribute(a, translation);
-                });
-            } else if (htmlMode) {
-                // Explicit HTML mode: inject translation as HTML. Use only when translations are trusted.
-                element.innerHTML = translation;
-            } else {
-                // For span elements inside links/other elements, default to textContent to avoid accidental HTML injection
-                if (element.tagName === 'SPAN') {
-                    element.textContent = translation;
-                }
-                // Preserve HTML structure if element has children with specific classes
-                else if (element.querySelector('.favorites-count, .notice-label, .notice-disclaimer')) {
-                    // For complex elements, only replace text nodes
-                    replaceTextNodes(element, translation);
-                } else {
-                    element.innerHTML = translation;
-                }
-            }
-        }
-        
-        // Handle secondary translation attributes (data-i18n2, data-i18n-attr2)
-        const key2 = element.getAttribute('data-i18n2');
-        if (key2) {
-            const translation2 = getNestedTranslation(key2);
-            if (translation2) {
-                const attr2 = element.getAttribute('data-i18n-attr2');
-                if (attr2) {
-                    const attrs2 = attr2.split(',').map(a => a.trim());
-                    attrs2.forEach(a => {
-                        element.setAttribute(a, translation2);
-                    });
-                }
-            }
-        }
-    });
+    applyTo(document, translations);
 }
 
-// Helper function to replace only text nodes (preserve child elements)
-function replaceTextNodes(element, translation) {
-    // Get all child nodes
-    const childNodes = Array.from(element.childNodes);
-    
-    // Find text nodes and replace the first one with translation
-    let replaced = false;
-    childNodes.forEach(node => {
-        if (node.nodeType === Node.TEXT_NODE && !replaced && node.textContent.trim()) {
-            node.textContent = translation;
-            replaced = true;
-        }
-    });
-    
-    // If no text node found, just set innerHTML
-    if (!replaced) {
-        element.innerHTML = translation;
-    }
-}
-
-// Get nested translation using dot notation (e.g., "nav.home")
-function getNestedTranslation(key) {
-    const keys = key.split('.');
-    let value = translations;
-    
-    for (const k of keys) {
-        if (value && typeof value === 'object' && k in value) {
-            value = value[k];
-        } else {
-            return null;
-        }
-    }
-    
-    return value;
-}
-
-// Switch to a different language
+// Switch to a different language. Static mode: save the choice and go to the sibling page.
+// Dynamic mode: translate in place.
 function switchLanguage(lang) {
-    if (lang !== currentLang) {
-        loadLanguage(lang);
+    if (!LANGS.includes(lang) || lang === currentLang) return;
+    if (staticLang) {
+        savePref(lang);
+        const target = siblingUrl(lang);
+        if (target) location.href = target;
+        return;
     }
+    loadLanguage(lang);
 }
 
-// Update language switcher button to show current language
+// Mark the current language in the switcher
 function updateLanguageSwitcher() {
-    const switcher = document.getElementById('lang-switcher');
-    if (switcher) {
-        const ptBtn = switcher.querySelector('[data-lang="pt"]');
-        const enBtn = switcher.querySelector('[data-lang="en"]');
-        
-        if (ptBtn && enBtn) {
-            // Remove active class from all buttons
-            ptBtn.classList.remove('active');
-            enBtn.classList.remove('active');
-            
-            // Add active class to current language button
-            if (currentLang === 'pt') {
-                ptBtn.classList.add('active');
-            } else {
-                enBtn.classList.add('active');
-            }
-            ptBtn.setAttribute('aria-pressed', String(currentLang === 'pt'));
-            enBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
-        }
+    for (const lang of LANGS) {
+        const link = switcherLink(lang);
+        if (!link) continue;
+        const active = lang === currentLang;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
     }
 }
 
@@ -178,7 +159,7 @@ function getCurrentLanguage() {
 
 // Get translation for a specific key
 function getTranslation(key) {
-    return getNestedTranslation(key);
+    return getNested(translations, key);
 }
 
 // Initialize on DOM ready

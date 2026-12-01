@@ -3,6 +3,7 @@ import { resolve } from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { readFileSync } from 'fs'
 import ejs from 'ejs'
+import { htmlPages } from './scripts/pages.mjs'
 
 // Read partials
 const metaCommon = readFileSync(resolve(__dirname, 'src/partials/meta-common.html'), 'utf-8')
@@ -25,34 +26,6 @@ const commonData = {
   scriptsCommon: scriptsCommon
 }
 
-// List of all HTML pages
-const htmlPages = [
-  'index.html',
-  'ambiente.html',
-  'chegar-a-faro.html',
-  'demo-alertas.html',
-  'favoritos.html',
-  'frases-uteis.html',
-  'historia-faro.html',
-  'hoteis.html',
-  'idosos.html',
-  'lazer.html',
-  'mapa.html',
-  'mobilidade.html',
-  'offline.html',
-  'oque-fazer-hoje.html',
-  'politica-privacidade.html',
-  'praias.html',
-  'problemas-frequentes.html',
-  'restaurantes.html',
-  'saude.html',
-  'saude-onde-ir-agora.html',
-  'sobre-projeto.html',
-  'termos-condicoes.html',
-  'declaracao-acessibilidade.html',
-  'transportes.html',
-  'viver-em-faro.html'
-]
 
 // Generate input configuration for multi-page app
 const input = htmlPages.reduce((acc, filename) => {

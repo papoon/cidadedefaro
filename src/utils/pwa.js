@@ -1,12 +1,13 @@
 // Service Worker Registration and Offline Status Handler
 // Este script deve ser incluído em todas as páginas
+import { siteUrl } from './site-root.js';
 
 // Registrar Service Worker
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         // Resolve SW path against the current location so scope is correct
         try {
-            const swUrl = new URL('./sw.js', location.href);
+            const swUrl = new URL(siteUrl('sw.js'));
         navigator.serviceWorker
                 .register(swUrl.href)
             .then((registration) => {

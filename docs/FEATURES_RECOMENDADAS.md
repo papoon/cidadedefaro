@@ -153,6 +153,9 @@ qualquer solução aqui tem de ser sem cookies e sem dados pessoais para não co
 
 **Plano pronto (Cloudflare Web Analytics):** ver [PLANO_CLOUDFLARE_ANALYTICS.md](PLANO_CLOUDFLARE_ANALYTICS.md).
 
+> Opções de monetização compatíveis com a promessa "sem publicidade e sem tracking": ver [MONETIZACAO.md](MONETIZACAO.md).
+> Funcionalidades para trazer mais tráfego (SEO, páginas EN reais, partilha): ver [PLANO_TRAFEGO.md](PLANO_TRAFEGO.md).
+
 ### 4.5 Formulário de reporte de problemas/sugestões
 **Esforço: Baixo** · Serviço externo gratuito (Formspree, Netlify Forms, ou simplesmente `mailto:`)
 

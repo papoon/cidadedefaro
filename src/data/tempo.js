@@ -49,7 +49,7 @@
     };
 
     function pickLang() {
-        return localStorage.getItem('guiafaro-lang') || 'pt';
+        return document.documentElement.dataset.staticLang || localStorage.getItem('guiafaro-lang') || 'pt';
     }
 
     function describeCode(code, lang) {

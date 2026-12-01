@@ -1,4 +1,5 @@
 // dados-api.js - Funções para obter dados de APIs
+import { siteUrl } from '../utils/site-root.js';
 
 // ===================================
 // DADOS DO MUNICÍPIO (ficheiro local assets/data/municipio-faro.json)
@@ -22,7 +23,7 @@ async function buscarDadosFaro() {
         source: 'embedded'
     };
 
-    const localPath = new URL('assets/data/municipio-faro.json', location.href).href;
+    const localPath = siteUrl('assets/data/municipio-faro.json');
 
     // Helper: tenta extrair propriedade ignorando acentos/maiúsculas
     const pick = (obj, candidates) => {
