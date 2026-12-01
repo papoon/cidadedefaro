@@ -20,11 +20,11 @@
   "author": "Faro Formoso",
   "license": "ISC",
   "devDependencies": {
-    "ejs": "^6.0.1",
-    "jsdom": "^29.1.1",
-    "vite": "^7.3.8",
-    "vite-plugin-static-copy": "^3.4.0",
-    "vitest": "^4.1.12"
+    "ejs": "^7.0.2",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "leaflet": "1.9.4"

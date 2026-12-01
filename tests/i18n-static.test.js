@@ -7,12 +7,14 @@ const lang = (code) => JSON.parse(readFileSync(resolve(process.cwd(), `assets/la
 const waitFor = (event) => new Promise((done) => document.addEventListener(event, done, { once: true }))
 
 describe('i18n (página EN estática)', () => {
-  let fetchMock
+  // URLs pedidos guardados à parte: o Vitest 5 limpa mock.calls antes de cada teste (clearMocks)
+  const fetchedUrls = []
 
   beforeAll(async () => {
     window.history.replaceState(null, '', '/en/praias.html?x=1#topo')
     localStorage.clear()
-    fetchMock = vi.fn(async (url) => {
+    const fetchMock = vi.fn(async (url) => {
+      fetchedUrls.push(String(url))
       const code = String(url).match(/lang\/(\w+)\.json/)[1]
       return { ok: true, json: async () => lang(code) }
     })
@@ -29,7 +31,7 @@ describe('i18n (página EN estática)', () => {
 
   it('usa a língua da página e carrega o JSON a partir da raiz', () => {
     expect(window.i18n.getCurrentLanguage()).toBe('en')
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^http:\/\/[^/]+\/assets\/lang\/en\.json$/)
+    expect(fetchedUrls[0]).toMatch(/^http:\/\/[^/]+\/assets\/lang\/en\.json$/)
     expect(document.getElementById('t').textContent).toBe(lang('en').nav.home)
   })
 

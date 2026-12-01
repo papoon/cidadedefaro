@@ -6,12 +6,12 @@ import ejs from 'ejs'
 import { htmlPages } from './scripts/pages.mjs'
 
 // Read partials
-const metaCommon = readFileSync(resolve(__dirname, 'src/partials/meta-common.html'), 'utf-8')
-const header = readFileSync(resolve(__dirname, 'src/partials/header.html'), 'utf-8')
-const navigation = readFileSync(resolve(__dirname, 'src/partials/navigation.html'), 'utf-8')
-const footer = readFileSync(resolve(__dirname, 'src/partials/footer.html'), 'utf-8')
-const scriptsCommon = readFileSync(resolve(__dirname, 'src/partials/scripts-common.html'), 'utf-8')
-const icons = readFileSync(resolve(__dirname, 'src/partials/icons.html'), 'utf-8')
+const metaCommon = readFileSync(resolve(import.meta.dirname, 'src/partials/meta-common.html'), 'utf-8')
+const header = readFileSync(resolve(import.meta.dirname, 'src/partials/header.html'), 'utf-8')
+const navigation = readFileSync(resolve(import.meta.dirname, 'src/partials/navigation.html'), 'utf-8')
+const footer = readFileSync(resolve(import.meta.dirname, 'src/partials/footer.html'), 'utf-8')
+const scriptsCommon = readFileSync(resolve(import.meta.dirname, 'src/partials/scripts-common.html'), 'utf-8')
+const icons = readFileSync(resolve(import.meta.dirname, 'src/partials/icons.html'), 'utf-8')
 
 // Common data for all pages
 const commonData = {
@@ -30,7 +30,7 @@ const commonData = {
 // Generate input configuration for multi-page app
 const input = htmlPages.reduce((acc, filename) => {
   const name = filename.replace('.html', '')
-  acc[name] = resolve(__dirname, filename)
+  acc[name] = resolve(import.meta.dirname, filename)
   return acc
 }, {})
 

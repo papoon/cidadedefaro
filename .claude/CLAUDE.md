@@ -105,7 +105,7 @@ This tripped up a prior session badly, so it's spelled out explicitly:
 
 ## Running commands — use the Docker dev container, not the host
 
-- The user's host Node version is older than this project requires (Vite 7 needs Node 20.19+/22.12+); running
+- The user's host Node version is older than this project requires (Vite 8 needs Node 20.19+/22.12+; vitest 5, jsdom 31 and vite-plugin-static-copy 4 need Node 22+ — the container runs Node 24, same as CI); running
   `npm`/`vite` directly on the host fails or gives misleading errors. Always run through the existing container
   instead of installing/upgrading anything on the host:
   `docker exec cidadedefaro-dev sh -c "cd /app && <command>"` (container name `cidadedefaro-dev`, defined in
