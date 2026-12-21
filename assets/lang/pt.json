@@ -902,6 +902,16 @@
     "shortcut_decrease": "Diminuir letra",
     "shortcut_contrast": "Alto contraste"
   },
+  "search": {
+    "placeholder": "Pesquisar páginas, serviços, locais...",
+    "input_label": "Campo de pesquisa global",
+    "results_label": "Resultados da pesquisa",
+    "type_page": "Página",
+    "type_service": "Serviço",
+    "type_location": "Local",
+    "one_result": "1 resultado encontrado",
+    "many_results": "{count} resultados encontrados"
+  },
   "errors": {
     "load_hotels": "Erro ao carregar dados dos alojamentos.",
     "load_restaurants": "Erro ao carregar dados dos estabelecimentos.",

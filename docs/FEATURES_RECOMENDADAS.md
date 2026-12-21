@@ -212,6 +212,8 @@ Estado: todas as lacunas 6.1–6.11 implementadas (novembro 2026).
 
 Nova ronda de pesquisa (lacunas 7.1–7.12): ver [LACUNAS_DEZEMBRO_2026.md](LACUNAS_DEZEMBRO_2026.md).
 
+Comparação do site com a visão "plataforma de utilidade pública": ver [ANALISE_VISAO_PLATAFORMA.md](ANALISE_VISAO_PLATAFORMA.md).
+
 ---
 
 ## Notas finais

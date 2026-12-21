@@ -1,5 +1,6 @@
 // hoteis.js - Sistema de listagem e filtros de hotéis e alojamento
 import { siteUrl } from '../utils/site-root.js';
+import { followHash } from '../utils/hash-target.js';
 
 /**
  * Classe para gerir hotéis e alojamentos
@@ -362,6 +363,11 @@ async function initializeHoteisPage() {
             updateResultsCount(results.length, hoteisManager.hoteis.length);
         });
     }
+
+    // Links diretos para um item (pesquisa, favoritos); se um filtro o esconder, limpar os filtros
+    followHash(hoteisManager.hoteis.map(item => item.id), id => {
+        if (!document.getElementById(id)) clearFiltersBtn?.click();
+    });
 }
 
 // Inicializar quando o DOM estiver pronto

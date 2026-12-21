@@ -902,6 +902,16 @@
     "shortcut_decrease": "Decrease font",
     "shortcut_contrast": "High contrast"
   },
+  "search": {
+    "placeholder": "Search pages, services, places...",
+    "input_label": "Site search",
+    "results_label": "Search results",
+    "type_page": "Page",
+    "type_service": "Service",
+    "type_location": "Place",
+    "one_result": "1 result found",
+    "many_results": "{count} results found"
+  },
   "errors": {
     "load_hotels": "Error loading accommodation data.",
     "load_restaurants": "Error loading establishment data.",

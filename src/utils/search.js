@@ -1,4 +1,66 @@
 // search.js - Sistema de pesquisa global
+//
+// Cada entrada do índice tem os textos em português e, em `en`, os ingleses. A pesquisa
+// procura sempre nas duas línguas; o resultado aparece na língua da página.
+
+import { applyTranslations } from '../intl/apply-translations.js';
+import { siteUrl } from './site-root.js';
+
+// Listas pesquisáveis pelo nome, carregadas só quando a pesquisa é aberta
+const PLACE_SOURCES = [
+    { file: 'assets/data/farmacias.json', page: 'saude.html', type: 'Farmácia' },
+    { file: 'assets/data/restaurantes.json', page: 'restaurantes.html', type: 'Restaurante' },
+    { file: 'assets/data/hoteis.json', page: 'hoteis.html', type: 'Hotel' }
+];
+
+// Tradução do campo `tipo` dos JSON
+const PLACE_TYPES_EN = {
+    'Farmácia': 'Pharmacy',
+    'Restaurante': 'Restaurant',
+    'Café': 'Café',
+    'Pastelaria': 'Pastry shop',
+    'Hotel': 'Hotel',
+    'Hostel': 'Hostel',
+    'Alojamento Local': 'Guest house'
+};
+
+/**
+ * Normaliza texto para comparação: minúsculas e sem acentos ("Saúde" -> "saude")
+ * @param {string} text
+ * @returns {string}
+ */
+function normalizeText(text) {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * Textos de uma entrada na língua pedida (português se faltar a tradução)
+ */
+function localize(item, lang) {
+    return lang === 'en' && item.en ? item.en : item;
+}
+
+/**
+ * Converte um item dos JSON (farmácia, restaurante, hotel) numa entrada do índice.
+ * A morada é só apresentada (`detail`), não pesquisada: "Almeida" não deve trazer
+ * tudo o que fica na Rua Brites de Almeida.
+ */
+function placeToEntry(place, source) {
+    const type = place.tipo || source.type;
+    const texts = (label) => ({
+        title: place.nome,
+        detail: [label, place.morada].filter(Boolean).join(' · '),
+        // Sem repetir o tipo que já está no nome, para as páginas ficarem à frente em termos gerais
+        keywords: normalizeText(place.nome).includes(normalizeText(label)) ? [] : [label]
+    });
+    return {
+        id: place.id,
+        type: 'location',
+        url: `${source.page}#${place.id}`,
+        ...texts(type),
+        en: texts(PLACE_TYPES_EN[type] || type)
+    };
+}
 
 /**
  * Classe para gerir pesquisa global
@@ -6,7 +68,34 @@
 class SearchManager {
     constructor() {
         this.searchIndex = [];
+        this.pendingSources = [...PLACE_SOURCES];
+        this.placesRequest = null;
         this.initializeIndex();
+    }
+
+    /**
+     * Junta ao índice as farmácias, restaurantes e hotéis. Cada lista é pedida uma vez;
+     * as que falharem (sem rede) voltam a ser tentadas na chamada seguinte.
+     * @returns {Promise<void>} Nunca é rejeitada: sem os dados, as páginas continuam pesquisáveis
+     */
+    loadPlaces() {
+        if (!this.placesRequest) {
+            this.placesRequest = Promise.all(this.pendingSources.map(source => this.loadSource(source)))
+                .then(() => { this.placesRequest = null; });
+        }
+        return this.placesRequest;
+    }
+
+    async loadSource(source) {
+        try {
+            const response = await fetch(siteUrl(source.file));
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const places = await response.json();
+            places.forEach(place => this.addToIndex(placeToEntry(place, source)));
+            this.pendingSources = this.pendingSources.filter(pending => pending !== source);
+        } catch (error) {
+            console.warn(`Pesquisa: ${source.file} indisponível`, error);
+        }
     }
 
     /**
@@ -21,7 +110,12 @@ class SearchManager {
                 title: 'Início',
                 description: 'Página inicial do Faro Formoso',
                 url: 'index.html',
-                keywords: ['início', 'home', 'principal', 'guia', 'faro', 'faro formoso']
+                keywords: ['início', 'home', 'principal', 'guia', 'faro', 'faro formoso'],
+                en: {
+                    title: 'Home',
+                    description: 'Faro Formoso home page',
+                    keywords: ['home', 'start', 'main', 'guide', 'city guide']
+                }
             },
             {
                 id: 'page-transportes',
@@ -29,7 +123,12 @@ class SearchManager {
                 title: 'Transportes',
                 description: 'Informações sobre autocarros, comboios e mobilidade',
                 url: 'transportes.html',
-                keywords: ['transportes', 'autocarros', 'comboios', 'mobilidade', 'público']
+                keywords: ['transportes', 'autocarros', 'comboios', 'mobilidade', 'público'],
+                en: {
+                    title: 'Transport',
+                    description: 'Night buses, taxis, ride-hailing and trains',
+                    keywords: ['transport', 'bus', 'buses', 'train', 'taxi', 'uber', 'bolt', 'night', 'public transport']
+                }
             },
             {
                 id: 'page-saude',
@@ -37,7 +136,12 @@ class SearchManager {
                 title: 'Saúde',
                 description: 'Centros de saúde, hospitais e serviços médicos',
                 url: 'saude.html',
-                keywords: ['saúde', 'hospital', 'centro saúde', 'médico', 'emergência', 'inem']
+                keywords: ['saúde', 'hospital', 'centro saúde', 'médico', 'emergência', 'inem'],
+                en: {
+                    title: 'Health',
+                    description: 'Health centres, hospitals and medical services',
+                    keywords: ['health', 'hospital', 'health centre', 'doctor', 'emergency', 'pharmacy', 'clinic']
+                }
             },
             {
                 id: 'page-ambiente',
@@ -45,7 +149,12 @@ class SearchManager {
                 title: 'Ambiente',
                 description: 'Sustentabilidade, reciclagem e espaços verdes',
                 url: 'ambiente.html',
-                keywords: ['ambiente', 'reciclagem', 'sustentabilidade', 'verde', 'parques']
+                keywords: ['ambiente', 'reciclagem', 'sustentabilidade', 'verde', 'parques'],
+                en: {
+                    title: 'Environment',
+                    description: 'Sustainability, recycling and green spaces',
+                    keywords: ['environment', 'recycling', 'sustainability', 'green', 'parks', 'waste', 'rubbish']
+                }
             },
             {
                 id: 'page-lazer',
@@ -53,7 +162,12 @@ class SearchManager {
                 title: 'Lazer',
                 description: 'Cultura, turismo e atividades de lazer',
                 url: 'lazer.html',
-                keywords: ['lazer', 'cultura', 'turismo', 'atividades', 'diversão', 'museus']
+                keywords: ['lazer', 'cultura', 'turismo', 'atividades', 'diversão', 'museus'],
+                en: {
+                    title: 'Leisure',
+                    description: 'Culture, tourism and leisure activities',
+                    keywords: ['leisure', 'culture', 'tourism', 'activities', 'fun', 'museums', 'sightseeing']
+                }
             },
             {
                 id: 'page-fazer-hoje',
@@ -61,7 +175,12 @@ class SearchManager {
                 title: 'O que fazer hoje',
                 description: 'Sugestões de atividades para hoje',
                 url: 'oque-fazer-hoje.html',
-                keywords: ['hoje', 'fazer', 'atividades', 'eventos', 'agenda']
+                keywords: ['hoje', 'fazer', 'atividades', 'eventos', 'agenda'],
+                en: {
+                    title: 'What to do today',
+                    description: 'Ideas for things to do today',
+                    keywords: ['today', 'things to do', 'activities', 'events', 'what\'s on']
+                }
             },
             {
                 id: 'page-mapa',
@@ -69,7 +188,12 @@ class SearchManager {
                 title: 'Mapa',
                 description: 'Mapa interativo de Faro',
                 url: 'mapa.html',
-                keywords: ['mapa', 'localização', 'navegação', 'locais']
+                keywords: ['mapa', 'localização', 'navegação', 'locais'],
+                en: {
+                    title: 'Map',
+                    description: 'Interactive map of Faro',
+                    keywords: ['map', 'location', 'navigation', 'places']
+                }
             },
             {
                 id: 'page-problemas',
@@ -77,7 +201,12 @@ class SearchManager {
                 title: 'Problemas Frequentes',
                 description: 'Saiba como resolver problemas urbanos comuns',
                 url: 'problemas-frequentes.html',
-                keywords: ['problemas', 'ajuda', 'resolver', 'faq', 'questões']
+                keywords: ['problemas', 'ajuda', 'resolver', 'faq', 'questões'],
+                en: {
+                    title: 'Common Issues',
+                    description: 'How to solve everyday problems in the city',
+                    keywords: ['problems', 'issues', 'help', 'solve', 'faq', 'questions']
+                }
             },
             {
                 id: 'page-viver',
@@ -85,7 +214,12 @@ class SearchManager {
                 title: 'Viver em Faro',
                 description: 'Guia essencial para novos residentes',
                 url: 'viver-em-faro.html',
-                keywords: ['viver', 'residentes', 'morar', 'habitação', 'essencial']
+                keywords: ['viver', 'residentes', 'morar', 'habitação', 'essencial'],
+                en: {
+                    title: 'Living in Faro',
+                    description: 'Essential guide for new residents',
+                    keywords: ['living', 'residents', 'moving', 'relocate', 'housing', 'expat']
+                }
             },
             {
                 id: 'page-mobilidade',
@@ -93,7 +227,12 @@ class SearchManager {
                 title: 'Mobilidade',
                 description: 'Informações sobre mobilidade na cidade',
                 url: 'mobilidade.html',
-                keywords: ['mobilidade', 'deslocar', 'circulação', 'transporte']
+                keywords: ['mobilidade', 'deslocar', 'circulação', 'transporte'],
+                en: {
+                    title: 'Mobility',
+                    description: 'Travel times and parking in the city',
+                    keywords: ['mobility', 'getting around', 'parking', 'bike', 'walking', 'car']
+                }
             },
             {
                 id: 'page-praias',
@@ -101,7 +240,12 @@ class SearchManager {
                 title: 'Praias e Ilhas',
                 description: 'Barcos para as ilhas, último regresso e como chegar à Praia de Faro',
                 url: 'praias.html',
-                keywords: ['praias', 'praia', 'ilhas', 'barco', 'ferry', 'culatra', 'farol', 'deserta', 'beach', 'autocarro 16']
+                keywords: ['praias', 'praia', 'ilhas', 'barco', 'ferry', 'culatra', 'farol', 'deserta', 'beach', 'autocarro 16'],
+                en: {
+                    title: 'Beaches & Islands',
+                    description: 'Ferries to the islands, last boat back and how to get to Praia de Faro',
+                    keywords: ['beaches', 'beach', 'islands', 'island', 'boat', 'ferry', 'culatra', 'farol', 'deserta', 'bus 16']
+                }
             },
             {
                 id: 'page-chegar',
@@ -109,7 +253,103 @@ class SearchManager {
                 title: 'Chegar a Faro',
                 description: 'Do aeroporto ao centro: autocarro 16, táxi, TVDE, comboio e autocarros regionais',
                 url: 'chegar-a-faro.html',
-                keywords: ['aeroporto', 'airport', 'chegar', 'chegada', 'arrival', 'autocarro 16', 'táxi', 'uber', 'bolt', 'comboio', 'cp', 'vamus', 'flixbus']
+                keywords: ['aeroporto', 'airport', 'chegar', 'chegada', 'arrival', 'autocarro 16', 'táxi', 'uber', 'bolt', 'comboio', 'cp', 'vamus', 'flixbus'],
+                en: {
+                    title: 'Arriving in Faro',
+                    description: 'From the airport to the centre: bus 16, taxi, ride-hailing, train and regional buses',
+                    keywords: ['airport', 'arriving', 'arrival', 'transfer', 'bus 16', 'taxi', 'uber', 'bolt', 'train', 'regional buses']
+                }
+            },
+            {
+                id: 'page-restaurantes',
+                type: 'page',
+                title: 'Onde Comer',
+                description: 'Restaurantes, cafés e pastelarias em Faro',
+                url: 'restaurantes.html',
+                keywords: ['restaurantes', 'restaurante', 'comer', 'comida', 'almoço', 'jantar', 'cafés', 'pastelarias', 'gastronomia'],
+                en: {
+                    title: 'Where to Eat',
+                    description: 'Restaurants, cafés and pastry shops in Faro',
+                    keywords: ['restaurants', 'restaurant', 'eat', 'food', 'lunch', 'dinner', 'cafés', 'coffee', 'pastry shops']
+                }
+            },
+            {
+                id: 'page-hoteis',
+                type: 'page',
+                title: 'Onde Ficar',
+                description: 'Hotéis, hostels e alojamento em Faro',
+                url: 'hoteis.html',
+                keywords: ['hotéis', 'hotel', 'hostel', 'alojamento', 'dormir', 'estadia', 'alojamento local'],
+                en: {
+                    title: 'Where to Stay',
+                    description: 'Hotels, hostels and accommodation in Faro',
+                    keywords: ['hotels', 'hotel', 'hostel', 'accommodation', 'sleep', 'stay', 'guest house']
+                }
+            },
+            {
+                id: 'page-idosos',
+                type: 'page',
+                title: 'Faro para Idosos',
+                description: 'Apoio social, centros de dia, transporte e atividades para a população sénior',
+                url: 'idosos.html',
+                keywords: ['idosos', 'idoso', 'sénior', 'seniores', 'terceira idade', 'reformados', 'centro de dia', 'apoio social', 'calor'],
+                en: {
+                    title: 'Faro for Seniors',
+                    description: 'Social support, day centres, transport and activities for older people',
+                    keywords: ['seniors', 'elderly', 'older people', 'retired', 'pensioners', 'day centre', 'social support', 'heat']
+                }
+            },
+            {
+                id: 'page-historia',
+                type: 'page',
+                title: 'História',
+                description: 'Cronologia e património histórico de Faro',
+                url: 'historia-faro.html',
+                keywords: ['história', 'cronologia', 'património', 'monumentos', 'romanos', 'ossonoba', 'muralhas', 'terramoto'],
+                en: {
+                    title: 'History',
+                    description: 'Timeline and historic heritage of Faro',
+                    keywords: ['history', 'timeline', 'heritage', 'monuments', 'romans', 'ossonoba', 'walls', 'earthquake']
+                }
+            },
+            {
+                id: 'page-saude-agora',
+                type: 'page',
+                title: 'Saúde: Onde Ir Agora',
+                description: 'Urgências, SNS 24, centros de saúde e farmácias de serviço',
+                url: 'saude-onde-ir-agora.html',
+                keywords: ['onde ir agora', 'urgência', 'urgências', 'sns 24', '808 24 24 24', '112', 'farmácia de serviço', 'intoxicação', 'doente'],
+                en: {
+                    title: 'Health: Where to Go Now',
+                    description: 'A&E, SNS 24, health centres and on-duty pharmacies',
+                    keywords: ['where to go now', 'urgent care', 'emergency', 'a&e', 'sns 24', '112', 'on-duty pharmacy', 'poisoning', 'sick']
+                }
+            },
+            {
+                id: 'page-favoritos',
+                type: 'page',
+                title: 'Favoritos',
+                description: 'Os locais e páginas que guardou',
+                url: 'favoritos.html',
+                keywords: ['favoritos', 'guardados', 'os meus favoritos'],
+                en: {
+                    title: 'Favourites',
+                    description: 'The places and pages you saved',
+                    keywords: ['favourites', 'favorites', 'saved', 'bookmarks']
+                }
+            },
+            {
+                id: 'page-sobre',
+                type: 'page',
+                title: 'Sobre o Projeto',
+                description: 'Projeto comunitário e independente: objetivo, tecnologias e fontes de dados',
+                url: 'sobre-projeto.html',
+                keywords: ['sobre', 'projeto', 'contacto', 'fontes', 'dados abertos', 'comunitário'],
+                en: {
+                    title: 'About the Project',
+                    description: 'An independent community project: purpose, technology and data sources',
+                    keywords: ['about', 'project', 'contact', 'sources', 'open data', 'community']
+                }
             },
             {
                 id: 'checklist-novo-residente',
@@ -117,7 +357,12 @@ class SearchManager {
                 title: 'Checklist: Novo Residente em Faro',
                 description: 'NIF, NISS, AIMA, registo UE, centro de saúde, Junta de Freguesia e água',
                 url: 'viver-em-faro.html#checklist-title',
-                keywords: ['nif', 'niss', 'aima', 'residência', 'autorização de residência', 'crue', 'número de utente', 'atestado', 'junta de freguesia', 'chave móvel digital', 'mudar para faro', 'expat', 'burocracia', 'documentos']
+                keywords: ['nif', 'niss', 'aima', 'residência', 'autorização de residência', 'crue', 'número de utente', 'atestado', 'junta de freguesia', 'chave móvel digital', 'mudar para faro', 'expat', 'burocracia', 'documentos'],
+                en: {
+                    title: 'Checklist: New Resident in Faro',
+                    description: 'NIF, NISS, AIMA, EU registration, health centre, parish council and water',
+                    keywords: ['tax number', 'social security', 'residence permit', 'eu registration', 'health number', 'proof of address', 'parish council', 'digital mobile key', 'moving to faro', 'expat', 'paperwork', 'documents']
+                }
             },
             {
                 id: 'page-frases',
@@ -125,7 +370,12 @@ class SearchManager {
                 title: 'Frases Úteis em Português',
                 description: 'Português de Portugal com tradução e pronúncia: farmácia, médico, restaurante, transportes',
                 url: 'frases-uteis.html',
-                keywords: ['frases', 'phrases', 'português', 'portuguese', 'língua', 'language', 'traduzir', 'pronúncia', 'falar']
+                keywords: ['frases', 'phrases', 'português', 'portuguese', 'língua', 'language', 'traduzir', 'pronúncia', 'falar'],
+                en: {
+                    title: 'Useful Phrases in Portuguese',
+                    description: 'European Portuguese with translation and pronunciation: pharmacy, doctor, restaurant, transport',
+                    keywords: ['phrases', 'portuguese', 'language', 'translate', 'pronunciation', 'speak']
+                }
             },
             {
                 id: 'arrendamento-burlas',
@@ -133,7 +383,12 @@ class SearchManager {
                 title: 'Arrendar Casa sem Burlas',
                 description: 'Sinais de burla, contrato, recibos de renda, Porta 65 Jovem',
                 url: 'viver-em-faro.html#rental-title',
-                keywords: ['arrendar', 'arrendamento', 'renda', 'casa', 'burla', 'senhorio', 'contrato', 'porta 65', 'rent', 'scam', 'habitação']
+                keywords: ['arrendar', 'arrendamento', 'renda', 'casa', 'burla', 'senhorio', 'contrato', 'porta 65', 'rent', 'scam', 'habitação'],
+                en: {
+                    title: 'Renting a Home without Scams',
+                    description: 'Signs of a scam, contracts, rent receipts, Porta 65 Jovem',
+                    keywords: ['rent', 'renting', 'rental', 'house', 'flat', 'apartment', 'scam', 'landlord', 'contract', 'housing']
+                }
             },
             {
                 id: 'mapa-coworking',
@@ -141,7 +396,12 @@ class SearchManager {
                 title: 'Coworking e trabalho remoto',
                 description: 'Coworkings no mapa, cartões SIM e roaming',
                 url: 'mapa.html?camada=coworking',
-                keywords: ['coworking', 'cowork', 'trabalho remoto', 'remote work', 'nómada digital', 'digital nomad', 'sim', 'esim', 'internet']
+                keywords: ['coworking', 'cowork', 'trabalho remoto', 'remote work', 'nómada digital', 'digital nomad', 'sim', 'esim', 'internet'],
+                en: {
+                    title: 'Coworking and remote work',
+                    description: 'Coworking spaces on the map, SIM cards and roaming',
+                    keywords: ['coworking', 'remote work', 'digital nomad', 'sim card', 'esim', 'internet', 'roaming']
+                }
             },
             {
                 id: 'mapa-acessibilidade',
@@ -149,7 +409,12 @@ class SearchManager {
                 title: 'Acessibilidade no mapa',
                 description: 'Casas de banho acessíveis e estacionamento para pessoas com deficiência',
                 url: 'mapa.html?camada=wc_acessivel,estacionamento_pmr',
-                keywords: ['acessível', 'acessibilidade', 'cadeira de rodas', 'wheelchair', 'casa de banho', 'wc', 'estacionamento', 'deficiência', 'mobilidade reduzida']
+                keywords: ['acessível', 'acessibilidade', 'cadeira de rodas', 'wheelchair', 'casa de banho', 'wc', 'estacionamento', 'deficiência', 'mobilidade reduzida'],
+                en: {
+                    title: 'Accessibility on the map',
+                    description: 'Accessible toilets and disabled parking',
+                    keywords: ['accessible', 'accessibility', 'wheelchair', 'toilet', 'restroom', 'disabled parking', 'disability', 'reduced mobility']
+                }
             },
             {
                 id: 'mapa-animais',
@@ -157,7 +422,12 @@ class SearchManager {
                 title: 'Animais: veterinários e parques para cães',
                 description: 'Veterinários, parques caninos, microchip e regras das praias',
                 url: 'mapa.html?camada=veterinario,parque_canino',
-                keywords: ['veterinário', 'vet', 'cão', 'cães', 'gato', 'animais', 'pet', 'dog', 'parque canino', 'siac', 'microchip']
+                keywords: ['veterinário', 'vet', 'cão', 'cães', 'gato', 'animais', 'pet', 'dog', 'parque canino', 'siac', 'microchip'],
+                en: {
+                    title: 'Pets: vets and dog parks',
+                    description: 'Vets, dog parks, microchips and beach rules',
+                    keywords: ['vet', 'veterinarian', 'dog', 'dogs', 'cat', 'pets', 'animals', 'dog park', 'microchip']
+                }
             },
             {
                 id: 'domingo-fora-de-epoca',
@@ -165,7 +435,12 @@ class SearchManager {
                 title: 'Domingo e Fora de Época',
                 description: 'O que está aberto ao domingo e entre novembro e abril',
                 url: 'oque-fazer-hoje.html#off-season-title',
-                keywords: ['domingo', 'sunday', 'aberto', 'open', 'fechado', 'closed', 'inverno', 'winter', 'fora de época', 'off-season', 'horários']
+                keywords: ['domingo', 'sunday', 'aberto', 'open', 'fechado', 'closed', 'inverno', 'winter', 'fora de época', 'off-season', 'horários'],
+                en: {
+                    title: 'Sundays and Off-Season',
+                    description: 'What is open on Sundays and between November and April',
+                    keywords: ['sunday', 'open', 'closed', 'winter', 'off-season', 'low season', 'opening hours']
+                }
             }
         ];
 
@@ -183,16 +458,26 @@ class SearchManager {
                 type: 'service',
                 title: 'Hospital de Faro',
                 description: 'Hospital central de Faro',
-                url: 'saude.html#hospital-faro',
-                keywords: ['hospital', 'saúde', 'urgências', 'médico']
+                url: 'saude-onde-ir-agora.html#hospital-title',
+                keywords: ['hospital', 'saúde', 'urgências', 'médico'],
+                en: {
+                    title: 'Faro Hospital',
+                    description: 'Faro\'s central hospital',
+                    keywords: ['hospital', 'health', 'a&e', 'emergency room', 'doctor']
+                }
             },
             {
                 id: 'service-centro-saude',
                 type: 'service',
                 title: 'Centro de Saúde de Faro',
                 description: 'Centro de saúde principal',
-                url: 'saude.html#centro-saude',
-                keywords: ['centro saúde', 'consultas', 'médico família']
+                url: 'saude-onde-ir-agora.html#health-centers-title',
+                keywords: ['centro saúde', 'consultas', 'médico família'],
+                en: {
+                    title: 'Faro Health Centre',
+                    description: 'Main health centre',
+                    keywords: ['health centre', 'health center', 'appointments', 'family doctor', 'gp']
+                }
             },
             {
                 id: 'service-camara-municipal',
@@ -200,7 +485,12 @@ class SearchManager {
                 title: 'Câmara Municipal de Faro',
                 description: 'Câmara Municipal',
                 url: 'viver-em-faro.html#camara',
-                keywords: ['câmara', 'municipal', 'prefeitura', 'documentos']
+                keywords: ['câmara', 'municipal', 'prefeitura', 'documentos'],
+                en: {
+                    title: 'Faro City Council',
+                    description: 'City Council',
+                    keywords: ['city council', 'city hall', 'town hall', 'municipality', 'documents']
+                }
             },
             {
                 id: 'service-turismo',
@@ -208,7 +498,12 @@ class SearchManager {
                 title: 'Posto de Turismo',
                 description: 'Informações turísticas',
                 url: 'lazer.html#turismo',
-                keywords: ['turismo', 'informação', 'visitar', 'guia']
+                keywords: ['turismo', 'informação', 'visitar', 'guia'],
+                en: {
+                    title: 'Tourist Office',
+                    description: 'Tourist information',
+                    keywords: ['tourism', 'tourist information', 'visit', 'guide']
+                }
             }
         ];
 
@@ -243,49 +538,63 @@ class SearchManager {
     }
 
     /**
-     * Pesquisa no índice
+     * Pontuação de um conjunto de textos (título, descrição, keywords) para um termo
+     * @param {Object} texts - Textos numa língua
+     * @param {string} searchTerm - Termo já normalizado
+     * @returns {number}
+     */
+    scoreTexts(texts, searchTerm) {
+        let score = 0;
+
+        // Título (peso 3), com bónus se for igual ao termo
+        const title = normalizeText(texts.title);
+        if (title.includes(searchTerm)) {
+            score += 3;
+            if (title === searchTerm) score += 5;
+        }
+
+        // Descrição (peso 2)
+        if (texts.description && normalizeText(texts.description).includes(searchTerm)) {
+            score += 2;
+        }
+
+        // Keywords (peso 2 cada)
+        (texts.keywords || []).forEach(keyword => {
+            if (normalizeText(keyword).includes(searchTerm)) score += 2;
+        });
+
+        return score;
+    }
+
+    /**
+     * Pesquisa no índice, em português e inglês, sem distinguir acentos
      * @param {string} query - Termo de pesquisa
+     * @param {string} lang - Língua em que os resultados são apresentados
      * @returns {Array} Resultados ordenados por relevância
      */
-    search(query) {
-        if (!query || query.trim().length < 2) {
+    search(query, lang = 'pt') {
+        const searchTerm = normalizeText(query || '').trim();
+        if (searchTerm.length < 2) {
             return [];
         }
 
-        const searchTerm = query.toLowerCase().trim();
         const results = [];
 
         this.searchIndex.forEach(item => {
-            let score = 0;
-
-            // Pesquisar no título (peso 3)
-            if (item.title.toLowerCase().includes(searchTerm)) {
-                score += 3;
-                // Bonus se for match exato
-                if (item.title.toLowerCase() === searchTerm) {
-                    score += 5;
-                }
-            }
-
-            // Pesquisar na descrição (peso 2)
-            if (item.description && item.description.toLowerCase().includes(searchTerm)) {
-                score += 2;
-            }
-
-            // Pesquisar nas keywords (peso 2)
-            if (item.keywords) {
-                item.keywords.forEach(keyword => {
-                    if (keyword.toLowerCase().includes(searchTerm)) {
-                        score += 2;
-                    }
-                });
-            }
+            // A melhor das duas línguas, para não contar a dobrar palavras iguais em ambas
+            const score = Math.max(
+                this.scoreTexts(item, searchTerm),
+                item.en ? this.scoreTexts(item.en, searchTerm) : 0
+            );
 
             if (score > 0) {
+                const { title, description, detail } = localize(item, lang);
                 results.push({
                     ...item,
+                    title,
+                    description: description || detail,
                     score,
-                    highlight: this.highlightMatch(item.title, searchTerm)
+                    highlight: this.highlightMatch(title, searchTerm)
                 });
             }
         });
@@ -295,45 +604,62 @@ class SearchManager {
     }
 
     /**
-     * Destaca termo de pesquisa no texto
+     * Divide o texto em partes, assinalando as que correspondem ao termo (sem distinguir
+     * maiúsculas nem acentos). Devolve dados e não HTML: quem apresenta cria os nós.
      * @param {string} text - Texto original
      * @param {string} searchTerm - Termo a destacar
-     * @returns {string} Texto com destaque HTML
+     * @returns {Array<{text: string, match: boolean}>}
      */
     highlightMatch(text, searchTerm) {
-        // Escape special regex characters to prevent RegExp errors
-        const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(${escapedTerm})`, 'gi');
-        return text.replace(regex, '<mark>$1</mark>');
+        const term = normalizeText(searchTerm);
+        if (!term) return [{ text, match: false }];
+
+        // Texto normalizado e, para cada carácter dele, a posição no texto original
+        let normalized = '';
+        const positions = [];
+        let offset = 0;
+        for (const char of text) {
+            const plain = normalizeText(char);
+            for (let i = 0; i < plain.length; i++) positions.push(offset);
+            normalized += plain;
+            offset += char.length;
+        }
+        positions.push(text.length);
+
+        const parts = [];
+        let last = 0;
+        let found = normalized.indexOf(term);
+        while (found !== -1) {
+            const start = positions[found];
+            const end = positions[found + term.length];
+            if (start > last) parts.push({ text: text.slice(last, start), match: false });
+            if (end > start) parts.push({ text: text.slice(start, end), match: true });
+            last = end;
+            found = normalized.indexOf(term, found + term.length);
+        }
+        if (last < text.length) parts.push({ text: text.slice(last), match: false });
+        return parts;
     }
 
     /**
      * Obtém sugestões de pesquisa
      * @param {string} query - Termo parcial
+     * @param {string} lang - Língua das sugestões
      * @returns {Array} Sugestões
      */
-    getSuggestions(query) {
-        if (!query || query.trim().length < 1) {
+    getSuggestions(query, lang = 'pt') {
+        const searchTerm = normalizeText(query || '').trim();
+        if (!searchTerm) {
             return [];
         }
 
-        const searchTerm = query.toLowerCase().trim();
         const suggestions = new Set();
 
         this.searchIndex.forEach(item => {
-            // Sugestões do título
-            if (item.title.toLowerCase().startsWith(searchTerm)) {
-                suggestions.add(item.title);
-            }
-
-            // Sugestões das keywords
-            if (item.keywords) {
-                item.keywords.forEach(keyword => {
-                    if (keyword.toLowerCase().startsWith(searchTerm)) {
-                        suggestions.add(keyword);
-                    }
-                });
-            }
+            const { title, keywords = [] } = localize(item, lang);
+            [title, ...keywords].forEach(text => {
+                if (normalizeText(text).startsWith(searchTerm)) suggestions.add(text);
+            });
         });
 
         return Array.from(suggestions).slice(0, 5);
@@ -342,6 +668,13 @@ class SearchManager {
 
 // Instância global
 const searchManager = new SearchManager();
+
+/**
+ * Tradução da interface, com o português como recurso enquanto o JSON não carrega
+ */
+function t(key, fallback) {
+    return window.i18n?.t(key) || fallback;
+}
 
 /**
  * Cria interface de pesquisa
@@ -359,21 +692,35 @@ function createSearchInterface() {
                 class="search-input"
                 placeholder="Pesquisar páginas, serviços, locais..."
                 aria-label="Campo de pesquisa global"
+                data-i18n="search.placeholder"
+                data-i18n-attr="placeholder"
+                data-i18n2="search.input_label"
+                data-i18n-attr2="aria-label"
                 autocomplete="off"
                 role="combobox"
                 aria-expanded="false"
                 aria-controls="search-results"
                 aria-autocomplete="list"
             />
-            <button id="search-clear-btn" class="search-clear-btn" title="Limpar pesquisa" aria-label="Limpar pesquisa">
+            <button id="search-clear-btn" class="search-clear-btn" title="Limpar pesquisa" aria-label="Limpar pesquisa" data-i18n="ui.clear_search" data-i18n-attr="title,aria-label">
                 <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
             </button>
         </div>
-        <div id="search-results" class="search-results" role="listbox" aria-label="Resultados da pesquisa"></div>
+        <div id="search-results" class="search-results" role="listbox" aria-label="Resultados da pesquisa" data-i18n="search.results_label" data-i18n-attr="aria-label"></div>
         <div id="search-results-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     `;
 
     return searchContainer;
+}
+
+/**
+ * Cria um elemento com classe e texto
+ */
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
 }
 
 /**
@@ -385,52 +732,57 @@ function renderSearchResults(results, container, statusEl) {
     if (!container) return;
 
     if (results.length === 0) {
-        const noResults = window.i18n?.t('errors.no_results') || 'Nenhum resultado encontrado';
-        const searchTip = window.i18n?.t('errors.search_tip') || 'Tente usar outras palavras-chave';
-        container.innerHTML = `
-            <div class="search-no-results">
-                <p>${noResults}</p>
-                <p class="search-tip">${searchTip}</p>
-            </div>
-        `;
+        const noResults = t('errors.no_results', 'Nenhum resultado encontrado');
+        const empty = createElement('div', 'search-no-results');
+        empty.append(
+            createElement('p', '', noResults),
+            createElement('p', 'search-tip', t('errors.search_tip', 'Tente usar outras palavras-chave'))
+        );
+        container.replaceChildren(empty);
         container.classList.add('show');
         if (statusEl) statusEl.textContent = noResults;
         return;
     }
 
-
     const typeLabels = {
-        page: 'Página',
-        service: 'Serviço',
-        location: 'Local'
+        page: t('search.type_page', 'Página'),
+        service: t('search.type_service', 'Serviço'),
+        location: t('search.type_location', 'Local')
     };
 
-    let html = '<ul class="search-results-list">';
+    const list = createElement('ul', 'search-results-list');
 
     results.forEach((result, index) => {
-        const label = typeLabels[result.type] || 'Item';
+        const item = createElement('li', 'search-result-item');
+        item.id = `search-result-${index}`;
+        item.setAttribute('role', 'option');
+        item.tabIndex = -1;
+        item.dataset.url = result.url;
 
-        html += `
-            <li id="search-result-${index}" class="search-result-item" role="option" tabindex="-1" data-url="${result.url}">
-                <div class="result-content">
-                    <div class="result-title">${result.highlight}</div>
-                    <div class="result-meta">
-                        <span class="result-type">${label}</span>
-                        ${result.description ? `<span class="result-description">${result.description}</span>` : ''}
-                    </div>
-                </div>
-            </li>
-        `;
+        const title = createElement('div', 'result-title');
+        result.highlight.forEach(({ text, match }) => {
+            title.append(match ? createElement('mark', '', text) : text);
+        });
+
+        const meta = createElement('div', 'result-meta');
+        meta.append(createElement('span', 'result-type', typeLabels[result.type] || 'Item'));
+        if (result.description) {
+            meta.append(createElement('span', 'result-description', result.description));
+        }
+
+        const content = createElement('div', 'result-content');
+        content.append(title, meta);
+        item.append(content);
+        list.append(item);
     });
 
-    html += '</ul>';
-    container.innerHTML = html;
+    container.replaceChildren(list);
     container.classList.add('show');
 
     if (statusEl) {
         statusEl.textContent = results.length === 1
-            ? '1 resultado encontrado'
-            : `${results.length} resultados encontrados`;
+            ? t('search.one_result', '1 resultado encontrado')
+            : t('search.many_results', '{count} resultados encontrados').replace('{count}', results.length);
     }
 
     // Adicionar event listeners
@@ -459,6 +811,8 @@ function initializeGlobalSearch() {
 
     // Criar interface de pesquisa
     const searchInterface = createSearchInterface();
+    // Se as traduções já tiverem carregado (JSON em cache), o i18n.js não volta a passar por aqui
+    applyTranslations(searchInterface, { search: t('search'), ui: t('ui') });
     
     // Inserir antes da navegação
     const nav = header.querySelector('nav');
@@ -496,6 +850,23 @@ function initializeGlobalSearch() {
         searchInput.setAttribute('aria-activedescendant', option.id);
     }
 
+    function runSearch() {
+        const results = searchManager.search(searchInput.value, window.i18n?.getCurrentLanguage());
+        renderSearchResults(results, searchResults, searchStatus);
+        setExpanded(true);
+    }
+
+    // Os locais chegam depois das páginas: atualizar a lista aberta, exceto se o
+    // utilizador já estiver a percorrer os resultados (perderia o foco)
+    async function loadPlaces() {
+        if (searchManager.pendingSources.length === 0) return;
+        await searchManager.loadPlaces();
+        if (searchResults.classList.contains('show') && document.activeElement === searchInput) runSearch();
+    }
+
+    // Escolher um resultado da própria página não a recarrega: fechar a lista
+    window.addEventListener('hashchange', closeResults);
+
     // Event listener para input
     searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout);
@@ -511,11 +882,8 @@ function initializeGlobalSearch() {
         clearBtn.style.display = 'block';
 
         // Debounce
-        searchTimeout = setTimeout(() => {
-            const results = searchManager.search(query);
-            renderSearchResults(results, searchResults, searchStatus);
-            setExpanded(true);
-        }, 300);
+        loadPlaces();
+        searchTimeout = setTimeout(runSearch, 300);
     });
 
     // Event listener para limpar
@@ -579,6 +947,7 @@ function initializeGlobalSearch() {
 
     // Mostrar resultados ao focar no input
     searchInput.addEventListener('focus', function() {
+        loadPlaces();
         if (this.value.trim().length >= 2 && searchResults.children.length > 0) {
             searchResults.classList.add('show');
             setExpanded(true);
@@ -592,4 +961,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Export para testes (o ficheiro já é carregado como type="module")
-export { SearchManager };
+export { SearchManager, renderSearchResults };

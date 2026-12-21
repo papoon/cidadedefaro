@@ -9,21 +9,26 @@
 //   - versões inglesas (/en/, geradas por scripts/build-en.mjs): URL /en/ no sitemap com
 //     alternates recíprocos, hreflang pt/en/x-default no <head>, metadados traduzíveis
 //     (data-i18n) e a versão ./en/ em sw.js
+//   - links tel:/sms: mal formados em HTML, traduções, dados ou src/
+//   - data-verified com uma data inválida
 // Avisos (não falham):
+//   - data-verified com mais de 180 dias (listados sempre)
 //   - valores idênticos em PT e EN (possível tradução esquecida)
 //
-// Uso: node scripts/check-site.mjs [--warnings]   (--warnings lista os avisos um a um)
+// Uso: node scripts/check-site.mjs [--warnings]   (--warnings lista também os avisos de tradução)
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { htmlPages, NO_EN, SITE_URL } from './pages.mjs';
+import { badPhoneLinks, checkVerifiedDates } from './check-content.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
 
 const errors = [];
 const warnings = [];
+const dateWarnings = []; // sempre listados: pedem uma ação
 
 // Páginas que, de propósito, não aparecem em todos os sítios.
 // favoritos.html é pessoal (localStorage) e não tem valor para indexação.
@@ -72,6 +77,50 @@ for (const file of htmlFiles) {
 for (const [key, file] of usedKeys) {
     if (!pt.has(key)) errors.push(`i18n: "${key}" usado em ${file} mas não existe em pt.json`);
     if (!en.has(key)) errors.push(`i18n: "${key}" usado em ${file} mas não existe em en.json`);
+}
+
+// ---------- telefones e datas de verificação ----------
+const checkPhones = (where, text, options) => {
+    for (const link of badPhoneLinks(text, options)) {
+        errors.push(`${where}: link "${link}" mal formado (só dígitos e "+" inicial, sem espaços; 9 dígitos ou número curto)`);
+    }
+};
+const checkDates = (where, text) => {
+    const found = checkVerifiedDates(text);
+    errors.push(...found.errors.map((m) => `${where}: ${m}`));
+    dateWarnings.push(...found.warnings.map((m) => `${where}: ${m}`));
+};
+
+for (const file of htmlFiles) {
+    const html = read(file);
+    checkPhones(file, html);
+    checkDates(file, html);
+}
+
+const dataFiles = readdirSync(resolve(ROOT, 'assets/data')).filter((f) => f.endsWith('.json')).map((f) => `assets/data/${f}`);
+const jsonValues = [
+    ['assets/lang/pt.json', pt],
+    ['assets/lang/en.json', en],
+    ...dataFiles.map((f) => [f, flatten({ data: JSON.parse(read(f)) }, '')])
+];
+for (const [file, values] of jsonValues) {
+    for (const [key, value] of values) {
+        for (const text of [value].flat(Infinity)) {
+            if (typeof text === 'string') {
+                checkPhones(`${file} (${key})`, text);
+                checkDates(`${file} (${key})`, text);
+            } else if (text && typeof text === 'object') {
+                // Itens de uma lista (ex.: farmácias)
+                for (const [field, v] of flatten(text)) {
+                    if (typeof v === 'string') checkPhones(`${file} (${text.id ?? key}.${field})`, v);
+                }
+            }
+        }
+    }
+}
+
+for (const file of readdirSync(resolve(ROOT, 'src'), { recursive: true }).filter((f) => f.endsWith('.js'))) {
+    checkPhones(`src/${file}`, read(`src/${file}`), { js: true });
 }
 
 // ---------- páginas ----------
@@ -152,6 +201,7 @@ for (const p of ['./en/index.html', './en/offline.html']) {
 const showWarnings = process.argv.includes('--warnings');
 if (showWarnings) for (const w of warnings) console.warn(`⚠️  ${w}`);
 else if (warnings.length) console.warn(`⚠️  ${warnings.length} aviso(s) — correr com --warnings para os listar.`);
+for (const w of dateWarnings) console.warn(`⚠️  ${w}`);
 for (const e of errors) console.error(`❌ ${e}`);
-console.log(`\n${errors.length} erro(s), ${warnings.length} aviso(s).`);
+console.log(`\n${errors.length} erro(s), ${warnings.length + dateWarnings.length} aviso(s).`);
 process.exit(errors.length ? 1 : 0);

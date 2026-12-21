@@ -1,5 +1,6 @@
 // restaurantes.js - Sistema de listagem e filtros de restaurantes
 import { siteUrl } from '../utils/site-root.js';
+import { followHash } from '../utils/hash-target.js';
 
 /**
  * Classe para gerir restaurantes
@@ -332,6 +333,11 @@ async function initializeRestaurantesPage() {
             updateResultsCount(results.length, restaurantesManager.restaurantes.length);
         });
     }
+
+    // Links diretos para um item (pesquisa, favoritos); se um filtro o esconder, limpar os filtros
+    followHash(restaurantesManager.restaurantes.map(item => item.id), id => {
+        if (!document.getElementById(id)) clearFiltersBtn?.click();
+    });
 }
 
 // Inicializar quando o DOM estiver pronto

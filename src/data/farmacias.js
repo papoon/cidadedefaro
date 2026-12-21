@@ -1,5 +1,6 @@
 // farmacias.js - Sistema de carregamento dinâmico de farmácias
 import { siteUrl } from '../utils/site-root.js';
+import { followHash } from '../utils/hash-target.js';
 
 /**
  * Classe para gerir farmácias
@@ -77,6 +78,7 @@ function renderFarmacias(farmacias, container, isExtra = false) {
 
     farmacias.forEach(farmacia => {
         const li = document.createElement('li');
+        li.id = farmacia.id;
         if (isExtra) li.className = 'farmacia-extra';
 
         const nome = document.createElement('strong');
@@ -142,6 +144,13 @@ async function initializeFarmaciasSection() {
 
     const btn = document.getElementById('btn-ver-mais-farmacias');
     if (btn && extraFarmacias.length === 0) btn.hidden = true;
+
+    // Links diretos para uma farmácia (pesquisa); abrir a lista se ela estiver recolhida
+    followHash(farmaciasManager.getFarmacias().map(farmacia => farmacia.id), id => {
+        if (!farmaciasExpandidas && document.getElementById(id)?.classList.contains('farmacia-extra')) {
+            toggleFarmacias();
+        }
+    });
 
     return farmaciasManager.getFarmacias();
 }
