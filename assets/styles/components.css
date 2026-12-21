@@ -439,6 +439,11 @@ main > section.simulator-container { padding: var(--space-6) var(--space-5); mar
     word-break: break-all;
 }
 .contact-card a { font-weight: 700; }
+.about-section .source-list { list-style: none; padding-left: 0; }
+.source-list li { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); }
+.source-list a { font-weight: 700; margin-right: var(--space-2); }
+.source-list span { color: var(--ink-3); }
+.about-section .source-list + h4 { margin-top: var(--space-5); }
 .code-block {
     margin-top: var(--space-3);
     padding: var(--space-4);

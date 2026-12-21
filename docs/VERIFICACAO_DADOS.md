@@ -102,3 +102,61 @@ Conteúdo linguístico próprio (português europeu). Sem fontes externas — re
 | Barcos Farol/Culatra só mai–out; Deserta todo o ano | ver "Barcos e praias" acima | |
 | Loja de Cidadão fechada ao domingo | ver linha "Loja de Cidadão" acima | |
 | Fórum Algarve todos os dias | já no site | |
+
+## Emergências e proteção civil (FF-12, para emergencias.html) — verificado 2026-12-21
+
+### Contactos
+| Entidade | Valor | Fonte |
+|---|---|---|
+| Emergência | 112 | [Câmara, Proteção e socorro](https://www.cm-faro.pt/pt/menu/1633/protecao-e-socorro.aspx) |
+| Serviço Municipal de Proteção Civil (SMPC) | 289 870 078 · smpc@cm-faro.pt · Rua Dr. João Lúcio 8/10, 8000-329 Faro. **Horário não publicado: não apresentar como linha de 24 h** | [Câmara, SMPC](https://www.cm-faro.pt/pt/menu/1635/servico-municipal-de-protecao-civil.aspx) |
+| Central Municipal de Operações de Socorro e Sapadores Bombeiros | 289 888 000 | [Passaporte em Proteção Civil](https://www.cm-faro.pt/upload_files/client_id_1/website_id_1/O%20PRIMEIRO%20PASSAPORTE%20EM%20PROTE%C3%87%C3%83O%20CIVIL%20(14).pdf) da Câmara (PDF de maio de 2026), p. 19 do PDF |
+| Bombeiros Cruz Lusa | 289 830 066 | idem |
+| GNR Faro | 289 887 600 | idem |
+| PSP Faro | 289 078 100 | idem (igual ao já usado no site) |
+| Polícia Municipal | 289 870 007 (antes: "sem telefone público encontrado") | idem |
+| Centro de Informação Antivenenos | 800 250 250 | idem (igual ao já usado no site) |
+| Queimas, queimadas e incêndio rural | 808 200 520 (linha nacional); comunicar queimas em Faro: 289 888 000 ou ccgmo@cm-faro.pt | [IPMA](https://www.ipma.pt/pt/riscoincendio/rcm.pt/rcm-by-date.jsp); [Câmara, Defesa da floresta](https://www.cm-faro.pt/pt/menu/1640/defesa-da-floresta.aspx) |
+
+A linha 808 200 520 está confirmada para queimas e queimadas. Não foi confirmada, em fonte da GNR, como "SOS Ambiente e Território".
+
+### Avisos por SMS (são dois sistemas diferentes)
+| Sistema | Remetente | Adesão | Fonte |
+|---|---|---|---|
+| Municipal (Faro) | `ProCiv-Faro` | Gratuito, com inscrição por email para smpc@cm-faro.pt (telemóvel e freguesia) ou formulário | [Câmara, avisos SMS](https://www.cm-faro.pt/pt/menu/2983/sistema-municipal-de-avisos---sms.aspx) |
+| Nacional (ANEPC) | `AvisoPROCIV` | Automático para quem está na zona, sem custos; em roaming chega em PT e EN | [ANEPC, Aviso](https://prociv.gov.pt/pt/prevencao-e-preparacao/monitorizacao-alerta-e-aviso/aviso/) |
+
+### Plano municipal e tsunami
+| Ponto | Resultado | Fonte |
+|---|---|---|
+| Plano Municipal de Emergência (PMEPC) | A versão publicada foi aprovada em reunião de Câmara a 31/05/2011 e inclui os tsunamis nos riscos. Não encontrei versão mais recente | [Câmara, Planeamento](https://www.cm-faro.pt/pt/menu/3012/planeamento.aspx) |
+| Plano Especial para o Risco Sísmico e de Tsunamis no Algarve | Publicado na mesma página (PDF de 2014) | idem |
+| Sinalética, sirenes, percursos ou pontos de encontro na Praia de Faro | **Não confirmado.** Nenhuma referência nas páginas e PDF da Câmara consultados nem nas pesquisas; isto não prova que não exista. Loulé apresentou a sua sinalética em 2024 | [CM, Loulé](https://www.cmjornal.pt/sociedade/detalhe/loule-instala-sinaletica-e-seis-sirenes-para-avisar-populacao-de-tsunamis) |
+
+**Até o SMPC responder:** não publicar percursos, sirenes nem pontos de encontro em Faro.
+
+### Níveis de perigo de incêndio rural
+1 Reduzido · 2 Moderado · 3 Elevado · 4 Muito Elevado · 5 Máximo ([IPMA](https://www.ipma.pt/pt/riscoincendio/rcm.pt/rcm-by-date.jsp)).
+O IPMA e a Câmara dizem "**perigo** de incêndio rural", não "risco". A API responde para Faro (`0805`): nível 1 a 2026-12-21.
+A correspondência número → nome segue a ordem da legenda; a API só devolve o número.
+
+### Kit de emergência
+Lista da ANEPC ([Sismos: prepare-se e proteja-se](https://prociv.gov.pt/media/ovjbpe1c/sismos-prepare-se-e-proteja-se.pdf), nov. 2018):
+estojo de primeiros socorros; medicação habitual; água e comida não perecível; produtos de higiene pessoal; muda de roupa;
+rádio, lanterna e apito; powerbank para telemóvel; contacto de familiares e amigos; cópia de documentos importantes; dinheiro.
+
+- **Água:** a Câmara indica no mínimo 1,5 L por dia, para pelo menos 3 dias (Passaporte, p. 23 do PDF). Os "3 L por pessoa por dia" só aparecem em
+  fontes secundárias: não publicar.
+- **Revisão:** de 6 em 6 meses (Passaporte, p. 22 do PDF); a ANEPC diz só "com regularidade".
+- Kit para animais: Passaporte, p. 25 do PDF.
+
+### Textos-base por risco
+| Risco | Fonte |
+|---|---|
+| Sismo (antes, durante, depois) | Folheto da ANEPC acima |
+| Tsunami | [Guia para as regiões costeiras de Portugal](https://www.ces.uc.pt/ficheiros2/sites/osiris/files/Folheto_Tsunami_v6.pdf) (CERU, adaptado da UNESCO/COI; a ANEPC liga para ele): sinais naturais, ir a pé para um ponto alto, em alternativa 3.º andar ou mais de um edifício de betão armado, não voltar antes do fim do alerta |
+| Cheias | [Inundações, autoproteção](https://www.cm-faro.pt/upload_files/client_id_1/website_id_1/Prote%C3%A7%C3%A3o%20e%20Socorro/inundacoes.pdf) (ANPC, 2007, ainda ligado pela Câmara) e [Aviso 12/2026](https://www.cm-faro.pt/upload_files/client_id_1/website_id_1/EDITAIS%20E%20AVISOS/Aviso%2012_2026%20-%20IN%C3%8DCIO%20DO%20ANO%20HIDROL%C3%93GICO.pdf) do SMPC |
+| Incêndio rural | [Caderno n.º 4 da Escola Nacional de Bombeiros](https://www.cm-faro.pt/upload_files/client_id_1/website_id_1/Prote%C3%A7%C3%A3o%20e%20Socorro/Caderno%20Sensibiliza%C3%A7%C3%A3o%20Inc%C3%AAndios%20Rurais.pdf) (2026) e [Aviso 11/2026](https://www.cm-faro.pt/upload_files/client_id_1/website_id_1/Aviso%2011_2026.pdf) do SMPC |
+
+**Atenção ao reutilizar:** o folheto de inundações é de 2007. Usar só o que for consensual (não atravessar água a pé nem de carro,
+desligar água, gás e eletricidade); não copiar conselhos como soltar os animais ou caminhar na água com um pau.

@@ -5,7 +5,8 @@ que diz a quem vive em Faro ou a visita o que fazer antes, durante e depois de c
 incêndio rural, sismo e tsunami, com os avisos e riscos do dia e os contactos certos. Tudo estático e
 disponível offline.
 
-Estado: **proposta** (1 dezembro 2026). Nada implementado.
+Estado: **F0 feita a 21/12/2026**, exceto a sinalética de tsunami, por confirmar com o SMPC. Resultados e fontes em
+[VERIFICACAO_DADOS.md](VERIFICACAO_DADOS.md) (secção *Emergências e proteção civil*). Página por implementar.
 
 ---
 
@@ -39,7 +40,7 @@ O Algarve faz simulacros de sismo seguido de tsunami
 | Dado | URL | Notas |
 |---|---|---|
 | Avisos meteorológicos | `api.ipma.pt/open-data/forecast/warnings/warnings_www.json` | Já integrado (área `FAR`) |
-| **Risco de incêndio rural (RCM)** hoje / amanhã | `api.ipma.pt/open-data/forecast/meteorology/rcm/rcm-d0.json` e `rcm-d1.json` | **Faro = DICO `0805`** (lat 37.0146, lon −7.9331). Campo `local["0805"].data.rcm`, de 1 a 5 (reduzido, moderado, elevado, muito elevado, máximo; confirmar nomes no IPMA). `dataPrev` é a data a que se refere |
+| **Risco de incêndio rural (RCM)** hoje / amanhã | `api.ipma.pt/open-data/forecast/meteorology/rcm/rcm-d0.json` e `rcm-d1.json` | **Faro = DICO `0805`** (lat 37.0146, lon −7.9331). Campo `local["0805"].data.rcm`, de 1 a 5 (Reduzido, Moderado, Elevado, Muito Elevado, Máximo; nomes confirmados. O IPMA diz "perigo", não "risco"). `dataPrev` é a data a que se refere |
 | Sismos recentes (opcional) | `api.ipma.pt/open-data/observation/seismic/7.json` | Lista de sismos no continente. Útil para "último sismo sentido perto de Faro"; valor baixo, fica para a fase opcional |
 
 ### 2.2 Estáticas (texto, com fonte e data de verificação)
@@ -47,21 +48,20 @@ O Algarve faz simulacros de sismo seguido de tsunami
   (7 passos, kit, plano familiar) e o
   [guia de evacuação em caso de tsunami](https://prociv.gov.pt/media/yq0nelnl/ct_28_guia-de-referência-para-planeamento-de-evacuação-em-caso-de-tsunami.pdf)
   (conceitos de zona de refúgio e de local de abrigo).
-- Recomendações do kit para 72 horas (UE/ANEPC): 3 L de água por pessoa por dia, lanterna, rádio a
-  pilhas/dínamo, primeiros socorros, apito, contactos em papel, rever de 6 em 6 meses. **Confirmar no
-  texto oficial**, porque a pesquisa só encontrou fontes secundárias.
+- Kit: usar a lista oficial da ANEPC (10 pontos, em VERIFICACAO_DADOS.md). Água: no mínimo 1,5 L por dia
+  durante 3 dias, rever de 6 em 6 meses (Câmara de Faro). Os "3 L por dia" não têm fonte oficial.
 - Calor: reutilizar o texto de `idosos.html`.
 - Incêndio rural: período crítico (definido todos os anos por despacho), queimas e queimadas só com
   registo/autorização (ICNF), gestão de combustível à volta das casas e SOS Ambiente e Território / GNR.
 
-### 2.3 Contactos (todos a confirmar em F0)
+### 2.3 Contactos (confirmados em F0)
 | Contacto | Valor | Estado |
 |---|---|---|
 | Emergência | 112 | Certo |
 | SNS 24 | 808 24 24 24 | Já usado no site |
-| Central de comunicações da Proteção Civil e Bombeiros de Faro | 289 888 000 | Visto numa notícia ([Postal](https://postal.pt/nacional/vaga-de-frio-bombeiros-sapadores-e-cruz-vermelha-de-faro-estao-na-rua-para-ajudar-quem-mais-precisa/)), **confirmar** |
-| Serviço Municipal de Proteção Civil de Faro (morada: antiga sede do CDOS) | ? | **Por encontrar** no cm-faro.pt |
-| SOS Ambiente e Território (GNR) | 808 200 520 | **Confirmar** |
+| Central Municipal de Operações de Socorro e Sapadores Bombeiros | 289 888 000 | Confirmado (Câmara, 2026) |
+| Serviço Municipal de Proteção Civil de Faro | 289 870 078 · smpc@cm-faro.pt · Rua Dr. João Lúcio 8/10 | Confirmado (Câmara); horário não publicado, não é uma linha de emergência |
+| Queimas, queimadas e incêndio rural | 808 200 520 | Confirmado (IPMA e Câmara); não usar o nome "SOS Ambiente e Território" sem confirmar na GNR |
 | FAGAR (esgotos/inundações na via pública) | 289 860 900 | Já usado em `ambiente.html` |
 
 ---
@@ -95,8 +95,8 @@ O Algarve faz simulacros de sismo seguido de tsunami
      recuar), ir já para terreno alto ou para um andar alto de um edifício sólido, não esperar pelo
      alerta oficial, não voltar até ser seguro. Se houver sinalética ou rotas oficiais, indicá-las.
    - **Agitação marítima** (curto): ligado aos avisos IPMA do tipo `sea`, com link para `praias.html`.
-4. **Alertas oficiais por SMS**: a ANEPC envia SMS de aviso a telemóveis na zona afetada; explicar que
-   são verdadeiros e como os reconhecer.
+4. **Alertas oficiais por SMS**: os da ANEPC chegam sozinhos (remetente `AvisoPROCIV`); os da Câmara pedem
+   inscrição gratuita (remetente `ProCiv-Faro`). Explicar como reconhecer e como aderir.
 5. **Kit de emergência e plano familiar**: checklist com progresso guardado só no dispositivo (§3.4),
    e um botão "Imprimir" com CSS de impressão (contactos + kit numa folha).
 6. **Fontes e data da última verificação.**

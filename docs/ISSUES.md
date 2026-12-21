@@ -50,9 +50,9 @@ Proposta: `assets/data/servicos.json`, que o build escreve no HTML com EJS.
 ### FF-05 · Confirmar a versão inglesa no Google e registar o Bing
 `verificar` · **B** · Depende de: nada · [PLANO_PAGINAS_EN](PLANO_PAGINAS_EN.md), [PLANO_TRAFEGO A4](PLANO_TRAFEGO.md)
 - [x] Fazer a verificação no browser que ficou por fazer no plano
-- [ ] Inspecionar `/en/praias.html` no Search Console e reenviar o sitemap
-- [ ] Importar o site no Bing Webmaster Tools
-- [ ] Guardar os números atuais como base de comparação
+- [x] Inspecionar `/en/praias.html` no Search Console e reenviar o sitemap
+- [x] Importar o site no Bing Webmaster Tools
+- [x] Guardar os números atuais como base de comparação
 
 ### FF-06 · Pedir autorização à Próximo para usar os horários
 `verificar` · **B** · Depende de: nada · [PLANO_AUTOCARROS_GTFS §2.1](PLANO_AUTOCARROS_GTFS.md)
@@ -100,9 +100,10 @@ Inclui emprego, voluntariado e doações. O índice "Preciso de…" é a ferrame
 
 ### FF-12 · Emergências: verificar contactos e fontes
 `verificar` · **B** · Depende de: nada · [PLANO_EMERGENCIAS F0](PLANO_EMERGENCIAS.md)
-- [ ] Contacto da Proteção Civil municipal
-- [ ] Plano municipal de emergência e sinalética de tsunami na Praia de Faro
-- [ ] Texto oficial do kit de emergência e nomes dos níveis de risco de incêndio
+- [x] Contacto da Proteção Civil municipal
+- [x] Plano municipal de emergência
+- [ ] Sinalética de tsunami na Praia de Faro: nada encontrado, perguntar ao SMPC (smpc@cm-faro.pt)
+- [x] Texto oficial do kit de emergência e nomes dos níveis de risco de incêndio
 
 ### FF-13 · Página de emergências
 `conteúdo` · **M** · Depende de: FF-12 · [PLANO_EMERGENCIAS F1](PLANO_EMERGENCIAS.md)
