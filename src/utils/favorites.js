@@ -279,7 +279,8 @@ function renderFavoritesList(container, filterType = null) {
     const grouped = {
         page: favorites.filter(f => f.type === 'page'),
         service: favorites.filter(f => f.type === 'service'),
-        location: favorites.filter(f => f.type === 'location')
+        // Restaurantes ('restaurant'), hotéis ('hotel') e qualquer outro tipo são locais
+        location: favorites.filter(f => f.type !== 'page' && f.type !== 'service')
     };
 
     const typeLabels = {
@@ -343,9 +344,12 @@ function renderFavoritesList(container, filterType = null) {
 
 // Exportar funções globalmente para uso em scripts inline
 window.createFavoriteButton = createFavoriteButton;
+window.renderFavoritesList = renderFavoritesList;
+window.showNotification = showNotification;
+window.favoritesManager = favoritesManager;
 
 // Export para testes (o ficheiro já é carregado como type="module")
-export { FavoritesManager };
+export { FavoritesManager, renderFavoritesList };
 
 // Inicializar quando o DOM estiver pronto
 document.addEventListener('DOMContentLoaded', function() {

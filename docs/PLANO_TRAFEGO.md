@@ -82,6 +82,29 @@ instalável, páginas rápidas e sem scripts de terceiros.
   "Duplicada, o Google escolheu um canónico diferente". Isso confirma o diagnóstico de A1.
 - Atualizar o `lastmod` do sitemap só quando a página muda de facto.
 
+**Base de comparação** (Search Console → *Desempenho*, últimos 28 dias; *Páginas* para a indexação):
+
+| Data | Impressões | Cliques | Impressões em `/en/` | Cliques em `/en/` | Páginas indexadas | `/en/` indexadas | `?lang=en` duplicadas |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | 1393 | 11 | 309 | 1 | _por preencher_ | _por preencher_ | _por preencher_ |
+
+Somas da lista *Páginas principais* (50 URLs; período por confirmar): PT 1015 impressões e 5 cliques, `/en/`
+309 e 1, URLs antigos `?lang=` 69 e 5. Podem não coincidir com o total do gráfico, que conta por propriedade.
+Com mais impressões: `saude.html` (411, 1 clique), `historia-faro.html` (162, 2), `praias.html` (84, 0),
+`en/saude-onde-ir-agora.html` (55, 0), `mobilidade.html` (52, 0).
+
+Posição média por tema (2026-12-21, separador *Consultas*, 0 cliques em todas):
+
+| Tema | Consultas de referência | Posição |
+|---|---|---|
+| USF pelo nome | `usf al gharb`, `usf faro`, `usf golfinho`, `usf ossonoba`, `usf ria formosa` (62 impressões) | 10,8 (de 8,4 a 13,3) |
+| Farmácia do Patacão | `farmacia patacao` (16) | 8,3 |
+| Horário dos barcos | `faro ferry timetable 2026 pdf` / `horarios barcos farol` | 8,0 / 27,3 |
+| História | `historia de faro`, `faro historia` | 10,5 / 11,0 |
+| Centro de saúde (genérico) | `centro saude faro` | 23,3 |
+| Hospital | `hospital de faro` / `hospital faro` | 29,5 / 41,5 |
+| Restaurantes e alojamento | `faro restaurants` / `alojamento faro` / `faro where to stay` | 31,6 / 27,3 / 64,0 |
+
 ---
 
 ## B. Páginas novas para pesquisas com muita procura

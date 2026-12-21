@@ -48,6 +48,8 @@ Removidos por não verificáveis: Farmácia Leonardo, Farmácia do Montepio, 12 
 
 **Renovar todos os anos:** o PDF da Câmara muda de nome por ano (`horário farol_<ano>.pdf`). Quando `year` em
 `barcos.json` for anterior ao ano corrente, a página avisa que o horário pode estar desatualizado.
+Ao mudar o `year`, mudar também o ano no título e nas descrições da página (`pages.beaches_title` e `meta.praias.*`,
+em PT e EN, e em `praias.html`); o `npm test` falha se não coincidirem.
 
 ## Chegar a Faro (chegar-a-faro.html) — verificado 2026-11-21
 | Dado | Valor publicado | Fonte / nota |

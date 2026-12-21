@@ -27,9 +27,9 @@
       "og_description": "European Portuguese for the pharmacy, doctor, restaurant, transport and emergencies."
     },
     "historia_faro": {
-      "description": "Discover Faro's rich history from Roman times to the present day. Full timeline, historic monuments and the city's heritage.",
-      "og_title": "History of Faro - Timeline and Historic Heritage",
-      "og_description": "Discover Faro's rich history from Roman times to the present day. Full timeline, historic monuments and the city's heritage."
+      "description": "The history of Faro, Portugal, as a timeline: Roman Ossonoba, Muslim rule, the conquest of 1249, the English sack, the 1755 earthquake and the capital of the Algarve.",
+      "og_title": "Faro history: from Roman Ossonoba to today",
+      "og_description": "Timeline of Faro, Portugal: Roman Ossonoba, Muslim rule, the conquest of 1249, the 1755 earthquake and the capital of the Algarve."
     },
     "hoteis": {
       "description": "Find a selection of hotels, hostels and accommodation in Faro. A complete guide to places to stay for every budget in the Algarve.",
@@ -73,9 +73,9 @@
       "og_description": "Faro Formoso privacy policy. How we handle your data and protect your privacy."
     },
     "praias": {
-      "description": "How to get to Faro's beaches and islands: ferry timetables to Ilha do Farol and Culatra, the last boat back, Ilha Deserta, the bus to Praia de Faro and the accessible beach.",
-      "og_title": "Faro Beaches and Islands: ferries and timetables",
-      "og_description": "Ferry timetables to Ilha do Farol and Culatra, the last boat back, Ilha Deserta and how to get to Praia de Faro."
+      "description": "2026 ferry timetables from Faro to Ilha do Farol and Culatra, the last boat back, Ilha Deserta, the bus to Praia de Faro and the accessible beach.",
+      "og_title": "Faro ferry timetable 2026: beaches and islands",
+      "og_description": "2026 ferry timetables to Ilha do Farol and Culatra, the last boat back, Ilha Deserta and how to get to Praia de Faro."
     },
     "problemas_frequentes": {
       "description": "Frequently asked questions and solutions to everyday problems in Faro. How to deal with common issues with municipal services and city life.",
@@ -93,9 +93,9 @@
       "og_description": "Quick access to essential health information: A&E, SNS 24, health centres and on-duty pharmacies in Faro."
     },
     "saude": {
-      "description": "Health services in Faro: health centres, hospitals, on-duty pharmacies, clinics and medical care. A complete, up-to-date guide.",
-      "og_title": "Health in Faro - Health Centres, Hospitals and Pharmacies",
-      "og_description": "Health services in Faro: health centres, hospitals, on-duty pharmacies, clinics and medical care."
+      "description": "Phone numbers and addresses for Faro Hospital, the public health centres (USF Al-Gharb, Farol, Golfinho, Ossónoba, Ria Formosa) and pharmacies, with a map.",
+      "og_title": "Faro Hospital, Health Centres & Pharmacies: Contacts",
+      "og_description": "Phone numbers and addresses for Faro Hospital, the health centres and pharmacies, with a map."
     },
     "sobre_projeto": {
       "og_title": "About the Project - Faro Formoso",
@@ -216,19 +216,19 @@
   },
   "pages": {
     "transport_title": "Night Transport in Faro - Buses, Taxis and Ride-hailing | Faro Formoso",
-    "health_title": "Health - Faro Formoso",
+    "health_title": "Faro Hospital, Health Centres & Pharmacies: Contacts - Faro Formoso",
     "health_now_title": "Health: Where to Go Now - Faro Formoso",
-    "environment_title": "Environment - Faro Formoso",
-    "leisure_title": "Leisure - Faro Formoso",
+    "environment_title": "Environment and Recycling in Faro - Sustainability and Green Spaces | Faro Formoso",
+    "leisure_title": "Leisure and Culture in Faro - Tourism, Museums and Events | Faro Formoso",
     "restaurants_title": "Restaurants - Faro Formoso",
     "hotels_title": "Hotels - Faro Formoso",
-    "living_title": "Living in Faro - Faro Formoso",
+    "living_title": "Living in Faro - Essential Guide for New Residents | Faro Formoso",
     "seniors_title": "Faro for Seniors - Support, Services and Activities | Faro Formoso",
-    "faq_title": "Common Issues - Faro Formoso",
+    "faq_title": "Common Problems in Faro - FAQ and Solutions | Faro Formoso",
     "mobility_title": "Mobility in Faro - Travel Times and Parking | Faro Formoso",
-    "history_title": "History of Faro - Faro Formoso",
-    "map_title": "Map - Faro Formoso",
-    "what_to_do_title": "What to do today - Faro Formoso",
+    "history_title": "Faro History: from Roman Ossonoba to Today - Faro Formoso",
+    "map_title": "Interactive Map of Faro - Explore the City | Faro Formoso",
+    "what_to_do_title": "What to Do in Faro Today - Events and Activities | Faro Formoso",
     "favorites_title": "Favorites - Faro Formoso",
     "about_title": "About the Project - Faro Formoso",
     "about_description": "Learn about the social objective, technologies and APIs used in Faro Formoso",
@@ -238,7 +238,7 @@
     "terms_title": "Terms and Conditions - Faro Formoso",
     "terms_description": "Terms of use for Faro Formoso",
     "home_title": "Faro Formoso - Live, Discover and Take Part in the City of Faro, Portugal",
-    "beaches_title": "Beaches and Islands: Ferries and Timetables - Faro Formoso",
+    "beaches_title": "Faro Ferry Timetable 2026: Beaches and Islands - Faro Formoso",
     "arrival_title": "Arriving in Faro: Airport to City Centre - Faro Formoso",
     "phrases_title": "Useful Portuguese Phrases - Faro Formoso",
     "accessibility_statement_title": "Accessibility Statement - Faro Formoso",
@@ -439,6 +439,7 @@
     "pharmacies_title": "Pharmacies",
     "label_info": "Information:",
     "pharmacies_info": "There are several pharmacies in Faro, with a rotating night-duty schedule.",
+    "patacao_label": "Pharmacy in Patacão:",
     "show_more_pharmacies": "Show more pharmacies",
     "label_pharmacies_on_duty": "Pharmacies on duty:",
     "pharmacies_on_duty_info": "To find out which pharmacy is on duty, call the 1400 line or check",
@@ -637,7 +638,7 @@
     "event_christmas_desc": "A Christmas market with handmade goods, traditional food and festive decorations."
   },
   "restaurants": {
-    "page_title": "Where to Eat in Faro",
+    "page_title": "Where to Eat in Faro - Restaurants, Cafés and Pastry Shops | Faro Formoso",
     "hero_title": "Where to Eat in Faro",
     "hero_description": "Discover a selection of cafes, bakeries and restaurants in Faro. Search, filter and find the perfect place to eat or have a coffee in the Algarve capital.",
     "search_placeholder": "Search restaurants",
@@ -654,7 +655,7 @@
     "loading": "Loading establishments..."
   },
   "hotels": {
-    "page_title": "Where to Stay in Faro",
+    "page_title": "Where to Stay in Faro - Hotels, Hostels and Accommodation | Faro Formoso",
     "hero_title": "Where to Stay in Faro",
     "hero_description": "Find the perfect accommodation in Faro. Hotels, hostels, apartments and local stays for all tastes and budgets.",
     "search_label": "Search",

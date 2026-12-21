@@ -55,6 +55,8 @@ function customHtmlTransform() {
 export default defineConfig({
   base: './',
   build: {
+    // A CSP só aceita estilos de 'self': um CSS pequeno embutido como data: (print.css) é bloqueado
+    assetsInlineLimit: (file) => (file.endsWith('.css') ? false : undefined),
     rollupOptions: {
       input: input
     }

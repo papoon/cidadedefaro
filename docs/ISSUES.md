@@ -49,7 +49,7 @@ Proposta: `assets/data/servicos.json`, que o build escreve no HTML com EJS.
 
 ### FF-05 · Confirmar a versão inglesa no Google e registar o Bing
 `verificar` · **B** · Depende de: nada · [PLANO_PAGINAS_EN](PLANO_PAGINAS_EN.md), [PLANO_TRAFEGO A4](PLANO_TRAFEGO.md)
-- [ ] Fazer a verificação no browser que ficou por fazer no plano
+- [x] Fazer a verificação no browser que ficou por fazer no plano
 - [ ] Inspecionar `/en/praias.html` no Search Console e reenviar o sitemap
 - [ ] Importar o site no Bing Webmaster Tools
 - [ ] Guardar os números atuais como base de comparação

@@ -73,6 +73,11 @@
                 showNotification('Favoritos exportados com sucesso!', 'success');
             });
 
+            // As traduções chegam depois da primeira apresentação
+            document.addEventListener('i18nLoaded', function() {
+                renderFavoritesList(container);
+            });
+
             // Atualizar quando favoritos mudarem
             window.addEventListener('favoritesUpdated', function() {
                 renderFavoritesList(container);

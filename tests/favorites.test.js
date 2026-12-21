@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { FavoritesManager } from '../src/utils/favorites.js'
+import { FavoritesManager, renderFavoritesList } from '../src/utils/favorites.js'
 
 describe('FavoritesManager', () => {
   beforeEach(() => localStorage.clear())
@@ -46,5 +46,25 @@ describe('FavoritesManager', () => {
     fm.addFavorite('a', 'page', 'A', 'a.html')
     fm.getAllFavorites().pop()
     expect(fm.getAllFavorites()).toHaveLength(1)
+  })
+})
+
+describe('página de favoritos', () => {
+  it('mostra páginas, restaurantes e hotéis guardados', () => {
+    localStorage.clear()
+    window.favoritesManager.loadFavorites()
+    window.favoritesManager.favorites = []
+    window.favoritesManager.addFavorite('p', 'page', 'Praias', 'praias.html')
+    window.favoritesManager.addFavorite('rest-1', 'restaurant', 'Café Aliança', 'restaurantes.html#rest-1')
+    window.favoritesManager.addFavorite('hotel-5', 'hotel', 'Hotel Mónaco', 'hoteis.html#hotel-5')
+    const box = document.createElement('div')
+    renderFavoritesList(box)
+    expect([...box.querySelectorAll('.favorite-title')].map((a) => a.textContent)).toEqual(['Praias', 'Café Aliança', 'Hotel Mónaco'])
+  })
+
+  it('expõe em window o que o script de favoritos.html usa', () => {
+    for (const name of ['renderFavoritesList', 'showNotification', 'favoritesManager']) {
+      expect(window[name], name).toBeTruthy()
+    }
   })
 })

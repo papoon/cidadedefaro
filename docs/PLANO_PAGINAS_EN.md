@@ -1,6 +1,6 @@
 # Plano técnico: páginas EN reais em `/en/`
 
-> Estado: **aplicado (2026-12-01).** Falta a verificação no browser e no Search Console (ver *Verificação*). Item A1 de [PLANO_TRAFEGO.md](PLANO_TRAFEGO.md).
+> Estado: **aplicado (2026-12-01).** Verificação no browser feita a 2026-12-21 (ver *Resultado*, no fim). Falta o Search Console. Item A1 de [PLANO_TRAFEGO.md](PLANO_TRAFEGO.md).
 
 ## Porquê
 
@@ -187,3 +187,19 @@ Funções puras exportadas para testes: `rewriteAssetUrl(url)` e `pageUrls(page)
   "Testar URL publicado" (o HTML renderizado está em EN, e o canonical declarado e o escolhido pelo Google
   coincidem). Pedir a indexação das páginas principais, reenviar o `sitemap.xml` e comparar com os números
   guardados ao fim de 4 a 8 semanas.
+
+### Resultado (2026-12-21, em https://faroformoso.pt, Chrome)
+
+| Ponto | Resultado |
+|---|---|
+| 44 URLs do sitemap: resposta 200, `lang`, canonical, `og:url`, `og:locale` e `hreflang` | ✅ sem erros |
+| `/en/praias.html` com o JavaScript desligado | ✅ título, description e texto em inglês |
+| Pedidos com erro (46 páginas) | ⚠️ `print.css` era bloqueado pela CSP em quase todas as páginas: corrigido em `vite.config.js`. `favicon.ico` dá 404 em `/en/offline.html` (sem efeito visível) |
+| `sw.js` registado na raiz | ✅ |
+| Seletor de língua, ida e volta (mantém a query e a âncora) | ✅ |
+| `?lang=en` e `?lang=pt` antigos | ✅ redirecionam |
+| Offline (build local) | ✅ páginas em cache abrem; as que não estão mostram a página offline da língua certa |
+| Barcos, mar, UV, mapa e avisos do IPMA | ✅ |
+| Favoritos | ⚠️ a lista não aparecia, em PT e EN: corrigido em `src/utils/favorites.js` |
+| Restaurantes | ⚠️ funciona, mas em `/en/` as etiquetas dos cartões (Morada, Zona, Preço…), o contador e as descrições estão em português |
+| Foco por teclado e modo escuro no seletor | ✅ |

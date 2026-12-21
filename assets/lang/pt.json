@@ -27,9 +27,9 @@
       "og_description": "Português de Portugal para farmácia, médico, restaurante, transportes e emergências."
     },
     "historia_faro": {
-      "description": "Descubra a rica história de Faro desde os tempos romanos até à atualidade. Cronologia completa, monumentos históricos e património da cidade.",
-      "og_title": "História de Faro - Cronologia e Património Histórico",
-      "og_description": "Descubra a rica história de Faro desde os tempos romanos até à atualidade. Cronologia completa, monumentos históricos e património da cidade."
+      "description": "A história de Faro em cronologia: a Ossonoba romana, o domínio muçulmano, a conquista de 1249, o saque inglês, o terramoto de 1755 e a capital do Algarve.",
+      "og_title": "História de Faro: de Ossonoba aos dias de hoje",
+      "og_description": "Cronologia de Faro: a Ossonoba romana, o domínio muçulmano, a conquista de 1249, o terramoto de 1755 e a capital do Algarve."
     },
     "hoteis": {
       "description": "Encontre uma seleção de hotéis, hostels e alojamentos em Faro. Guia completo de acomodações para todos os orçamentos no Algarve.",
@@ -73,9 +73,9 @@
       "og_description": "Política de privacidade do Faro Formoso. Como tratamos seus dados e protegemos sua privacidade."
     },
     "praias": {
-      "description": "Como ir às praias e ilhas de Faro: horários dos barcos para a Ilha do Farol e Culatra, último barco de regresso, Ilha Deserta, autocarro para a Praia de Faro e praia acessível.",
-      "og_title": "Praias e Ilhas de Faro: barcos e horários",
-      "og_description": "Horários dos barcos para a Ilha do Farol e Culatra, último regresso, Ilha Deserta e como chegar à Praia de Faro."
+      "description": "Horários 2026 dos barcos de Faro para a Ilha do Farol e Culatra, último barco de regresso, Ilha Deserta, autocarro para a Praia de Faro e praia acessível.",
+      "og_title": "Praias e Ilhas de Faro: barcos e horários 2026",
+      "og_description": "Horários 2026 dos barcos para a Ilha do Farol e Culatra, último regresso, Ilha Deserta e como chegar à Praia de Faro."
     },
     "problemas_frequentes": {
       "description": "Perguntas frequentes e soluções para problemas urbanos em Faro. Saiba como resolver questões comuns relacionadas com serviços municipais e vida na cidade.",
@@ -93,9 +93,9 @@
       "og_description": "Acesso rápido a informações de saúde essenciais: urgências, SNS 24, centros de saúde e farmácias de serviço em Faro."
     },
     "saude": {
-      "description": "Informações sobre serviços de saúde em Faro: centros de saúde, hospitais, farmácias de serviço, clínicas e cuidados médicos. Guia completo e atualizado.",
-      "og_title": "Saúde em Faro - Centros de Saúde, Hospitais e Farmácias",
-      "og_description": "Informações sobre serviços de saúde em Faro: centros de saúde, hospitais, farmácias de serviço, clínicas e cuidados médicos."
+      "description": "Telefones das USF Al-Gharb, Farol, Golfinho, Ossónoba e Ria Formosa (Faro e Montenegro), do Hospital de Faro e das farmácias, com moradas e mapa.",
+      "og_title": "Centros de Saúde e USF em Faro: Contactos",
+      "og_description": "Telefones das USF, do Hospital de Faro e das farmácias, com moradas e mapa."
     },
     "sobre_projeto": {
       "og_title": "Sobre o Projeto - Faro Formoso",
@@ -216,19 +216,19 @@
   },
   "pages": {
     "transport_title": "Transportes Noturnos em Faro - Autocarros, Táxis e TVDE | Faro Formoso",
-    "health_title": "Saúde - Faro Formoso",
+    "health_title": "Centros de Saúde e USF em Faro: Contactos - Faro Formoso",
     "health_now_title": "Saúde: Onde Ir Agora - Faro Formoso",
-    "environment_title": "Ambiente - Faro Formoso",
-    "leisure_title": "Lazer - Faro Formoso",
+    "environment_title": "Ambiente e Reciclagem em Faro - Sustentabilidade e Espaços Verdes | Faro Formoso",
+    "leisure_title": "Lazer e Cultura em Faro - Turismo, Museus e Eventos | Faro Formoso",
     "restaurants_title": "Restaurantes - Faro Formoso",
     "hotels_title": "Hotéis - Faro Formoso",
-    "living_title": "Viver em Faro - Faro Formoso",
+    "living_title": "Viver em Faro - Guia Essencial para Novos Residentes | Faro Formoso",
     "seniors_title": "Faro para Idosos - Apoio, Serviços e Atividades | Faro Formoso",
-    "faq_title": "Problemas Frequentes - Faro Formoso",
+    "faq_title": "Problemas Frequentes em Faro - FAQ e Soluções | Faro Formoso",
     "mobility_title": "Mobilidade em Faro - Tempos de Deslocação e Estacionamento | Faro Formoso",
-    "history_title": "História de Faro - Faro Formoso",
-    "map_title": "Mapa - Faro Formoso",
-    "what_to_do_title": "O que fazer hoje - Faro Formoso",
+    "history_title": "História de Faro: de Ossonoba aos Dias de Hoje - Faro Formoso",
+    "map_title": "Mapa Interativo de Faro - Explore a Cidade | Faro Formoso",
+    "what_to_do_title": "O que fazer hoje em Faro - Eventos e Atividades | Faro Formoso",
     "favorites_title": "Favoritos - Faro Formoso",
     "about_title": "Sobre o Projeto - Faro Formoso",
     "about_description": "Conheça o objetivo social, tecnologias e APIs utilizadas no Faro Formoso",
@@ -238,7 +238,7 @@
     "terms_title": "Termos e Condições - Faro Formoso",
     "terms_description": "Condições de utilização do Faro Formoso",
     "home_title": "Faro Formoso - Viver, Descobrir e Participar na Cidade de Faro, Portugal",
-    "beaches_title": "Praias e Ilhas: Barcos e Horários - Faro Formoso",
+    "beaches_title": "Praias e Ilhas de Faro: Barcos e Horários 2026 - Faro Formoso",
     "arrival_title": "Chegar a Faro: do Aeroporto ao Centro - Faro Formoso",
     "phrases_title": "Frases Úteis em Português - Faro Formoso",
     "accessibility_statement_title": "Declaração de Acessibilidade - Faro Formoso",
@@ -439,6 +439,7 @@
     "pharmacies_title": "Farmácias",
     "label_info": "Informação:",
     "pharmacies_info": "Existem várias farmácias em Faro, com escala de serviço noturno rotativa.",
+    "patacao_label": "Farmácia no Patacão:",
     "show_more_pharmacies": "Ver mais farmácias",
     "label_pharmacies_on_duty": "Farmácias de Serviço:",
     "pharmacies_on_duty_info": "Para saber que farmácia está de serviço, ligue para a Linha 1400 ou consulte",
@@ -637,7 +638,7 @@
     "event_christmas_desc": "Mercado natalício com produtos artesanais, gastronomia típica e decorações festivas."
   },
   "restaurants": {
-    "page_title": "Onde Comer em Faro",
+    "page_title": "Onde Comer em Faro - Restaurantes, Cafés e Pastelarias | Faro Formoso",
     "hero_title": "Onde Comer em Faro",
     "hero_description": "Descubra uma seleção de cafés, pastelarias e restaurantes de Faro. Pesquise, filtre e encontre o local perfeito para comer ou tomar café na capital algarvia.",
     "search_placeholder": "Pesquisar restaurantes",
@@ -654,7 +655,7 @@
     "loading": "A carregar estabelecimentos..."
   },
   "hotels": {
-    "page_title": "Onde Ficar em Faro",
+    "page_title": "Onde Ficar em Faro - Hotéis, Hostels e Alojamento | Faro Formoso",
     "hero_title": "Onde Ficar em Faro",
     "hero_description": "Encontre o alojamento perfeito em Faro. Hotéis, hostels, apartamentos e alojamentos locais para todos os gostos e orçamentos.",
     "search_label": "Pesquisar",
