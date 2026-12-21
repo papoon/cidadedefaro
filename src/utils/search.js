@@ -121,13 +121,13 @@ class SearchManager {
                 id: 'page-transportes',
                 type: 'page',
                 title: 'Transportes',
-                description: 'Informações sobre autocarros, comboios e mobilidade',
+                description: 'Autocarros, comboios e autocarros regionais de dia; táxis e TVDE à noite',
                 url: 'transportes.html',
-                keywords: ['transportes', 'autocarros', 'comboios', 'mobilidade', 'público'],
+                keywords: ['transportes', 'autocarros', 'comboios', 'mobilidade', 'público', 'próximo', 'linha', 'montenegro', 'gambelas', 'universidade', 'estoi', 'vamus', 'cp', 'estação'],
                 en: {
                     title: 'Transport',
-                    description: 'Night buses, taxis, ride-hailing and trains',
-                    keywords: ['transport', 'bus', 'buses', 'train', 'taxi', 'uber', 'bolt', 'night', 'public transport']
+                    description: 'City buses, trains and regional coaches by day; taxis and ride-hailing at night',
+                    keywords: ['transport', 'bus', 'buses', 'train', 'taxi', 'uber', 'bolt', 'night', 'public transport', 'university', 'gambelas', 'montenegro', 'estoi', 'vamus', 'station']
                 }
             },
             {
@@ -284,6 +284,19 @@ class SearchManager {
                     title: 'Where to Stay',
                     description: 'Hotels, hostels and accommodation in Faro',
                     keywords: ['hotels', 'hotel', 'hostel', 'accommodation', 'sleep', 'stay', 'guest house']
+                }
+            },
+            {
+                id: 'page-estudantes',
+                type: 'page',
+                title: 'Estudar em Faro',
+                description: 'Residências da UAlg, autocarros para os campi, cantinas e bolsas',
+                url: 'estudantes.html',
+                keywords: ['estudantes', 'estudante', 'universidade', 'ualg', 'residência', 'residências', 'cantina', 'bolsa', 'erasmus', 'gambelas', 'penha', 'quarto'],
+                en: {
+                    title: 'Studying in Faro',
+                    description: 'University residences, buses to campus, canteens and grants',
+                    keywords: ['students', 'student', 'university', 'ualg', 'residence', 'halls', 'canteen', 'grant', 'erasmus', 'gambelas', 'penha', 'room']
                 }
             },
             {

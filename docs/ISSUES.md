@@ -191,9 +191,9 @@ Obrigatória: a lei do arrendamento está a ser revista.
 ### FF-26 · Transportes de dia
 `conteúdo` · **B** · Depende de: nada
 `transportes.html` só trata da noite.
-- [ ] Linhas urbanas, comboios, autocarros regionais e ligações a Montenegro, Gambelas e Estoi
-- [ ] Sem horários próprios até FF-29; só links oficiais
-- [ ] Rever os telefones da CP e da Rede Expressos em `problemas-frequentes.html`
+- [x] Linhas urbanas, comboios, autocarros regionais e ligações a Montenegro, Gambelas e Estoi
+- [x] Sem horários próprios até FF-29; só links oficiais
+- [x] Rever os telefones da CP e da Rede Expressos em `problemas-frequentes.html` (CP corrigido; Rede Expressos sem telefone confirmado, fica o link; Próximo corrigido para 289 899 760)
 
 ### FF-27 · Autocarros: converter os horários oficiais
 `código` · **M** · Depende de: nada (publicar depende de FF-06) · [PLANO_AUTOCARROS_GTFS F1](PLANO_AUTOCARROS_GTFS.md)
@@ -224,8 +224,10 @@ Obrigatória: a lei do arrendamento está a ser revista.
 ### FF-32 · Página "Estudar em Faro"
 `verificar` + `conteúdo` · **M** · Depende de: nada · **Prazo: antes de julho** · [PLANO_ESTUDANTES F0–F1](PLANO_ESTUDANTES.md)
 - [ ] Confirmar residências, cantinas, contactos e passe gratuito
+  - Confirmado na UAlg: residências, preços 2026/27, cantinas, refeição social, contactos
+  - Falta: passe gratuito até 23 anos na Próximo (a página manda perguntar), ESN Algarve, Santa Casa e Pousada da Juventude
 - [ ] Inglês revisto: é critério para fechar
-- [ ] Ligar ao que já existe, sem copiar
+- [x] Ligar ao que já existe, sem copiar
 
 ### FF-33 · Estudantes: valores, datas e ligações
 `código` · **B** · Depende de: FF-03, FF-32 · [PLANO_ESTUDANTES F2–F3](PLANO_ESTUDANTES.md)

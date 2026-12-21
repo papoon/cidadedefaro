@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.transport_title">Transportes Noturnos em Faro - Autocarros, Táxis e TVDE | Faro Formoso</title>
+    <title data-i18n="pages.transport_title">Transportes em Faro - Autocarros, Comboios, Táxis e Noite | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Como se deslocar à noite em Faro: últimos autocarros da Próximo, táxis, TVDE (Uber, Bolt), caminhos seguros e contactos de emergência." data-i18n="meta.transportes.description" data-i18n-attr="content">
+    <meta name="description" content="Transportes em Faro: linhas da Próximo para Montenegro, Gambelas e Praia de Faro, comboios, Vamus, táxis, TVDE e como voltar à noite." data-i18n="meta.transportes.description" data-i18n-attr="content">
     <meta name="keywords" content="transportes Faro, autocarros Faro, comboios Faro, mobilidade Faro, transportes públicos Algarve, Próximo autocarros">
     <meta name="author" content="Faro Formoso">
     <meta name="robots" content="index, follow">
@@ -20,16 +20,16 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/transportes.html">
-    <meta property="og:title" content="Transportes Noturnos em Faro - Autocarros, Táxis e TVDE" data-i18n="meta.transportes.og_title" data-i18n-attr="content">
-    <meta property="og:description" content="Como se deslocar à noite em Faro: últimos autocarros, táxis, TVDE e caminhos seguros." data-i18n="meta.transportes.og_description" data-i18n-attr="content">
+    <meta property="og:title" content="Transportes em Faro - Autocarros, Comboios, Táxis e Noite" data-i18n="meta.transportes.og_title" data-i18n-attr="content">
+    <meta property="og:description" content="Autocarros, comboios e autocarros regionais de dia; táxis, TVDE e caminhos seguros à noite." data-i18n="meta.transportes.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
     <meta property="og:locale:alternate" content="en_GB">
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Transportes Noturnos em Faro - Autocarros, Táxis e TVDE" data-i18n="meta.transportes.og_title" data-i18n-attr="content">
-    <meta name="twitter:description" content="Como se deslocar à noite em Faro: últimos autocarros, táxis, TVDE e caminhos seguros." data-i18n="meta.transportes.og_description" data-i18n-attr="content">
+    <meta name="twitter:title" content="Transportes em Faro - Autocarros, Comboios, Táxis e Noite" data-i18n="meta.transportes.og_title" data-i18n-attr="content">
+    <meta name="twitter:description" content="Autocarros, comboios e autocarros regionais de dia; táxis, TVDE e caminhos seguros à noite." data-i18n="meta.transportes.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -44,8 +44,45 @@
 
     <main id="main-content" role="main">
         <section class="hero">
-            <h1 data-i18n="transport.hero_title">Transportes Noturnos em Faro</h1>
-            <p data-i18n="transport.hero_description">Guia completo sobre mobilidade noturna em Faro. Encontre informações sobre últimos autocarros, táxis, TVDE e caminhos seguros para se deslocar pela cidade à noite.</p>
+            <h1 data-i18n="transport.hero_title">Transportes em Faro</h1>
+            <p data-i18n="transport.hero_description">Como se deslocar em Faro de dia e à noite: autocarros urbanos, comboios, autocarros regionais, táxis, TVDE e caminhos seguros.</p>
+        </section>
+
+        <!-- Transportes de dia (FF-26; docs/VERIFICACAO_DADOS.md) -->
+        <section class="transport-card" id="dia" aria-labelledby="day-title" data-verified="2026-12-21">
+            <h3 id="day-title" data-i18n="day.title">Transportes de Dia</h3>
+            <p data-i18n="day.intro">Aqui só indicamos que linhas existem. Os horários mudam com a época do ano: consulte-os sempre no site ou na app de cada empresa.</p>
+
+            <div class="info-box">
+                <h4><span data-i18n="day.urban_title">Autocarros urbanos (Próximo)</span></h4>
+                <ul>
+                    <li><strong data-i18n="day.to_montenegro">Montenegro e Aeroporto:</strong> <span data-i18n="day.lines_montenegro">linhas 14, 15 e 16</span></li>
+                    <li><strong data-i18n="day.to_gambelas">Universidade (Campus de Gambelas):</strong> <span data-i18n="day.lines_gambelas">linhas 18 (pela Penha) e 19 (pela Rua Aboim Ascensão)</span></li>
+                    <li><strong data-i18n="day.to_beach">Praia de Faro:</strong> <span data-i18n="day.lines_beach">linhas 14, 16 e 17 (a 17 passa pela Penha e por São Luís)</span></li>
+                    <li><strong data-i18n="day.to_patacao">Patacão e Mar e Guerra:</strong> <span data-i18n="day.lines_patacao">linhas 4N e 4P, a partir do Hospital</span></li>
+                    <li><strong data-i18n="day.to_city">Dentro da cidade:</strong> <span data-i18n="day.lines_city">linhas 1, 2, 3, 5 e 5A (Mercado, Bom João, Penha, Forum, entre outros)</span></li>
+                </ul>
+                <p data-i18n="day.urban_pay">Pode pagar a bordo com cartão bancário contactless, ou usar a app PICK para bilhetes, passes e horários em tempo real.</p>
+                <p><a href="https://www.proximo.pt/network-and-schedules" target="_blank" rel="noopener noreferrer" data-i18n="day.urban_link">Rede e horários (Próximo)</a> · <span translate="no"><a href="tel:289899760" class="phone-link" translate="no">289 899 760</a></span></p>
+            </div>
+
+            <div class="info-box">
+                <h4><span data-i18n="day.train_title">Comboios (CP)</span></h4>
+                <p data-i18n="day.train_desc">A estação de Faro fica perto do Terminal Rodoviário. Os comboios regionais da Linha do Algarve vão de Lagos a Vila Real de Santo António, e há ligações a Lisboa.</p>
+                <p><a href="https://www.cp.pt/" target="_blank" rel="noopener noreferrer" data-i18n="day.train_link">Horários e bilhetes (CP)</a> · <span data-i18n="day.train_phone">Linha de atendimento:</span> <a href="tel:210900032" class="phone-link" translate="no">210 900 032</a></p>
+            </div>
+
+            <div class="info-box">
+                <h4><span data-i18n="day.regional_title">Estoi e o resto do Algarve (Vamus)</span></h4>
+                <p data-i18n="day.regional_desc">Estoi e as outras cidades do Algarve são servidas pelos autocarros regionais da Vamus, que também chegam ao Campus de Gambelas. Pesquise a sua paragem no planeador da Vamus.</p>
+                <p><a href="https://vamusalgarve.pt/" target="_blank" rel="noopener noreferrer" data-i18n="day.regional_link">Horários e planeador (Vamus)</a></p>
+            </div>
+
+            <div class="info-box">
+                <h4><span data-i18n="day.coach_title">Lisboa, Porto e Espanha</span></h4>
+                <p data-i18n="day.coach_desc">Os autocarros de longo curso partem do Terminal Rodoviário. Compare preços e horários nos sites das empresas.</p>
+                <p><a href="https://www.rede-expressos.pt/" target="_blank" rel="noopener noreferrer" translate="no">Rede Expressos</a> · <a href="https://www.flixbus.pt/" target="_blank" rel="noopener noreferrer" translate="no">FlixBus</a> · <a href="chegar-a-faro.html" data-i18n="arrival.hero_title">Chegar a Faro</a></p>
+            </div>
         </section>
 
         <!-- Últimos Autocarros -->
@@ -75,7 +112,7 @@
                 
                 <div class="contact-item">
                     <strong data-i18n="transportes.telefone">Telefone:</strong>
-                    <span class="phone-number">289 899 700</span>
+                    <span class="phone-number">289 899 760</span>
                 </div>
                 
                 <div class="contact-item">

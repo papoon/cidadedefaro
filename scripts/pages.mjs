@@ -12,6 +12,7 @@ export const htmlPages = [
   'frases-uteis.html',
   'historia-faro.html',
   'hoteis.html',
+  'estudantes.html',
   'idosos.html',
   'lazer.html',
   'mapa.html',

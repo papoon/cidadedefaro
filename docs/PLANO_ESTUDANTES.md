@@ -4,7 +4,8 @@ Plano de implementação da lacuna 7.5 de [LACUNAS_DEZEMBRO_2026.md](LACUNAS_DEZ
 para quem vem estudar para Faro, portugueses deslocados e internacionais (Erasmus e graus completos). Cobre
 alojamento, como chegar aos campi, o passe, comer barato, bolsas e os primeiros passos.
 
-Estado: **proposta** (1 dezembro 2026). Nada implementado.
+Estado: **F1 publicada** (21 dezembro 2026): `estudantes.html`, sem passe nem datas. F0 quase completa (ver
+[VERIFICACAO_DADOS.md](VERIFICACAO_DADOS.md)); falta o passe gratuito na Próximo. Inglês por rever por outra pessoa. F2–F5 por fazer.
 
 ---
 

@@ -20,7 +20,7 @@ Fontes: OSM = OpenStreetMap via Overpass (dump em osm.json/pharm.json); gov.pt; 
 | Bombeiros Sapadores | Rua Monsenhor Henrique Ferreira da Silva · 289 888 000 | OSM, Postal | 289 803 550 / 289 895 100 (Finanças!) |
 | FAGAR (água/resíduos) | ver secção "Água (FF-17)" no fim | — | Águas do Algarve 707 50 60 50; CMF |
 | E-REDES (avarias/iluminação) | 800 506 506 (24h, grátis) | selectra/idealista | EDP Distribuição; 289 870 899 |
-| Próximo | 289 899 700 · Terminal Rodoviário, Av. da República 5 | Portal da Queixa | 289 899 740 / 760 |
+| Próximo | 289 899 760 · Terminal Rodoviário, Av. da República 5 | [proximo.pt](https://www.proximo.pt/) (rodapé, 2026-12-21) | 289 899 700 (Portal da Queixa, usado entre nov. e dez. 2026) |
 | Rádio Táxis de Faro | 289 895 795 | gobytaxi | ok |
 | Linha do Cidadão Idoso (Provedor) | 800 20 35 31, úteis 9h30-17h30 | provedor-jus.pt | 800 207 256 |
 | Polícia Municipal | sede Praça da Liberdade (2025); sem telefone público encontrado | Postal | 289 870 880 |
@@ -188,3 +188,31 @@ O site da FAGAR mostra os números numa janela ("Telefones") que não foi possí
 | Torneira de segurança, detetar fugas pelo contador, rega ao fim do dia, "6 a 12 litros por minuto" | conselhos gerais (o último já estava no site) | sem fonte específica |
 
 **Rever em janeiro de 2027:** o tarifário muda todos os anos (link e texto "Tarifário de 2026").
+
+## Transportes de dia (FF-26, transportes.html#dia) — verificado 2026-12-21
+| Dado | Fonte | Nota |
+|---|---|---|
+| Linhas Próximo: 1, 2, 3, 5, 5A (cidade); 14, 15, 16 (Montenegro e Aeroporto); 14, 16, 17 (Praia de Faro); 18, 19 (Gambelas); 4N/4P (Patacão); 1A (R. Alportel – Continente – Conceição) | [Próximo, Rede & Horários](https://www.proximo.pt/network-and-schedules) (lista de rotas) | Sem horários na página (FF-29). A 1A não foi publicada: o nome da rota não é claro |
+| Pagamento contactless a bordo; app PICK | página inicial da Próximo | |
+| Próximo 289 899 760 | rodapé de proximo.pt | O site tinha 289 899 700 |
+| CP: 210 900 032 (também 808 109 110) | [CP, Linha de Atendimento](https://cp.pt/info/linha-de-atendimento) | O site tinha 707 210 220 |
+| Rede Expressos | rede-expressos.pt pede verificação anti-robô: telefone não confirmado | Telefone retirado de Problemas Frequentes; fica o link. Outras fontes dão 217 524 524 (VisitPortugal) |
+| Estoi servido pela Vamus | Busbud (não oficial); o site da Vamus só funciona com JavaScript e não mostrou a linha | Página não indica número de linha |
+| Vamus chega a Gambelas (linha 55 Vilamoura–UAlg–Aeroporto) | [Barlavento](https://www.barlavento.pt/vamus-lanca-nova-linha-entre-vilamoura-gambelas-ualg-e-aeroporto-de-faro/) | Página não indica número de linha |
+
+## Estudar em Faro (FF-32, estudantes.html) — verificado 2026-12-21
+| Dado | Valor publicado | Fonte | Nota |
+|---|---|---|---|
+| Residências | 10 residências em Faro, Gambelas e Portimão; novas Penha II (128 camas) e Gambelas (166) em 2026/27; algumas femininas/masculinas | [UAlg, Residências](https://www.ualg.pt/residencias-universitarias), [Sobre o alojamento](https://www.ualg.pt/sobre-o-alojamento) | A UAlg diz 837 ou 854 camas consoante a página: total não publicado |
+| Preços 2026/27 (desde 1/10/2026) | bolseiro 161 €; não bolseiro 195 € (partilhado); acréscimos 105 € (quarto individual), 95 € (estúdio partilhado), 155 € (estúdio individual) | [Tabela 1 out. 2026](https://www.ualg.pt/sites/default/files/documentos/2026-08/novatabela-de-precos-em-vigor-1-outubro-2026aprovada-cas.pdf), [Candidaturas](https://www.ualg.pt/candidaturas-alojamento) | Até 30/09 o bolseiro pagava 94 €. 161 € = 30% do IAS |
+| Candidatura e prioridade | online, por fase; fora de prazo não aceite; prioridade a bolseiros e a quem mora mais longe | idem | Prazo da 3.ª fase 2026/27 (21/10) não publicado: datas ficam para FF-33 |
+| Contactos alojamento | 289 800 103 (também 289 800 102) · sasalojamento@ualg.pt | idem | |
+| Cantinas | Penha e Gambelas; dias úteis 12h–14h30 e 18h15–20h30; sábado normalmente só Penha (almoço) | [UAlg, Alimentação](https://www.ualg.pt/alimentacao) | Fecham de 21/12/2026 a 4/1/2027 |
+| Refeição social 2026/27 | 3,30 € antecipada / 3,55 € no dia (estudantes de 1.º e 2.º ciclo) | [Tabela refeição social](https://www.ualg.pt/sites/default/files/documentos/2026-09/tabela-refeicao-social-26-27.pdf) | |
+| Restaurante Universitário | Gambelas, edifício 6, buffet de almoço aberto ao público; 1,50 € para o Fundo de Apoio Social | [UAlg, Bares e cantinas](https://www.ualg.pt/bares-cantinas-e-restaurantes) | Preço (12 €) não publicado na página |
+| Gabinete Internacional | internacional@ualg.pt · +351 289 244 455, dias úteis 9h30–12h30 e 14h–17h30 | [UAlg, Estudante internacional](https://www.ualg.pt/estudante-internacional-outros-paises) | Morada (Edifício 5?) não confirmada |
+| Fundo de Apoio Social, Serviço de Psicologia | existem; psicologia com marcação online | [Fundo](https://www.ualg.pt/fundo-de-apoio-social), [Psicologia](https://www.ualg.pt/servico-de-psicologia) | Preço da consulta para estudantes não publicado (o regime privado é 40 €) |
+| Linhas para os campi | Gambelas 18 e 19; Penha 3 e 18 | [Próximo, Rede & Horários](https://www.proximo.pt/network-and-schedules) (nomes das rotas) | |
+| Passe gratuito até 23 anos | **Não confirmado na Próximo** (o site não o menciona); a página manda perguntar na bilheteira | [gov.pt (2024)](https://www.gov.pt/noticias/jovens-ate-aos-23-anos-ja-podem-usar-passe-gratuito) | Falta confirmar com a Próximo / AMAL |
+| ESN Algarve | existe (secção ESN da UAlg) | [Sul Informação (2014)](https://www.sulinformacao.pt/en/2014/07/universidade-do-algarve-tem-nova-associacao-para-estudantes-erasmus/), diretório ESN | Sem site nem contacto oficial encontrado: sem link na página |
+| Santa Casa e Pousada da Juventude | **não publicados** | — | Não verificado se continuam a ter quartos para estudantes |

@@ -1,6 +1,6 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v19';
+const CACHE_VERSION = 'v21';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 const OFFLINE_URL_EN = './en/offline.html';
@@ -47,6 +47,7 @@ const HTML_PAGES = [
     './mobilidade.html',
     './historia-faro.html',
     './favoritos.html',
+    './estudantes.html',
     './idosos.html',
     './frases-uteis.html',
     './sobre-projeto.html',
@@ -67,6 +68,7 @@ const HTML_PAGES = [
     './en/mobilidade.html',
     './en/historia-faro.html',
     './en/favoritos.html',
+    './en/estudantes.html',
     './en/idosos.html',
     './en/frases-uteis.html',
     './en/sobre-projeto.html'
