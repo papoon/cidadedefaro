@@ -5,7 +5,9 @@ só sítio o que residentes e visitantes precisam de saber sobre a água em Faro
 seca e das restrições, o que fazer numa rotura ou falta de água, a tarifa social, se a água da torneira é
 potável e como poupar.
 
-Estado: **proposta** (1 dezembro 2026). Nada implementado.
+Estado: **F1 feita, F0 quase** (21 dezembro 2026). Falta a FAGAR confirmar os piquetes e a tarifa social
+(ver [VERIFICACAO_DADOS.md](VERIFICACAO_DADOS.md)). O 808 289 808 é linha de informações, não de avarias.
+F2 e F3 (FF-18) por fazer.
 
 ---
 

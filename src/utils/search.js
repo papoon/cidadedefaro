@@ -480,6 +480,19 @@ class SearchManager {
                 }
             },
             {
+                id: 'service-agua',
+                type: 'service',
+                title: 'Água em Faro (FAGAR)',
+                description: 'Falta de água, roturas, tarifa social e água da torneira',
+                url: 'ambiente.html#agua',
+                keywords: ['água', 'fagar', 'falta de água', 'rotura', 'esgoto', 'tarifa social', 'contador', 'torneira', 'furo'],
+                en: {
+                    title: 'Water in Faro (FAGAR)',
+                    description: 'No water, burst pipes, social tariff and tap water',
+                    keywords: ['water', 'fagar', 'no water', 'burst pipe', 'sewer', 'social tariff', 'meter', 'tap water', 'borehole']
+                }
+            },
+            {
                 id: 'service-camara-municipal',
                 type: 'service',
                 title: 'Câmara Municipal de Faro',

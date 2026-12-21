@@ -131,7 +131,9 @@ Resolve também a issue #19 (contactos rápidos).
 ### FF-17 · Água: contactos, tarifa social e o que fazer sem água
 `verificar` + `conteúdo` · **B** · Depende de: nada · [PLANO_AGUA F0–F1](PLANO_AGUA.md)
 - [ ] Confirmar na FAGAR os quatro números e a tarifa social
-- [ ] Secção `#agua` em `ambiente.html`
+  - Confirmado em documentos da FAGAR: 289 860 900 e valores da tarifa social
+  - Falta perguntar à FAGAR: 962 800 111, 965 584 223, 808 289 808, se a tarifa social é automática e que documentos pede
+- [x] Secção `#agua` em `ambiente.html`
 
 ### FF-18 · Água: estado da seca e ligações
 `código` · **B** · Depende de: FF-03, FF-17 · [PLANO_AGUA F2–F3](PLANO_AGUA.md)

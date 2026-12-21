@@ -18,7 +18,7 @@ Fontes: OSM = OpenStreetMap via Overpass (dump em osm.json/pharm.json); gov.pt; 
 | IMT Algarve | Rua Aboim Ascensão 10/14, 8004-025 · 210 488 488 | imt-ip.pt | EN125 / 289 899 230 |
 | PSP Faro | Rua da PSP 32 · Comando Distrital 289 078 100 | OSM, Portugal Resident (2025) | 289 899 899 |
 | Bombeiros Sapadores | Rua Monsenhor Henrique Ferreira da Silva · 289 888 000 | OSM, Postal | 289 803 550 / 289 895 100 (Finanças!) |
-| FAGAR (água/resíduos) | 289 860 900 (úteis 9-18) · 808 289 808 (24h) · piquete água 962 800 111 | notícias FAGAR/comparaja | Águas do Algarve 707 50 60 50; CMF |
+| FAGAR (água/resíduos) | ver secção "Água (FF-17)" no fim | — | Águas do Algarve 707 50 60 50; CMF |
 | E-REDES (avarias/iluminação) | 800 506 506 (24h, grátis) | selectra/idealista | EDP Distribuição; 289 870 899 |
 | Próximo | 289 899 700 · Terminal Rodoviário, Av. da República 5 | Portal da Queixa | 289 899 740 / 760 |
 | Rádio Táxis de Faro | 289 895 795 | gobytaxi | ok |
@@ -160,3 +160,31 @@ rádio, lanterna e apito; powerbank para telemóvel; contacto de familiares e am
 
 **Atenção ao reutilizar:** o folheto de inundações é de 2007. Usar só o que for consensual (não atravessar água a pé nem de carro,
 desligar água, gás e eletricidade); não copiar conselhos como soltar os animais ou caminhar na água com um pau.
+
+## Água (FF-17, ambiente.html#agua) — verificado 2026-12-21
+
+### Contactos da FAGAR
+| Número | Para quê | Fonte | Estado |
+|---|---|---|---|
+| 289 860 900 | Atendimento geral, dias úteis 9h–18h | [Tarifário 2026](https://fagar.pt/sites/default/files/documentos/tarifario_2026.pdf) e outros PDF da FAGAR; horário: Postal (2018), Selectra, ComparaJá | Número confirmado na FAGAR; horário só em fontes secundárias |
+| 962 800 111 | Piquete de água, noites (18h–9h) e fins de semana | [Comunicado da FAGAR no Postal](https://postal.pt/nacional/abastecimento-de-agua-em-faro-esta-afectado-pelo-temporal-desta-noite/) (2018); agregadores atuais dão o mesmo | Por confirmar na FAGAR |
+| 965 584 223 | Piquete de saneamento, mesmo horário | [Selectra](https://selectra.pt/agua/empresas/fagar-faro), [ComparaJá](https://www.comparaja.pt/agua/empresas/fagar-faro), [tarifasdeagua.pt](https://tarifasdeagua.pt/fornecedores-agua/fagar-faro) | **Só agregadores**: confirmar na FAGAR |
+| 808 289 808 | Número azul: **informações** automáticas, 24 h, com custo partilhado | Postal (2018), tarifasdeagua.pt | Não é linha de avarias. O site chamava-lhe "linha 24h": corrigido |
+
+O site da FAGAR mostra os números numa janela ("Telefones") que não foi possível ler automaticamente.
+
+### Outros dados
+| Dado | Fonte | Nota |
+|---|---|---|
+| Tarifa social: isenta da tarifa de disponibilidade nos três serviços; 1.º escalão até 10 m³ com água a 0,4375 €/m³ (normal: 0,8186 até 5 m³) | Tarifário 2026 da FAGAR, p. 1 | No saneamento o 1.º escalão social é mais caro (0,5668 contra 0,5117), por isso a página só diz que a **água** é mais barata. Preços não publicados: mudam em janeiro |
+| Famílias numerosas: escalões para 5 pessoas, mais 2 m³ por cada pessoa acima de 5 | idem | Documentos a entregar: não publicados |
+| Quem tem direito à tarifa social | [DL 147/2017, art. 2.º](https://diariodarepublica.pt/dr/detalhe/decreto-lei/147-2017-114303791) | Limite de rendimento não publicado na página (é atualizado) |
+| Atribuição automática | DL 147/2017, art. 3.º e 6.º: automática nos municípios que aderiram | **Não confirmado** se Faro aderiu; a página diz isso mesmo |
+| 99,32% de água segura; editais trimestrais (último: 3.º trimestre de 2026) | [FAGAR, Controlo da qualidade](https://fagar.pt/agua) | A FAGAR não indica o ano do valor |
+| Deixar correr a água após ausência ou se vier com cor | [FAGAR, Água estagnada](https://fagar.pt/sites/default/files/documentos/agua_estagnada_-_fagar_site_0.pdf) | |
+| Balcão na Loja de Cidadão, dias úteis 9h–16h | [gov.pt](https://www.gov.pt/locais-de-atendimento/loja-de-cidadao-de-faro) | |
+| Reclamações | [gov.pt](https://www.gov.pt/guias/servicos-de-agua-e-residuos-em-portugal) | |
+| Furos: restrições mantidas na Campina de Faro (Vale de Lobo) e na faixa costeira | [APA, nota 63/2026](https://apambiente.pt/sites/default/files/_A_APA/Comunicacao/Media/NotasOCS2026/nota_ocs_63-2026-levantamentoderestricoesdelicenciamentoemmassasdeagua.pdf) | De 16/05/2026; nada mais recente encontrado |
+| Torneira de segurança, detetar fugas pelo contador, rega ao fim do dia, "6 a 12 litros por minuto" | conselhos gerais (o último já estava no site) | sem fonte específica |
+
+**Rever em janeiro de 2027:** o tarifário muda todos os anos (link e texto "Tarifário de 2026").
