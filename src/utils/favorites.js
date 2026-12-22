@@ -8,6 +8,8 @@
 // - Botões declarativos: qualquer elemento com id e data-favorite="<tipo>" recebe um botão ⭐
 //   (título: [data-favorite-title] ou o primeiro h2/h3; ver initDeclarativeFavorites).
 
+import { isSameOriginUrl } from './sanitize.js';
+
 const STORAGE_KEY = 'faroGuide_favorites';
 const LISTS_KEY = 'faroGuide_favoriteLists';
 const EXPORT_FORMAT = 'faro-formoso-favoritos';
@@ -39,13 +41,15 @@ const t = (key, fallback) => {
     return typeof value === 'string' ? value : fallback;
 };
 
-/** Só ligações relativas ou http(s) (os favoritos vêm do localStorage ou de um ficheiro) */
+/**
+ * Só páginas deste site (relativas ou da mesma origem): os favoritos vêm do localStorage ou de um
+ * ficheiro importado, e o site nunca cria favoritos para outros sites. Um ficheiro alterado não
+ * consegue pôr nos favoritos uma ligação para um site falso.
+ */
 function safeHref(url) {
-    try {
-        const parsed = new URL(String(url || ''), window.location.href);
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
-    } catch (e) { /* URL inválido */ }
-    return '#';
+    const value = String(url || '');
+    if (!isSameOriginUrl(value, window.location.href)) return '#';
+    return new URL(value, window.location.href).href;
 }
 
 const text = (value) => (typeof value === 'string' ? value.trim().slice(0, MAX_TEXT) : '');

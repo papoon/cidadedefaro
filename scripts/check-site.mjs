@@ -11,6 +11,9 @@
 //     (data-i18n) e a versão ./en/ em sw.js
 //   - links tel:/sms: mal formados em HTML, traduções, dados ou src/
 //   - data-verified com uma data inválida
+//   - segurança (scripts/check-content.mjs): a CSP de cada página só pode ter script-src 'self';
+//     nada de <script> inline, atributos on*= nem URLs javascript: em HTML ou em modelos HTML em
+//     src/; nas traduções (entram com innerHTML) só <strong>, <em> e <a href> https:/mailto:/páginas
 // Avisos (não falham):
 //   - data-verified (HTML) ou "verified" (assets/data/*.json) com mais de 180 dias (listados sempre)
 //   - valores idênticos em PT e EN (possível tradução esquecida)
@@ -21,7 +24,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { htmlPages, NO_EN, SITE_URL } from './pages.mjs';
-import { badPhoneLinks, checkVerifiedDates } from './check-content.mjs';
+import { badPhoneLinks, checkVerifiedDates, translationHtmlProblems, inlineScriptProblems, inlineHandlerProblems } from './check-content.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
@@ -131,7 +134,22 @@ const walkVerified = (file, node, path) => {
 for (const f of dataFiles) walkVerified(f, JSON.parse(read(f)), '');
 
 for (const file of readdirSync(resolve(ROOT, 'src'), { recursive: true }).filter((f) => f.endsWith('.js'))) {
-    checkPhones(`src/${file}`, read(`src/${file}`), { js: true });
+    const source = read(`src/${file}`);
+    checkPhones(`src/${file}`, source, { js: true });
+    for (const p of inlineHandlerProblems(source)) errors.push(`src/${file}: ${p}`);
+}
+
+// ---------- segurança: CSP, scripts inline e HTML nas traduções ----------
+for (const file of htmlFiles) {
+    // As páginas têm a sua própria CSP; os partials são inseridos nelas (não têm <head> próprio)
+    const isPage = !file.startsWith('src/partials/');
+    for (const p of inlineScriptProblems(read(file), { requireCsp: isPage })) errors.push(`${file}: ${p}`);
+}
+for (const [file, values] of [['assets/lang/pt.json', pt], ['assets/lang/en.json', en]]) {
+    for (const [key, value] of values) {
+        if (typeof value !== 'string') continue;
+        for (const p of translationHtmlProblems(value)) errors.push(`${file} (${key}): ${p}`);
+    }
 }
 
 // ---------- páginas ----------

@@ -32,9 +32,8 @@
     <meta name="twitter:description" content="Telefones das USF, do Hospital de Faro e das farmácias, com moradas e mapa." data-i18n="meta.saude.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ipma.pt https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <%- metaCommon %>
 </head>
@@ -121,7 +120,7 @@
                 <ul class="location-list" id="farmacias-list">
                     <!-- Farmácias serão carregadas dinamicamente via JavaScript -->
                 </ul>
-                <button id="btn-ver-mais-farmacias" class="btn-ver-mais" onclick="toggleFarmacias()" data-i18n="health.show_more_pharmacies">Ver mais farmácias</button>
+                <button type="button" id="btn-ver-mais-farmacias" class="btn-ver-mais" aria-expanded="false" data-i18n="health.show_more_pharmacies">Ver mais farmácias</button>
                      <p><strong data-i18n="health.label_pharmacies_on_duty">Farmácias de Serviço:</strong> <span data-i18n="health.pharmacies_on_duty_info">Para saber que farmácia está de serviço, ligue para a Linha 1400 ou consulte</span> <a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" translate="no">farmaciasdeservico.net</a></p>
             </div>
         </section>
@@ -207,123 +206,6 @@
     
     <script type="module" src="src/data/farmacias.js"></script>
     <script type="module" src="src/data/ar-uv.js"></script>
-    <script>
-        // Coordenadas dos serviços de saúde em Faro (excluindo farmácias, que serão carregadas do JSON)
-        const servicosSaudeFixos = [
-            {
-                nome: 'Hospital de Faro',
-                coordenadas: [37.0247, -7.9288],
-                tipo: 'hospital',
-                descricao: 'ULS Algarve - Urgências 24h'
-            },
-            {
-                nome: 'Centro de Saúde de Faro',
-                coordenadas: [37.0274, -7.9374],
-                tipo: 'centro',
-                descricao: 'USF Al-Gharb, Farol, Golfinho e Ossónoba'
-            },
-            {
-                nome: 'USF Ria Formosa',
-                coordenadas: [37.0180, -7.9320],
-                tipo: 'centro',
-                descricao: 'Unidade de Saúde Familiar'
-            },
-            {
-                nome: 'USF Ria Formosa – Polo Montenegro',
-                coordenadas: [37.0341, -7.9558],
-                tipo: 'centro',
-                descricao: 'Unidade de Saúde Familiar'
-            }
-        ];
-
-        // Inicializar mapa quando o DOM estiver pronto
-        document.addEventListener('DOMContentLoaded', async function() {
-            // Carregar farmácias dinamicamente
-            const farmacias = await initializeFarmaciasSection();
-            
-            const mapaElemento = document.getElementById('mapa-saude');
-            
-            if (!mapaElemento) {
-                console.error('Elemento do mapa não encontrado');
-                return;
-            }
-
-            if (typeof L === 'undefined') {
-                console.error('Leaflet não carregado');
-                return;
-            }
-
-            try {
-                // Criar mapa centrado em Faro
-                const mapa = L.map('mapa-saude').setView([37.0194, -7.9322], 14);
-
-                // Adicionar camada de tiles
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" data-i18n="saude.openstreetmap">OpenStreetMap</a> contributors',
-                    maxZoom: 19,
-                    minZoom: 10
-                }).addTo(mapa);
-
-                // Ícones personalizados para diferentes tipos de serviços
-                const iconeHospital = L.divIcon({
-                    html: '<span class="map-pin" style="--pin: var(--danger)"><svg class="icon" aria-hidden="true"><use href="#i-health"></use></svg></span>',
-                    className: 'map-pin-wrap',
-                    iconSize: [32, 32]
-                });
-
-                const iconeCentro = L.divIcon({
-                    html: '<span class="map-pin" style="--pin: var(--ria)"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg></span>',
-                    className: 'map-pin-wrap',
-                    iconSize: [32, 32]
-                });
-
-                const iconeFarmacia = L.divIcon({
-                    html: '<span class="map-pin" style="--pin: var(--ok)"><svg class="icon" aria-hidden="true"><use href="#i-pill"></use></svg></span>',
-                    className: 'map-pin-wrap',
-                    iconSize: [32, 32]
-                });
-
-                // Combinar serviços fixos com farmácias carregadas do JSON
-                let servicosSaude = [...servicosSaudeFixos];
-                
-                if (farmacias && farmacias.length > 0) {
-                    const farmaciasParaMapa = getFarmaciasParaMapa(farmacias);
-                    servicosSaude = [...servicosSaude, ...farmaciasParaMapa];
-                }
-
-                // Adicionar marcadores para cada serviço
-                servicosSaude.forEach(servico => {
-                    let icone;
-                    switch(servico.tipo) {
-                        case 'hospital':
-                            icone = iconeHospital;
-                            break;
-                        case 'centro':
-                            icone = iconeCentro;
-                            break;
-                        case 'farmacia':
-                            icone = iconeFarmacia;
-                            break;
-                        default:
-                            icone = iconeCentro; // Use centro icon as default
-                    }
-
-                    const marcador = L.marker(servico.coordenadas, { icon: icone }).addTo(mapa);
-                    
-                    // Construir o popup com DOM (sem innerHTML com dados dinâmicos)
-                    const popup = document.createElement('div');
-                    popup.style.textAlign = 'center';
-                    const nome = document.createElement('strong');
-                    nome.textContent = servico.nome;
-                    popup.append(nome, document.createElement('br'), document.createTextNode(servico.descricao || ''));
-                    marcador.bindPopup(popup);
-                });
-
-                console.log('Mapa de saúde inicializado com sucesso');
-            } catch (erro) {
-                console.error('Erro ao inicializar o mapa:', erro);
-            }
-        });
-    </script>
+    <script type="module" src="src/ui/saude-mapa.js"></script>
 </body>
 </html>

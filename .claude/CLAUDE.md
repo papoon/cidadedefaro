@@ -41,6 +41,26 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   over auto-generated accent-stripped slugs.
 - Never render user-supplied or dynamic content via `innerHTML`/string-interpolated HTML (e.g. in `src/ui/alerts.js`).
   Build DOM nodes with `createElement`/`textContent` instead — this codebase had a real XSS bug from exactly this pattern.
+  The two remaining templates that take translated text (`src/ui/accessibility.js`, `src/ui/voice-navigation.js`)
+  wrap every value in `escapeHtml` from `src/utils/sanitize.js`.
+- URLs that come from data (`assets/data/*.json`, OpenStreetMap tags, imported favourites) go through `isHttpUrl`
+  (external links) or `isSameOriginUrl` (site pages) from `src/utils/sanitize.js` before becoming an `href`;
+  anything else is shown as plain text. Favourites only ever link to this site.
+- Translations are inserted with `innerHTML` (`src/intl/apply-translations.js`), so a value in `pt.json`/`en.json`
+  may only contain `<strong>`, `<em>` and `<a href>` (https:, `mailto:` or a site page; `target="_blank"`,
+  `rel="noopener noreferrer"`). `npm run check` fails on any other markup or attribute.
+- Every page's CSP (`<meta http-equiv="Content-Security-Policy">`) has `script-src 'self'`, without
+  `'unsafe-inline'`: no inline `<script>` (JSON-LD excepted), no `onclick=`/`on*=` attributes and no `javascript:`
+  URLs — in pages, partials or HTML strings in `src/`. Put page logic in a module (e.g. `src/ui/<page>.js`, loaded
+  with `<script type="module" src="…">`) and use `addEventListener`; `npm run check` enforces this
+  (`scripts/check-content.mjs`). `img-src` is `'self' data: https://tile.openstreetmap.org`: a new external image
+  host needs the CSP changed on every page.
+- GitHub Pages can't send HTTP headers, and `X-Frame-Options`, `frame-ancestors`, `X-Content-Type-Options` and HSTS
+  are ignored in a `<meta>` — don't add them as metas. Clickjacking is handled by `src/utils/frame-guard.js` (first
+  script in `src/partials/scripts-common.html`; it hides the page inside another site's iframe, not on localhost).
+- The "perto de mim" Overpass query rounds the person's position to 3 decimals (~100 m, `aproximarCoordenada` in
+  `src/data/mapa.js`), as the privacy policy says. Any new request that carries the user's position must be at
+  least as coarse — and the policy (`privacy.*` keys + `politica-privacidade.html`) updated if what is sent changes.
 - Keep the site fully static — no backend/server-side logic. Data comes from public/open APIs and sources listed in the root [README.md](../README.md).
 - Respect accessibility (WCAG) and dark-mode support already present in `src/ui/accessibility.js` and site-wide styles.
 - Newer pages have gone in without being linked from `src/partials/navigation.html` and without a `sitemap.xml`
@@ -73,10 +93,11 @@ This tripped up a prior session badly, so it's spelled out explicitly:
   Any `<script src="src/...">` or `<link href="assets/styles/...">` referenced **from an HTML entry page** gets
   bundled and renamed to a content-hashed file under `dist/assets/` (e.g. `assets/main-<hash>.js`,
   `assets/mapa-<hash>.js`, `assets/main-<hash>.css`). The built HTML is rewritten to point at these hashed files.
-- Separately, `viteStaticCopy` (also in `vite.config.js`) copies `src/`, `assets/`, etc. **verbatim** into `dist/`
-  too. Those verbatim copies (`dist/src/...`, `dist/assets/styles/style.css`) are **not** what the built pages
-  actually request — they're dead weight left over from the copy step. Don't assume "files under `src/` are the
-  real shipped production files" — verify against the actual built HTML's `<script src>`/`<link href>` first
+- Separately, `viteStaticCopy` (also in `vite.config.js`) copies `assets/`, `.well-known/`, `sw.js`, etc.
+  **verbatim** into `dist/` too. `src/` is deliberately **not** copied (nothing requests it at runtime, so it only
+  published the raw sources): never `fetch()` or link a `src/...` path at runtime. The verbatim
+  `dist/assets/styles/*.css` copies are **not** what the built pages actually request — they're dead weight left
+  over from the copy step. Verify against the actual built HTML's `<script src>`/`<link href>` first
   (`docker exec cidadedefaro-dev npm run build` then `grep` `dist/*.html`).
 - Practical implication for `sw.js`: you **cannot** statically list the real JS/CSS bundle URLs in
   `PRECACHE_URLS`/`HTML_PAGES` — their filenames are hash-derived and unknown until build time. Don't add raw
@@ -90,8 +111,10 @@ This tripped up a prior session badly, so it's spelled out explicitly:
 
 ## Dependencies — keep `package.json` and `package-lock.json` in sync
 
-- CI (`.github/workflows/deploy.yml`) runs `npm ci`, which installs **strictly** from `package-lock.json` and
-  fails hard on any drift from `package.json`. If you edit `devDependencies`/`dependencies` in `package.json`,
+- CI (`.github/workflows/deploy.yml`) runs `npm ci --ignore-scripts`, which installs **strictly** from
+  `package-lock.json` and fails hard on any drift from `package.json`. No dependency install script runs (today only
+  the optional macOS-only `fsevents` has one): a new dependency that really needs its postinstall must get an
+  explicit step in the workflow, not a dropped `--ignore-scripts`. If you edit `devDependencies`/`dependencies` in `package.json`,
   you must regenerate the lockfile in the same change (`npm install` inside the dev container, see below), or
   the next push breaks the GitHub Pages deploy.
 - `ejs` is a direct dependency (used in `vite.config.js` for partial rendering) — it must be declared in
@@ -100,8 +123,11 @@ This tripped up a prior session badly, so it's spelled out explicitly:
   `Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ejs'`. If `vite.config.js` ever imports a new package
   directly, declare it as a `devDependency`.
 - Before considering a dependency change done, verify with the CI-equivalent sequence, not just `npm install`:
-  `npm ci` (clean install from lock) followed by `npm run build`. A change that only passes `npm install` can
-  still break CI.
+  `npm ci --ignore-scripts` (clean install from lock) followed by `npm run build`. A change that only passes
+  `npm install` can still break CI.
+- The workflow's actions are pinned by commit SHA with a `# vX.Y.Z` comment, and permissions are least-privilege
+  (`contents: read` at the top; only the deploy job gets `pages: write`/`id-token: write`). Keep both when editing
+  it. Dependabot (`.github/dependabot.yml`, 7-day cooldown) proposes npm and action updates.
 
 ## Running commands — use the Docker dev container, not the host
 

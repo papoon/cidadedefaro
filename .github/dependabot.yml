@@ -1,0 +1,25 @@
+# Atualizações de dependências e de GitHub Actions (as actions estão fixadas por SHA em
+# .github/workflows/deploy.yml; o Dependabot atualiza o SHA e o comentário com a versão).
+# cooldown: só propõe versões publicadas há pelo menos 7 dias - pacotes comprometidos no npm
+# costumam ser detetados e retirados antes disso.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-e-patch:
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

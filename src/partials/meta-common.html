@@ -1,8 +1,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- Security Headers via Meta Tags -->
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <!-- A CSP de cada página está no seu <head>. X-Content-Type-Options, HSTS e frame-ancestors só
+         funcionam como cabeçalhos HTTP (o GitHub Pages não os deixa definir): o clickjacking é
+         tratado em src/utils/frame-guard.js. -->
     <meta name="referrer" content="strict-origin-when-cross-origin">
     
     <!-- Favicons -->

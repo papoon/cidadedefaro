@@ -269,7 +269,9 @@ async function initializeHoteisPage() {
     if (!container) return;
 
     // Mostrar loading
-    container.innerHTML = '<div class="loading"><p>A carregar alojamentos...</p></div>';
+    const loading = h('div', 'loading');
+    loading.appendChild(h('p', '', 'A carregar alojamentos...'));
+    container.replaceChildren(loading);
 
     // Carregar dados
     const loaded = await hoteisManager.loadHoteis();
@@ -277,12 +279,10 @@ async function initializeHoteisPage() {
     if (!loaded) {
         const errorMsg = window.i18n?.t('errors.load_hotels') || '❌ Erro ao carregar dados dos alojamentos.';
         const tryAgain = window.i18n?.t('errors.try_again') || 'Por favor, tente novamente mais tarde.';
-        container.innerHTML = `
-            <div class="error-message">
-                <p>${errorMsg}</p>
-                <p>${tryAgain}</p>
-            </div>
-        `;
+        // Textos traduzidos: com textContent, nunca num modelo HTML
+        const erro = h('div', 'error-message');
+        erro.append(h('p', '', errorMsg), h('p', '', tryAgain));
+        container.replaceChildren(erro);
         return;
     }
 

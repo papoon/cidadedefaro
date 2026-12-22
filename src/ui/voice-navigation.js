@@ -1,5 +1,8 @@
 // voice-navigation.js - Voice Navigation System using Web Speech API
 
+// Os textos traduzidos entram no modelo HTML do diálogo: escapados (ver src/utils/sanitize.js)
+import { escapeHtml } from '../utils/sanitize.js';
+
 (function() {
     'use strict';
 
@@ -240,28 +243,28 @@
         overlay.className = 'voice-nav-overlay';
         overlay.innerHTML = `
             <div class="voice-nav-modal" role="dialog" aria-modal="true" aria-labelledby="voice-nav-modal-title">
-                <h2 id="voice-nav-modal-title">${getTranslation('voice_nav.modal_title')}</h2>
+                <h2 id="voice-nav-modal-title">${escapeHtml(getTranslation('voice_nav.modal_title'))}</h2>
                 <div class="voice-mic-icon" id="voice-mic-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"></use></svg></div>
-                <div class="voice-status" id="voice-status" aria-live="polite" aria-atomic="true">${getTranslation('voice_nav.status_ready')}</div>
+                <div class="voice-status" id="voice-status" aria-live="polite" aria-atomic="true">${escapeHtml(getTranslation('voice_nav.status_ready'))}</div>
                 <div class="voice-transcript" id="voice-transcript" aria-live="polite"></div>
 
                 <div class="voice-controls">
                     <button class="voice-btn voice-btn-primary" id="voice-start-btn">
-                        ${getTranslation('voice_nav.start_listening')}
+                        ${escapeHtml(getTranslation('voice_nav.start_listening'))}
                     </button>
                     <button class="voice-btn voice-btn-secondary" id="voice-close-btn">
-                        ${getTranslation('voice_nav.close')}
+                        ${escapeHtml(getTranslation('voice_nav.close'))}
                     </button>
                 </div>
                 
                 <div class="voice-help-section">
                     <button class="voice-help-toggle" id="voice-help-toggle">
-                        ${getTranslation('voice_nav.show_commands')}
+                        ${escapeHtml(getTranslation('voice_nav.show_commands'))}
                     </button>
                 </div>
                 
                 <div class="voice-commands-help" id="voice-commands-help" style="display: none;">
-                    <h3>${getTranslation('voice_nav.example_commands')}</h3>
+                    <h3>${escapeHtml(getTranslation('voice_nav.example_commands'))}</h3>
                     <ul id="voice-commands-list"></ul>
                 </div>
             </div>
@@ -709,9 +712,13 @@
                 '"Ajuda"'
               ];
         
-        commandsList.innerHTML = exampleCommands
-            .map(cmd => `<li><code>${cmd}</code></li>`)
-            .join('');
+        commandsList.replaceChildren(...exampleCommands.map((cmd) => {
+            const li = document.createElement('li');
+            const code = document.createElement('code');
+            code.textContent = cmd;
+            li.appendChild(code);
+            return li;
+        }));
     }
 
     /**

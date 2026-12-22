@@ -9,7 +9,4 @@ import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({ iconUrl, iconRetinaUrl, shadowUrl });
 
-// Scripts inline (ex.: saude.html) usam o global L.
-window.L = L;
-
 export default L;

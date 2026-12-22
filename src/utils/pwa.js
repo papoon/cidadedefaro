@@ -234,10 +234,14 @@ function mostrarNotificacao(mensagem, tipo = 'success') {
 function mostrarNotificacaoAtualizacao() {
     const notificacao = document.createElement('div');
     notificacao.className = 'update-notification';
-    notificacao.innerHTML = `
-        <span>Nova versão disponível.</span>
-        <button onclick="atualizarPagina()">Atualizar agora</button>
-    `;
+    const texto = document.createElement('span');
+    texto.textContent = 'Nova versão disponível.';
+    // Sem onclick="…": a CSP não permite JavaScript inline
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.textContent = 'Atualizar agora';
+    botao.addEventListener('click', atualizarPagina);
+    notificacao.append(texto, botao);
     document.body.appendChild(notificacao);
 }
 
@@ -254,16 +258,5 @@ function atualizarPagina() {
     }
 }
 
-// Função para pré-cache de recursos adicionais
-function precacheRecursos(urls) {
-    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({
-            type: 'CACHE_URLS',
-            urls: urls
-        });
-    }
-}
-
 // Exportar funções para uso global
-window.precacheRecursos = precacheRecursos;
 window.atualizarPagina = atualizarPagina;

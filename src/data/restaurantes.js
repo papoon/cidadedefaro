@@ -239,7 +239,9 @@ async function initializeRestaurantesPage() {
     if (!container) return;
 
     // Mostrar loading
-    container.innerHTML = '<div class="loading"><p>A carregar estabelecimentos...</p></div>';
+    const loading = h('div', 'loading');
+    loading.appendChild(h('p', '', 'A carregar estabelecimentos...'));
+    container.replaceChildren(loading);
 
     // Carregar dados
     const loaded = await restaurantesManager.loadRestaurantes();
@@ -247,12 +249,10 @@ async function initializeRestaurantesPage() {
     if (!loaded) {
         const errorMsg = window.i18n?.t('errors.load_restaurants') || 'Erro ao carregar dados dos estabelecimentos.';
         const tryAgain = window.i18n?.t('errors.try_again') || 'Por favor, tente novamente mais tarde.';
-        container.innerHTML = `
-            <div class="error-message">
-                <p>${errorMsg}</p>
-                <p>${tryAgain}</p>
-            </div>
-        `;
+        // Textos traduzidos: com textContent, nunca num modelo HTML
+        const erro = h('div', 'error-message');
+        erro.append(h('p', '', errorMsg), h('p', '', tryAgain));
+        container.replaceChildren(erro);
         return;
     }
 

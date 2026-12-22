@@ -14,6 +14,7 @@ import { getIpmaWarnings } from '../data/avisos-ipma.js';
 import { siteUrl } from '../utils/site-root.js';
 import { urlLocal } from '../utils/map-link.js';
 import { isStale, VERIFIED_MAX_DAYS } from '../utils/stale.js';
+import { isHttpUrl, isSameOriginUrl } from '../utils/sanitize.js';
 
 const DATA_URL = 'assets/data/atividades.json';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.0194&longitude=-7.9322'
@@ -385,7 +386,9 @@ function mostrarTempo(tempo, c) {
     caixa.append(openMeteoSource(), freshnessNote(tempo.meta));
 }
 
+/** Ligação para outro site. Um URL que não seja http(s) (ex.: javascript: num JSON alterado) fica só texto. */
 function linkExterno(texto, href) {
+    if (!isHttpUrl(href)) return el('span', '', texto);
     const a = el('a', '', texto);
     a.href = href;
     a.target = '_blank';
@@ -468,8 +471,10 @@ function cartaoAtividade(a, lang, { numero } = {}) {
     mapa.href = urlLocal({ lat: a.lat, lng: a.lng, nome: txt(a.name, lang) });
     links.appendChild(mapa);
     (a.links || []).forEach((l) => {
+        // Só páginas do site, relativas de propósito (dentro de /en/ levam às inglesas); outras são ignoradas
+        if (!isSameOriginUrl(l.href)) return;
         const link = el('a', '', txt(l.label, lang));
-        link.href = l.href; // páginas do site: relativas de propósito (dentro de /en/ levam às inglesas)
+        link.href = l.href;
         links.append(' · ', link);
     });
     if (a.info_source) links.append(' · ', linkExterno(a.info_source.name, a.info_source.url));

@@ -61,7 +61,7 @@ export function selectFaroWarnings(list, now = Date.now()) {
 
     for (const w of list) {
         if (!w || w.idAreaAviso !== AREA_FARO) continue;
-        const rank = LEVEL_RANK[w.awarenessLevelID];
+        const rank = Object.hasOwn(LEVEL_RANK, w.awarenessLevelID) ? LEVEL_RANK[w.awarenessLevelID] : 0;
         if (!rank) continue; // green / desconhecido
         const start = parseLisbonTime(w.startTime);
         const end = parseLisbonTime(w.endTime);
@@ -85,12 +85,12 @@ export function formatTime(ts, lang) {
 }
 
 function fill(template, values) {
-    return template.replace(/\{(\w+)\}/g, (_, k) => (k in values ? values[k] : ''));
+    return template.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(values, k) ? values[k] : ''));
 }
 
 /** Constrói as opções para window.localAlerts.show() a partir de um aviso selecionado. */
 export function toAlert(warning, t, lang, now = Date.now()) {
-    const slug = TYPE_SLUGS[warning.type];
+    const slug = Object.hasOwn(TYPE_SLUGS, warning.type) ? TYPE_SLUGS[warning.type] : null;
     const typeName = (slug && t(`ipma_warnings.type_${slug}`)) || warning.type;
     const levelName = t(`ipma_warnings.level_${warning.level}`) || warning.level;
 

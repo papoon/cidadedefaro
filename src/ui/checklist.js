@@ -46,7 +46,7 @@ export function progress(steps, profile, done) {
 }
 
 function fill(template, values) {
-    return template.replace(/\{(\w+)\}/g, (_, k) => (k in values ? values[k] : ''));
+    return template.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(values, k) ? values[k] : ''));
 }
 
 function initChecklist(root) {

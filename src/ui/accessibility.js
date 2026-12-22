@@ -1,5 +1,8 @@
 // accessibility.js - Sistema de Acessibilidade
 
+// Os textos traduzidos entram no modelo HTML da barra: escapados (ver src/utils/sanitize.js)
+import { escapeHtml } from '../utils/sanitize.js';
+
 (function() {
     'use strict';
 
@@ -44,34 +47,34 @@
         
         toolbar.innerHTML = `
             <button class="accessibility-toggle" 
-                    aria-label="${openMenu}"
+                    aria-label="${escapeHtml(openMenu)}"
                     aria-expanded="false"
                     aria-controls="accessibility-menu">
                 <svg class="icon" aria-hidden="true"><use href="#i-accessibility"></use></svg>
-                <span class="sr-only">${toolbarLabel}</span>
+                <span class="sr-only">${escapeHtml(toolbarLabel)}</span>
             </button>
             <div class="accessibility-menu" id="accessibility-menu" role="menu" aria-hidden="true">
-                <h3>${menuTitle}</h3>
+                <h3>${escapeHtml(menuTitle)}</h3>
                 
                 <div class="accessibility-group" role="group" aria-labelledby="font-size-label">
-                    <label id="font-size-label">${fontSizeLabel}</label>
+                    <label id="font-size-label">${escapeHtml(fontSizeLabel)}</label>
                     <div class="accessibility-controls">
                         <button class="btn-accessibility" 
                                 id="decrease-font" 
                                 role="menuitem"
-                                aria-label="${decreaseFont}">
+                                aria-label="${escapeHtml(decreaseFont)}">
                             <span aria-hidden="true">A-</span>
                         </button>
                         <button class="btn-accessibility" 
                                 id="reset-font" 
                                 role="menuitem"
-                                aria-label="${resetFont}">
+                                aria-label="${escapeHtml(resetFont)}">
                             <span aria-hidden="true">A</span>
                         </button>
                         <button class="btn-accessibility" 
                                 id="increase-font" 
                                 role="menuitem"
-                                aria-label="${increaseFont}">
+                                aria-label="${escapeHtml(increaseFont)}">
                             <span aria-hidden="true">A+</span>
                         </button>
                     </div>
@@ -79,26 +82,26 @@
                 </div>
                 
                 <div class="accessibility-group" role="group" aria-labelledby="contrast-label">
-                    <label id="contrast-label">${contrastLabel}</label>
+                    <label id="contrast-label">${escapeHtml(contrastLabel)}</label>
                     <div class="accessibility-controls">
                         <button class="btn-accessibility btn-toggle" 
                                 id="toggle-contrast" 
                                 role="menuitemcheckbox"
                                 aria-checked="${accessibilityState.highContrast}"
-                                aria-label="${toggleContrast}">
+                                aria-label="${escapeHtml(toggleContrast)}">
                             <span aria-hidden="true">◐</span>
-                            <span>${highContrast}</span>
+                            <span>${escapeHtml(highContrast)}</span>
                         </button>
                     </div>
                 </div>
                 
                 <div class="accessibility-info">
-                    <p><small>${keyboardShortcuts}</small></p>
+                    <p><small>${escapeHtml(keyboardShortcuts)}</small></p>
                     <ul>
-                        <li><kbd>Alt</kbd> + <kbd>A</kbd>: ${shortcutOpenMenu}</li>
-                        <li><kbd>Alt</kbd> + <kbd>+</kbd>: ${shortcutIncrease}</li>
-                        <li><kbd>Alt</kbd> + <kbd>-</kbd>: ${shortcutDecrease}</li>
-                        <li><kbd>Alt</kbd> + <kbd>C</kbd>: ${shortcutContrast}</li>
+                        <li><kbd>Alt</kbd> + <kbd>A</kbd>: ${escapeHtml(shortcutOpenMenu)}</li>
+                        <li><kbd>Alt</kbd> + <kbd>+</kbd>: ${escapeHtml(shortcutIncrease)}</li>
+                        <li><kbd>Alt</kbd> + <kbd>-</kbd>: ${escapeHtml(shortcutDecrease)}</li>
+                        <li><kbd>Alt</kbd> + <kbd>C</kbd>: ${escapeHtml(shortcutContrast)}</li>
                     </ul>
                 </div>
             </div>

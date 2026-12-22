@@ -37,7 +37,7 @@
     <meta name="twitter:image" content="https://faroformoso.pt/assets/branding/pwa/icon-512x512.png">
     <meta name="twitter:image:alt" content="Logo Faro Formoso">
     
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.ipma.pt https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.ipma.pt https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -250,38 +250,6 @@
     <script type="module" src="src/data/dados-api.js"></script>
     <script type="module" src="src/data/tempo.js"></script>
     <script type="module" src="src/ui/faro-agora.js"></script>
-    <script>
-        // Carregar dados de Faro quando a página carregar
-        document.addEventListener('DOMContentLoaded', function() {
-            exibirDadosFaro('dados-faro');
-            
-            // Botão de favorito em cada entrada do índice
-            document.querySelectorAll('.section-index > li').forEach(item => {
-                const link = item.querySelector('a');
-                const titleEl = item.querySelector('.si-title');
-                const url = link?.getAttribute('href');
-                if (titleEl && url && typeof createFavoriteButton === 'function') {
-                    const pageId = 'page-' + url.replace('.html', '');
-                    const i18nKey = titleEl.getAttribute('data-i18n');
-                    item.appendChild(createFavoriteButton(pageId, 'page', () => titleEl.textContent.trim(), url, i18nKey ? { i18nKey } : {}));
-                }
-            });
-
-            // Demonstração do sistema de alertas (exemplo)
-            // Descomentar ou personalizar para mostrar alertas reais
-            /* 
-            // Exemplo de alerta informativo
-            setTimeout(function() {
-                window.localAlerts.show({
-                    id: 'welcome-alert',
-                    type: 'info',
-                    title: 'Bem-vindo ao Faro Formoso!',
-                    message: 'Explore o guia completo de Faro com informações úteis sobre a cidade.',
-                    persistent: false
-                });
-            }, 1000);
-            */
-        });
-    </script>
+    <script type="module" src="src/ui/index-page.js"></script>
 </body>
 </html>

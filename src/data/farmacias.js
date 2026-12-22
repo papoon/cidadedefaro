@@ -183,3 +183,18 @@ if (typeof window !== 'undefined') {
     window.initializeFarmaciasSection = initializeFarmaciasSection;
     window.getFarmaciasParaMapa = getFarmaciasParaMapa;
 }
+
+// Botão "Ver mais farmácias" (sem onclick="…" no HTML: a CSP não permite JavaScript inline)
+function ligarBotaoVerMais() {
+    document.getElementById('btn-ver-mais-farmacias')?.addEventListener('click', toggleFarmacias);
+}
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ligarBotaoVerMais);
+    } else {
+        ligarBotaoVerMais();
+    }
+}
+
+// Usado pelo mapa da página de saúde (src/ui/saude-mapa.js)
+export { farmaciasManager, initializeFarmaciasSection, getFarmaciasParaMapa, toggleFarmacias };

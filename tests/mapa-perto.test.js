@@ -201,6 +201,16 @@ describe('categorias', () => {
     expect(mod.classificarElemento({ leisure: 'garden', name: 'Jardim Manuel Bivar' })).toBe('jardins')
   })
 
+  it('aproximarCoordenada e construirQueryPerto arredondam a 3 casas (~100 m)', async () => {
+    const { mod } = await load()
+    expect(mod.aproximarCoordenada(37.013649)).toBe(37.014)
+    expect(mod.aproximarCoordenada('-7.935149')).toBe(-7.935)
+    expect(mod.aproximarCoordenada(37)).toBe(37)
+    const q = mod.construirQueryPerto(37.013649, -7.935149, 1500)
+    expect(q).toContain('(around:1500,37.014,-7.935);')
+    expect(q).not.toMatch(/37\.0136|7\.9351/)
+  })
+
   it('construirQueryPerto junta todos os seletores com o raio', async () => {
     const { mod } = await load()
     const q = mod.construirQueryPerto(37.01, -7.93, 800, undefined, 10)
@@ -263,7 +273,9 @@ describe('perto de mim', () => {
   it('pesquisa à volta da pessoa, mostra a lista por distância só com as categorias escolhidas', async () => {
     const { fetchMock, fake } = await comPosicao()
     expect(fetchMock).toHaveBeenCalledTimes(2) // centro de Faro ao abrir + à volta da pessoa
-    expect(decodeURIComponent(fetchMock.mock.calls[1][1].body)).toContain('around:1500,37.0136,-7.9351')
+    const corpo = decodeURIComponent(fetchMock.mock.calls[1][1].body)
+    expect(corpo).toContain('around:1500,37.014,-7.935') // aproximada a ~100 m
+    expect(corpo).not.toContain('37.0136') // a posição exata não sai do navegador
     expect(document.getElementById('perto-lista-titulo').textContent).toBe('Mais perto de si')
     expect(fake.map.view.z).toBe(16)
     expect(document.getElementById('filtros-servicos').hidden).toBe(false)
@@ -399,6 +411,10 @@ describe('ficha: funções puras', () => {
     expect(mod.contactosDe({ website: 'javascript:alert(1)' }).site).toBeNull()
     expect(mod.contactosDe({ 'contact:website': 'www.x.pt' }).site.href).toBe('https://www.x.pt/')
     expect(mod.contactosDe({ email: 'não é email' }).email).toBeNull()
+    // um email do OSM não pode acrescentar destinatários nem texto ao mailto:
+    expect(mod.contactosDe({ email: 'farmacia@exemplo.pt?bcc=atacante%40mal.com&body=Ligue%20para' }).email).toBeNull()
+    expect(mod.contactosDe({ email: 'a@b.pt&cc=c' }).email).toBeNull()
+    expect(mod.contactosDe({ 'contact:email': 'a%40x@b.pt' }).email).toBeNull()
   })
 
   it('acessibilidadeDe lê a tag wheelchair', async () => {
@@ -453,7 +469,7 @@ describe('sem localização', () => {
     const { fetchMock, geo } = await load()
     expect(geo.watchPosition).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledOnce()
-    expect(decodeURIComponent(fetchMock.mock.calls[0][1].body)).toContain('around:1500,37.0194,-7.9322')
+    expect(decodeURIComponent(fetchMock.mock.calls[0][1].body)).toContain('around:1500,37.019,-7.932')
     expect(document.getElementById('filtros-servicos').hidden).toBe(false)
     expect(document.getElementById('perto-lista-secao').hidden).toBe(false)
     expect(document.getElementById('perto-lista-titulo').textContent).toBe('Perto do centro de Faro')
@@ -560,13 +576,14 @@ describe('ligação a um local (favoritos)', () => {
   it('centra no local, pesquisa à volta e troca o marcador provisório pelo verdadeiro', async () => {
     const { fake, fetchMock } = await load({ search: '?local=37.016000,-7.935100&nome=Farm%C3%A1cia+Teste&id=node%2F4&cat=farmacias' })
     expect(fake.map.view).toEqual({ ll: [37.016, -7.9351], z: 17 })
-    expect(decodeURIComponent(fetchMock.mock.calls[0][1].body)).toContain('around:1500,37.016,-7.9351')
+    expect(decodeURIComponent(fetchMock.mock.calls[0][1].body)).toContain('around:1500,37.016,-7.935')
     const provisorios = [...fake.onMap].filter((l) => String(l.options.icon?.html).includes('i-star'))
     expect(provisorios).toEqual([])
     const real = marcadorDe(fake, 'farmacias')
     expect(real.opened).toBe(true)
     expect(real.popup().querySelector('.map-ficha-dist')).toBeNull() // é o próprio ponto de referência
-    expect(document.getElementById('perto-lista-titulo').textContent).toBe('Perto de Farmácia Teste')
+    // nome do OpenStreetMap (não o do URL), entre aspas
+    expect(document.getElementById('perto-lista-titulo').textContent).toBe('Perto de «Farmácia Teste»')
   })
 
   it('local que já não existe nos dados: fica o marcador provisório com o nome', async () => {
@@ -574,6 +591,24 @@ describe('ligação a um local (favoritos)', () => {
     const provisorio = [...fake.onMap].find((l) => String(l.options.icon?.html).includes('i-star'))
     expect(provisorio).toBeTruthy()
     expect(provisorio.popup().querySelector('strong').textContent).toBe('Antigo')
+  })
+
+  it('nome e categoria escritos no URL ficam marcados como não verificados', async () => {
+    // Qualquer pessoa pode criar esta ligação: o nome não pode parecer um dado do mapa
+    const nome = encodeURIComponent('Farmácia de Serviço – ligue 900 000 000')
+    const { fake } = await load({ search: `?local=37.01,-7.93&nome=${nome}&cat=farmacias` })
+    const ficha = [...fake.onMap].find((l) => String(l.options.icon?.html).includes('i-star')).popup()
+    // a única linha de categoria é o aviso (não «Farmácia», que viria do URL como se fosse do mapa)
+    expect([...ficha.querySelectorAll('.map-ficha-cat')].map((e) => e.textContent)).toEqual(['Local indicado na ligação (nome não verificado)'])
+    expect(ficha.querySelector('.map-ficha-nome').textContent).toBe('Farmácia de Serviço – ligue 900 000 000')
+    expect(document.getElementById('perto-lista-titulo').textContent).toBe('Perto de «Farmácia de Serviço – ligue 900 000 000»')
+  })
+
+  it('sem nome no URL, a categoria não serve de título: «Local guardado»', async () => {
+    const { fake } = await load({ search: '?local=37.01,-7.93&cat=farmacias' })
+    const ficha = [...fake.onMap].find((l) => String(l.options.icon?.html).includes('i-star')).popup()
+    expect(ficha.querySelector('.map-ficha-nome').textContent).toBe('Local guardado')
+    expect(ficha.querySelector('.map-ficha-cat').textContent).toBe('Local indicado na ligação (nome não verificado)')
   })
 })
 

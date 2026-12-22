@@ -4,6 +4,7 @@
 // Mostra, para cada ligação, o estado de HOJE em hora de Lisboa: fora de época, próximo barco
 // e — em destaque — a hora do último regresso. Tudo construído com createElement/textContent.
 import { siteUrl } from '../utils/site-root.js';
+import { isHttpUrl } from '../utils/sanitize.js';
 
 const DATA_URL = 'assets/data/barcos.json';
 
@@ -58,7 +59,7 @@ export function formatMonthDay(md, lang) {
 // ---------- Renderização ----------
 
 const t = (key, fallback) => window.i18n?.t(key) || fallback;
-const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : ''));
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(v, k) ? v[k] : ''));
 const lang = () => window.i18n?.getCurrentLanguage() || 'pt';
 
 function el(tag, className, text) {
@@ -161,11 +162,16 @@ function render(container, data) {
 
     const source = el('p', 'ferry-source');
     source.appendChild(document.createTextNode(t('beaches.source_label', 'Fonte:') + ' '));
-    const link = el('a', null, data.source.name);
-    link.href = data.source.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    source.appendChild(link);
+    // Só um URL http(s) vira ligação; outro valor no JSON (ex.: javascript:) fica apenas o nome
+    if (isHttpUrl(data.source.url)) {
+        const link = el('a', null, data.source.name);
+        link.href = data.source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        source.appendChild(link);
+    } else {
+        source.appendChild(document.createTextNode(data.source.name));
+    }
     source.appendChild(document.createTextNode(' · ' + fill(t('beaches.verified', 'verificado em {date}.'), { date: data.verified }) + ' '));
     source.appendChild(document.createTextNode(fill(t('beaches.operator_contact', 'Operador: {name}. Para contactos, consulte o horário oficial da Câmara (link acima).'), data.operator)));
     container.appendChild(source);

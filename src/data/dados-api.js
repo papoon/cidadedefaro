@@ -165,5 +165,7 @@ async function exibirDadosFaro(elementoId) {
     }
 }
 
-// Exportar função globalmente para uso em scripts inline
+// Usado pela página inicial (src/ui/index-page.js); o global fica por compatibilidade
 window.exibirDadosFaro = exibirDadosFaro;
+
+export { buscarDadosFaro, exibirDadosFaro };

@@ -25,9 +25,8 @@
     <meta property="og:locale:alternate" content="en_GB">
     
     <!-- Security Headers -->
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <%- metaCommon %>
 </head>
@@ -114,7 +113,7 @@
                 <li data-i18n="privacy.external_apis_item1"><strong>Open-Meteo:</strong> previsão do tempo para Faro (não envia a sua localização)</li>
                 <li data-i18n="privacy.external_apis_ipma"><strong>IPMA:</strong> avisos meteorológicos para o distrito de Faro, consultados em todas as páginas (não envia a sua localização)</li>
                 <li data-i18n="privacy.external_apis_item2"><strong>OpenStreetMap:</strong> os mosaicos do mapa são carregados automaticamente dos servidores da OpenStreetMap Foundation nas páginas com mapa (Mapa, Mobilidade e Saúde). A biblioteca de mapas Leaflet é servida pelo próprio site</li>
-                <li data-i18n="privacy.external_apis_overpass"><strong>Overpass API (overpass-api.de, Alemanha):</strong> pesquisa de farmácias, hospitais, multibancos e outros pontos no mapa. Se usar "perto de mim", as coordenadas aproximadas são enviadas a este serviço para fazer a pesquisa; nós não as guardamos</li>
+                <li data-i18n="privacy.external_apis_overpass"><strong>Overpass API (overpass-api.de, Alemanha):</strong> pesquisa de farmácias, hospitais, multibancos e outros pontos no mapa. Se usar "perto de mim", são enviadas a este serviço apenas coordenadas aproximadas (arredondadas a cerca de 100 m) para fazer a pesquisa; a posição exata não sai do seu dispositivo e nós não guardamos nenhuma delas</li>
                 <li data-i18n="privacy.external_apis_item4"><strong>Navegação por voz:</strong> usa o reconhecimento de voz do navegador; em alguns navegadores (por ex. Chrome, da Google LLC, EUA) o áudio é processado nos servidores do fornecedor do navegador. Só é ativada se a ligar</li>
             </ul>
             <p data-i18n="privacy.external_apis_note">Não partilhamos dados pessoais com estes serviços além do estritamente necessário para cada pedido.</p>
@@ -174,7 +173,7 @@
         <section class="privacy-section">
             <h3 data-i18n="privacy.changes_title">Alterações a Esta Política</h3>
             <p data-i18n="privacy.changes_desc">Podemos atualizar esta política de privacidade ocasionalmente. Quaisquer alterações serão publicadas nesta página com a data de atualização. Recomendamos que reveja esta política periodicamente.</p>
-            <p class="last-updated" data-i18n="privacy.last_updated">Última atualização: 21 de novembro de 2026</p>
+            <p class="last-updated" data-i18n="privacy.last_updated">Última atualização: 22 de dezembro de 2026</p>
         </section>
 
         <!-- Contacto -->

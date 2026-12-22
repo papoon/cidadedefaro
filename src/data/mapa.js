@@ -79,9 +79,17 @@ export const SERVICOS_PERTO = {
     }
 };
 
-/** Query Overpass QL com todas as categorias pedidas à volta de um ponto. */
+/**
+ * Coordenada arredondada a 3 casas decimais (~100 m). É o que segue para o Overpass: a posição exata
+ * da pessoa nunca sai do navegador (as distâncias são calculadas aqui) - ver a política de privacidade.
+ */
+export function aproximarCoordenada(v) {
+    return Number(Number(v).toFixed(3));
+}
+
+/** Query Overpass QL com todas as categorias pedidas à volta de um ponto (aproximado, ver acima). */
 export function construirQueryPerto(lat, lng, raio = RAIO_PERTO_M, ids = Object.keys(SERVICOS_PERTO), timeoutS = OVERPASS_TIMEOUT_S) {
-    const area = `(around:${raio},${Number(lat)},${Number(lng)})`;
+    const area = `(around:${raio},${aproximarCoordenada(lat)},${aproximarCoordenada(lng)})`;
     const partes = ids
         .flatMap((id) => {
             if (!SERVICOS_PERTO[id]) throw new Error(`Categoria desconhecida: ${id}`);
@@ -261,7 +269,8 @@ export function contactosDe(tags = {}) {
     const url = urlSegura(tags.website || tags['contact:website']);
     const site = url ? { href: url.href, texto: url.hostname.replace(/^www\./, '') } : null;
     const mail = String(tags.email || tags['contact:email'] || '').split(';')[0].trim();
-    const email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(mail) ? { href: `mailto:${mail}`, texto: mail } : null;
+    // Sem ?, & nem %: um email do OSM não pode acrescentar campos ao mailto: (ex.: ?bcc=…&body=…)
+    const email = /^[^\s@<>"?&%]+@[^\s@<>"?&%]+\.[^\s@<>"?&%]+$/.test(mail) ? { href: `mailto:${mail}`, texto: mail } : null;
     return { telefones, site, email };
 }
 
@@ -341,7 +350,7 @@ function t(chave, fallback) {
     return (window.i18n && window.i18n.t(chave)) || fallback;
 }
 function fmt(texto, vars = {}) {
-    return texto.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
+    return texto.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(vars, k) ? vars[k] : ''));
 }
 function lingua() {
     return (document.documentElement.lang || 'pt').slice(0, 2);
@@ -525,7 +534,9 @@ function pontoReferencia() {
 }
 
 function nomeReferencia(ref) {
-    return ref.nome || t('map.saved_place', 'o local guardado');
+    // O nome pode vir do URL (?nome=): entre aspas, para não se ler como texto do próprio site
+    if (!ref.nome) return t('map.saved_place', 'o local guardado');
+    return fmt(t('map.place_name_quoted', '«{nome}»'), { nome: ref.nome });
 }
 
 function textoDistancia(d, ref) {
@@ -1021,7 +1032,7 @@ async function ativarBussola() {
 /** Título de um local: o nome do OSM ou, sem nome, a categoria (e a rua, para o distinguir). */
 function tituloLocal(local) {
     if (local.nome) return local.nome;
-    if (!local.tipo) return t('map.saved_place_title', 'Local guardado');
+    if (!local.tipo || local.origem === 'link') return t('map.saved_place_title', 'Local guardado');
     const rua = local.tags?.['addr:street'];
     return rua ? `${nomeCategoria(local.tipo)} – ${rua}` : nomeCategoria(local.tipo);
 }
@@ -1042,8 +1053,14 @@ function criarFicha(local) {
     const config = configDe(local.tipo);
     const ficha = criar('div', 'map-ficha');
 
-    if (local.tipo) ficha.appendChild(linhaComIcone('map-ficha-cat', config.icon, nomeCategoria(local.tipo)));
-    const titulo = criar('strong', 'map-ficha-nome', local.nome || (local.tipo ? nomeCategoria(local.tipo) : tituloLocal(local)));
+    if (local.origem === 'link') {
+        // Nome e categoria vêm do URL, que qualquer pessoa pode escrever: não os mostrar como dados do mapa
+        ficha.appendChild(linhaComIcone('map-ficha-cat', 'i-star', t('map.shared_place', 'Local indicado na ligação (nome não verificado)')));
+    } else if (local.tipo) {
+        ficha.appendChild(linhaComIcone('map-ficha-cat', config.icon, nomeCategoria(local.tipo)));
+    }
+    const nomeFicha = local.origem === 'link' ? tituloLocal(local) : local.nome || (local.tipo ? nomeCategoria(local.tipo) : tituloLocal(local));
+    const titulo = criar('strong', 'map-ficha-nome', nomeFicha);
     ficha.appendChild(titulo);
 
     const ref = pontoReferencia();
@@ -1157,6 +1174,11 @@ function resolverLocalDoLink() {
     if (!real) return;
     mapa.removeLayer(localDoLink.marcador);
     localDoLink = null;
+    // «Perto de …» passa a usar o nome do OpenStreetMap em vez do que veio no URL
+    if (referencia?.tipo === 'local') {
+        referencia.nome = tituloLocal(real);
+        atualizarLista();
+    }
     real.marcador?.openPopup?.();
 }
 
@@ -1203,7 +1225,7 @@ export function construirQueryCamada(id, centro = FARO_COORDENADAS, raio = RAIO_
 /** Camadas pedidas no URL: mapa.html?camada=coworking,veterinario (ids desconhecidos ignorados). */
 export function camadasDoUrl(search) {
     const valor = new URLSearchParams(search || '').get('camada') || '';
-    return [...new Set(valor.split(',').map((v) => v.trim()).filter((v) => v in CAMADAS))];
+    return [...new Set(valor.split(',').map((v) => v.trim()).filter((v) => Object.hasOwn(CAMADAS, v)))];
 }
 
 const gruposCamadas = {};   // id -> L.layerGroup (já carregado)

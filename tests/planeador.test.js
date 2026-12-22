@@ -248,14 +248,14 @@ describe('página', () => {
     previsao = { daily: { weather_code: [1, 1], precipitation_probability_max: [5, 5], wind_speed_10m_max: [12, 12], temperature_2m_max: [17, 18] } }
   })
 
-  async function abrir(search = '') {
+  async function abrir(search = '', dadosTeste = dados) {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(HOJE)
     localStorage.clear()
     document.body.innerHTML = mainHtml
     window.history.replaceState(null, '', `/planeador.html${search}`)
     const fetchMock = vi.fn(async (url) => {
-      if (String(url).includes('atividades.json')) return { ok: true, json: async () => dados }
+      if (String(url).includes('atividades.json')) return { ok: true, json: async () => dadosTeste }
       if (String(url).includes('open-meteo')) return { ok: true, json: async () => previsao }
       return { ok: false, status: 404 }
     })
@@ -292,6 +292,29 @@ describe('página', () => {
     expect(se.textContent).toMatch(/Confirme em Turismo do Algarve/)
     expect(document.querySelector('.planeador-fora').textContent).toMatch(/Milreu: temporariamente encerrado/)
     expect(document.getElementById('planeador-tempo').textContent).toMatch(/Previsão para hoje: máx. 17 °C/)
+  })
+
+  it('URLs que não sejam http(s) ou páginas do site, vindos do JSON, nunca viram ligações', async () => {
+    const alterado = structuredClone(dados)
+    const museu = alterado.activities.find((a) => a.id === 'museu-municipal')
+    museu.price.source.url = 'javascript:alert(1)'
+    museu.links = [
+      { label: { pt: 'Mau', en: 'Bad' }, href: 'javascript:alert(2)' },
+      { label: { pt: 'Fora', en: 'Away' }, href: 'https://faroformoso.example/' },
+      { label: { pt: 'Restaurantes', en: 'Restaurants' }, href: 'restaurantes.html' }
+    ]
+    await abrir('', alterado)
+    await vi.waitFor(() => expect(document.querySelector('[type="submit"]').disabled).toBe(false), ESPERA)
+    document.querySelector('[name="interesses"][value="historia_cultura"]').checked = true
+    submeter()
+    await vi.waitFor(() => expect(itens().length).toBeGreaterThan(0), ESPERA)
+    const li = itens().find((l) => l.textContent.includes('Museu Municipal'))
+    const preco = [...li.querySelectorAll('dd')].find((dd) => dd.textContent.includes('4 €'))
+    expect(preco.querySelector('a')).toBeNull()
+    expect(preco.textContent).toContain('Câmara Municipal de Faro — Museu Municipal') // fica o nome, como texto
+    expect([...li.querySelectorAll('.planeador-links a')].map((a) => a.getAttribute('href')))
+      .toEqual([expect.stringMatching(/^mapa\.html\?/), 'restaurantes.html'])
+    expect(document.querySelector('a[href^="javascript:" i]')).toBeNull()
   })
 
   it('guarda o roteiro nos favoritos e reabre-o a partir do URL', async () => {

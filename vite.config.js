@@ -65,7 +65,6 @@ export default defineConfig({
     customHtmlTransform(),
     viteStaticCopy({
       targets: [
-        { src: 'src', dest: '' },
         { src: 'assets', dest: '' },
         { src: '.well-known', dest: '' },
         { src: 'manifest.json', dest: '' },

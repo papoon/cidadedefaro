@@ -32,9 +32,8 @@
     <meta name="twitter:description" content="Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade." data-i18n="meta.oque_fazer_hoje.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <%- metaCommon %>
 </head>
@@ -459,70 +458,6 @@
 
     <%- scriptsCommon %>
     <script type="module" src="src/ui/fora-de-epoca.js"></script>
-    <script>
-        // Script para filtros de atividades
-        document.addEventListener('DOMContentLoaded', function() {
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            const activityCards = document.querySelectorAll('.activity-card');
-            const noResults = document.getElementById('no-results');
-            const daySelector = document.getElementById('day-selector');
-            
-            let currentFilter = 'todos';
-            let currentDay = 'todos';
-
-            // Função para aplicar filtros
-            function applyFilters() {
-                let visibleCount = 0;
-                
-                activityCards.forEach(card => {
-                    const categories = card.getAttribute('data-categories');
-                    const days = card.getAttribute('data-days');
-                    
-                    // Verifica filtro de categoria
-                    const matchesCategory = currentFilter === 'todos' || (categories && categories.includes(currentFilter));
-                    
-                    // Verifica filtro de dia
-                    const matchesDay = currentDay === 'todos' || (days && (days.includes(currentDay) || days.includes('todos')));
-                    
-                    if (matchesCategory && matchesDay) {
-                        card.classList.remove('hidden');
-                        visibleCount++;
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                });
-                
-                // Mostra mensagem se não houver resultados
-                if (visibleCount === 0) {
-                    noResults.classList.remove('hidden');
-                } else {
-                    noResults.classList.add('hidden');
-                }
-            }
-
-            // Filtros de categoria
-            filterButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    // Remove active class de todos os botões
-                    filterButtons.forEach(btn => btn.classList.remove('active'));
-                    
-                    // Adiciona active class ao botão clicado
-                    this.classList.add('active');
-                    
-                    // Obtém o filtro selecionado
-                    currentFilter = this.getAttribute('data-filter');
-                    
-                    // Aplica filtros
-                    applyFilters();
-                });
-            });
-            
-            // Seletor de dia da semana
-            daySelector.addEventListener('change', function() {
-                currentDay = this.value;
-                applyFilters();
-            });
-        });
-    </script>
+    <script type="module" src="src/ui/oque-fazer-hoje.js"></script>
 </body>
 </html>

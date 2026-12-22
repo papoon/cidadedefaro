@@ -1,6 +1,6 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v23';
+const CACHE_VERSION = 'v24';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 const OFFLINE_URL_EN = './en/offline.html';
@@ -14,10 +14,10 @@ const ALERTS_URL = './assets/data/alertas.json';
 // Recursos essenciais para cache inicial (precache)
 // Nota: o build de produção (Vite) faz bundling e hashing de todo o CSS/JS
 // referenciado a partir das páginas HTML (ex.: `assets/main-<hash>.css`,
-// `assets/mapa-<hash>.js`); os ficheiros não processados em `src/` e
-// `assets/styles/` são copiados para `dist/` por segurança mas não são
-// pedidos por nenhuma página em produção. Por isso não faz sentido
-// precachear esses caminhos estáticos - os nomes com hash não são
+// `assets/mapa-<hash>.js`); `src/` não é publicado, e os ficheiros não
+// processados em `assets/styles/` vão para `dist/` com a cópia de `assets/`
+// mas não são pedidos por nenhuma página em produção. Por isso não faz
+// sentido precachear esses caminhos estáticos - os nomes com hash não são
 // previsíveis aqui. Em vez disso, a estratégia "Cache First" no fetch
 // handler abaixo (para .css/.js/.json) cacheia os bundles reais assim que
 // cada página é visitada.
@@ -176,6 +176,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     
+    // Alertas locais (assets/data/alertas.json) - Network First com fallback para cache:
+    // um alerta de emergência novo tem de aparecer logo, não só na visita seguinte
+    if (url.origin === self.location.origin && url.pathname.endsWith(ALERTS_URL.slice(1))) {
+        event.respondWith(networkFirst(request));
+        return;
+    }
+
     // Estratégia para CSS/JS/Dados/Fontes - Cache First com fallback para network
     // (.woff2: as fontes self-hosted são referenciadas a partir do CSS, por isso o
     // Vite dá-lhes nome com hash - cacheadas aqui em runtime, não no precache)
@@ -259,36 +266,28 @@ self.addEventListener('fetch', (event) => {
     }
     
     // Estratégia padrão - Network First com fallback para cache
-    event.respondWith(
-        fetch(request)
-            .then((response) => {
-                if (response.ok) {
-                    const responseClone = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseClone);
-                    });
-                }
-                return response;
-            })
-            .catch(() => {
-                return caches.match(request);
-            })
-    );
+    event.respondWith(networkFirst(request));
 });
 
-// Mensagens do cliente
+// Rede primeiro; guarda a resposta na cache e usa-a só quando não há rede
+function networkFirst(request) {
+    return fetch(request)
+        .then((response) => {
+            if (response.ok) {
+                const responseClone = response.clone();
+                caches.open(CACHE_NAME).then((cache) => {
+                    cache.put(request, responseClone);
+                });
+            }
+            return response;
+        })
+        .catch(() => caches.match(request));
+}
+
+// Mensagens do cliente (só SKIP_WAITING: o antigo CACHE_URLS aceitava qualquer URL e não era usado)
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
-    }
-
-    if (event.data && event.data.type === 'CACHE_URLS') {
-        const urls = event.data.urls;
-        event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => {
-                return cache.addAll(urls);
-            })
-        );
     }
 });
 

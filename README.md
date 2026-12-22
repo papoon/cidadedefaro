@@ -448,6 +448,7 @@ Sua contribuição ajuda a manter o projeto ativo e a adicionar novas funcionali
 - 🐛 **Reportar Bugs**: [Abrir Issue](https://github.com/papoon/cidadedefaro/issues/new)
 - 💡 **Sugestões**: [Abrir Issue](https://github.com/papoon/cidadedefaro/issues/new)
 - 📧 **Outras Questões**: Através do GitHub Issues
+- 🔒 **Falhas de segurança**: em privado, como explicado em [SECURITY.md](SECURITY.md) (não abrir issue pública)
 
 ---
 

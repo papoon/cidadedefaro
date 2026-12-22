@@ -5,7 +5,7 @@
 export const t = (key, fallback) => window.i18n?.t(key) || fallback;
 
 /** Substitui {nome} numa string. */
-export const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : ''));
+export const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(v, k) ? v[k] : ''));
 
 /** Língua atual da página ('pt' | 'en'). */
 export const currentLang = () =>

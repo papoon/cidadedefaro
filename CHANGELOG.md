@@ -7,6 +7,21 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não Lançado]
 
+### 🔒 Revisão de segurança
+
+#### Segurança
+- **CSP sem `'unsafe-inline'` em `script-src`** em todas as páginas: os scripts inline de `index.html`, `saude.html`, `oque-fazer-hoje.html` e `demo-alertas.html` passaram para módulos em `src/ui/`, e os `onclick=` para `addEventListener`. `img-src` limitado a `'self' data: https://tile.openstreetmap.org`.
+- **"Perto de mim"**: a posição enviada ao Overpass é arredondada a ~100 m; a política de privacidade diz agora quanto.
+- **Ligações vindas de dados**: emails do OpenStreetMap com `?`, `&` ou `%` já não viram `mailto:` (evita `bcc=`/`body=` escondidos); favoritos importados só aceitam páginas do próprio site; fontes de `barcos.json` e `atividades.json` só viram ligação se forem http(s), e as `links` das atividades só se forem páginas do site.
+- **`mapa.html?local=…&nome=…`**: o nome e a categoria escritos no URL aparecem como «Local indicado na ligação (nome não verificado)», entre aspas na lista, e são trocados pelo nome do OpenStreetMap quando o local é encontrado.
+- Traduções escapadas nos modelos HTML da barra de acessibilidade e da navegação por voz; mensagens de erro de restaurantes e alojamento construídas com DOM.
+- **Clickjacking**: `src/utils/frame-guard.js` esconde a página dentro de uma moldura de outro site. Removidas as `<meta>` `X-Content-Type-Options`, que os browsers ignoram.
+- **Service worker `v24`**: removida a mensagem `CACHE_URLS` (aceitava qualquer URL); `alertas.json` passa a ser pedido à rede primeiro, para um alerta novo aparecer logo.
+- `src/` deixou de ser copiado em bruto para `dist/`.
+- **CI**: permissões mínimas (só o job de deploy escreve no Pages), actions fixadas por SHA, `persist-credentials: false` e `npm ci --ignore-scripts`; Dependabot semanal para npm e actions.
+- `npm run check` falha com scripts inline, `on*=`, URLs `javascript:`, CSP com fontes inseguras e marcação nas traduções além de `<strong>`, `<em>` e `<a>`.
+- `SECURITY.md` com os canais privados para reportar falhas; email de contacto em `security.txt`.
+
 ### 📅 Domingo e fora de época
 
 #### Adicionado

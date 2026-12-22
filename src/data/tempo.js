@@ -52,7 +52,7 @@ function pickLang() {
 }
 
 function describeCode(code, lang) {
-    const entry = WEATHER_CODES[code];
+    const entry = Object.hasOwn(WEATHER_CODES, code) ? WEATHER_CODES[code] : null;
     if (!entry) return { icon: 'i-cloud', text: '' };
     return { icon: entry.icon, text: entry[lang] || entry.pt };
 }

@@ -56,6 +56,22 @@ describe('FavoritesManager', () => {
     expect(parsed.skipped).toBe(4)
     expect(parsed.favorites[1].url).toBe('')
   })
+
+  it('ao importar, só aceita ligações para páginas deste site', () => {
+    const parsed = parseExport(JSON.stringify([
+      { id: 'rel', type: 'page', title: 'Relativa', url: 'praias.html#barcos' },
+      { id: 'mesma', type: 'page', title: 'Mesma origem', url: `${window.location.origin}/mapa.html?local=37.01,-7.93` },
+      { id: 'fora', type: 'page', title: 'Site falso', url: 'https://faroformoso.example/login' },
+      { id: 'proto', type: 'page', title: 'Sem esquema', url: '//faroformoso.example/login' },
+      { id: 'data', type: 'page', title: 'Data', url: 'data:text/html,<script>alert(1)</script>' }
+    ]))
+    const url = Object.fromEntries(parsed.favorites.map((f) => [f.id, f.url]))
+    expect(url.rel).toBe('praias.html#barcos')
+    expect(url.mesma).toBe(`${window.location.origin}/mapa.html?local=37.01,-7.93`)
+    expect(url.fora).toBe('')
+    expect(url.proto).toBe('')
+    expect(url.data).toBe('')
+  })
   it('getAllFavorites devolve uma cópia', () => {
     const fm = new FavoritesManager()
     fm.addFavorite('a', 'page', 'A', 'a.html')

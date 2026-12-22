@@ -85,6 +85,7 @@ describe('funções puras', () => {
     const { mod } = await load()
     expect(mod.camadasDoUrl('?camada=veterinario,parque_canino,xpto,veterinario')).toEqual(['veterinario', 'parque_canino'])
     expect(mod.camadasDoUrl('')).toEqual([])
+    expect(mod.camadasDoUrl('?camada=__proto__,constructor,toString,hasOwnProperty')).toEqual([]) // só chaves próprias
   })
 
   it('cada camada tem uma checkbox em mapa.html e uma tradução', async () => {
