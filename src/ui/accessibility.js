@@ -242,10 +242,10 @@ import { escapeHtml } from '../utils/sanitize.js';
     // Configurar navegação por teclado
     function setupKeyboardNavigation() {
         // Atalhos de teclado globais
-        // NOTA IMPORTANTE: Alt+A pode conflitar com alguns leitores de tela ou funcionalidades
-        // do navegador. Se você usa tecnologia assistiva e este atalho causar problemas,
-        // pode sempre usar Tab para navegar até o botão de acessibilidade ou desabilitar
-        // os atalhos via configurações do seu leitor de tela.
+        // NOTA IMPORTANTE: Alt+A pode entrar em conflito com alguns leitores de ecrã ou
+        // funcionalidades do navegador. Quem usa tecnologia de apoio e tiver problemas com
+        // este atalho pode usar Tab para chegar ao botão de acessibilidade ou desativar os
+        // atalhos nas definições do leitor de ecrã.
         // Escolhemos Alt+A por ser intuitivo (A de Acessibilidade), mas esteja ciente de
         // possíveis conflitos com JAWS, NVDA ou outras ferramentas.
         document.addEventListener('keydown', (e) => {

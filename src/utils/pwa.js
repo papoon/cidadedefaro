@@ -67,11 +67,13 @@ function mostrarNotificacaoOffline() {
     if (!notificacao) {
         notificacao = document.createElement('div');
         notificacao.id = 'offline-notification';
-        notificacao.innerHTML = `
-            <div class="offline-notification-content">
-                <span class="offline-text">Você está offline. Funcionalidades limitadas.</span>
-            </div>
-        `;
+        const conteudo = document.createElement('div');
+        conteudo.className = 'offline-notification-content';
+        const texto = document.createElement('span');
+        texto.className = 'offline-text';
+        texto.textContent = window.i18n?.t('offline.banner') || 'Está offline. Algumas funcionalidades estão limitadas.';
+        conteudo.appendChild(texto);
+        notificacao.appendChild(conteudo);
         document.body.appendChild(notificacao);
     }
     
