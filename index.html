@@ -258,11 +258,12 @@
             // Botão de favorito em cada entrada do índice
             document.querySelectorAll('.section-index > li').forEach(item => {
                 const link = item.querySelector('a');
-                const title = item.querySelector('.si-title')?.textContent;
+                const titleEl = item.querySelector('.si-title');
                 const url = link?.getAttribute('href');
-                if (title && url && typeof createFavoriteButton === 'function') {
+                if (titleEl && url && typeof createFavoriteButton === 'function') {
                     const pageId = 'page-' + url.replace('.html', '');
-                    item.appendChild(createFavoriteButton(pageId, 'page', title, url));
+                    const i18nKey = titleEl.getAttribute('data-i18n');
+                    item.appendChild(createFavoriteButton(pageId, 'page', () => titleEl.textContent.trim(), url, i18nKey ? { i18nKey } : {}));
                 }
             });
 

@@ -1297,6 +1297,89 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     cursor: pointer;
 }
 
+/* Favoritos: listas, importar e itens indisponíveis (favoritos.html) */
+.favorites-storage-note { color: var(--ink-3); font-size: var(--font-size-sm); margin-bottom: var(--space-4); }
+.favorites-panel {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+.favorites-panel > p { margin-bottom: var(--space-3); }
+.favorites-panel .favorites-actions { margin-bottom: 0; }
+.favorites-panel-warning { border-color: var(--warn); background: var(--warn-tint); color: var(--ink); }
+.favorites-lists { margin: var(--space-6) 0 var(--space-5); }
+.favorites-list-form { display: grid; gap: var(--space-2); margin: var(--space-4) 0; max-width: 36rem; }
+.favorites-list-form label { font-weight: 600; color: var(--ink); }
+.favorites-list-form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.favorites-list-form-row input { flex: 1 1 14rem; min-width: 0; }
+.favorites-form-error { color: var(--danger); font-size: var(--font-size-sm); margin: 0; }
+.favorites-views { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.favorites-view-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+.favorites-view-header .favorites-actions { margin-bottom: 0; }
+.favorites-view-header h2:focus { outline: none; }
+.favorites-view-header h2:focus-visible { outline: 2px solid var(--ria); outline-offset: 2px; }
+.favorite-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); flex-shrink: 0; }
+.favorite-lists { position: relative; }
+.favorite-lists summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    color: var(--ria);
+    font: 700 var(--font-size-sm) var(--font-body);
+    cursor: pointer;
+}
+.favorite-lists fieldset {
+    position: absolute;
+    right: 0;
+    z-index: 5;
+    display: grid;
+    gap: var(--space-1);
+    min-width: 14rem;
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+.favorite-lists label { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
+.favorite-item.is-unavailable .favorite-title { color: var(--ink-3); text-decoration: line-through; }
+.favorite-unavailable {
+    display: inline-block;
+    margin-top: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--warn-tint);
+    color: var(--warn);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+}
+@media (max-width: 600px) {
+    .favorite-item { flex-wrap: wrap; }
+    .favorite-actions { justify-content: flex-start; }
+    .favorite-lists fieldset { left: 0; right: auto; }
+}
+
+/* Botão ⭐ em cartões marcados com data-favorite (eventos, serviços) */
+.has-favorite { position: relative; }
+.has-favorite > .card-favorite { position: absolute; top: var(--space-2); right: 0; }
+.has-favorite > :is(h2, h3):has(+ .card-favorite) { padding-right: 3rem; }
+/* Secções em duas colunas (título à esquerda): o botão fica no canto da coluna do texto */
+@media (min-width: 900px) {
+    main > section.has-favorite > :is(h2, h3):has(+ .card-favorite) { padding-right: 0; }
+    main > section.has-favorite > .card-favorite + * { padding-right: 3rem; }
+}
+
 /* Toast notifications (favorites etc.) */
 .notification {
     position: fixed;

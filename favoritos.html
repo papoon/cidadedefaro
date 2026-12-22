@@ -26,63 +26,72 @@
     <main id="main-content" role="main">
         <section class="hero">
             <h1 data-i18n="favorites.page_title">Os Meus Favoritos</h1>
-            <p data-i18n="favorites.page_description">Aqui encontra todos os locais, serviços e páginas que guardou como favoritos para acesso rápido.</p>
+            <p data-i18n="favorites.page_description">Aqui encontra os locais, serviços, eventos e roteiros que guardou, organizados por categoria e nas suas listas.</p>
         </section>
 
         <section class="favorites-section">
+            <p class="favorites-storage-note" data-i18n="favorites.storage_note">Os favoritos e as listas ficam só neste dispositivo, sem conta nem registo. Exporte-os para os passar para outro telemóvel ou computador.</p>
+
             <div class="favorites-actions">
-                <button id="clear-all-favorites" class="btn btn-secondary" data-i18n="favorites.clear_all">
-                    Limpar Todos
-                </button>
-                <button id="export-favorites" class="btn btn-outline" data-i18n="favorites.export">
-                    Exportar
-                </button>
+                <button type="button" id="export-favorites" class="btn btn-outline" data-i18n="favorites.export">Exportar</button>
+                <button type="button" id="import-favorites" class="btn btn-outline" data-i18n="favorites.import">Importar</button>
+                <input type="file" id="import-file" accept="application/json,.json" hidden>
+                <button type="button" id="clear-all-favorites" class="btn btn-secondary" data-i18n="favorites.clear_all">Limpar Todos</button>
             </div>
 
-            <div id="favorites-container" aria-live="polite"></div>
+            <div id="import-panel" class="favorites-panel" role="region" aria-labelledby="import-summary" hidden>
+                <p id="import-summary" tabindex="-1"></p>
+                <div class="favorites-actions">
+                    <button type="button" id="import-merge" class="btn btn-primary" data-i18n="favorites.import_merge">Juntar aos atuais</button>
+                    <button type="button" id="import-replace" class="btn btn-secondary" data-i18n="favorites.import_replace">Substituir os atuais</button>
+                    <button type="button" id="import-cancel" class="btn btn-secondary" data-i18n="favorites.cancel">Cancelar</button>
+                </div>
+            </div>
+
+            <div id="unavailable-notice" class="favorites-panel favorites-panel-warning" role="status" hidden>
+                <p id="unavailable-text"></p>
+                <button type="button" id="remove-unavailable" class="btn btn-secondary" data-i18n="favorites.remove_unavailable">Remover os indisponíveis</button>
+            </div>
+
+            <section class="favorites-lists" aria-labelledby="lists-title">
+                <h2 id="lists-title" data-i18n="favorites.lists_title">As minhas listas</h2>
+                <p data-i18n="favorites.lists_description">Junte favoritos em listas suas, por exemplo «Fim de semana» ou «Com crianças». Depois de criar uma lista, use o botão Listas de cada favorito.</p>
+                <form id="new-list-form" class="favorites-list-form" novalidate>
+                    <label for="new-list-name" data-i18n="favorites.new_list_label">Nome da nova lista</label>
+                    <div class="favorites-list-form-row">
+                        <input type="text" id="new-list-name" maxlength="60" autocomplete="off" aria-describedby="new-list-error">
+                        <button type="submit" class="btn btn-primary" data-i18n="favorites.create_list">Criar lista</button>
+                    </div>
+                    <p id="new-list-error" class="favorites-form-error" hidden data-i18n="favorites.list_name_invalid">Escreva um nome que ainda não exista noutra lista.</p>
+                </form>
+
+                <div id="favorites-views" class="favorites-views" role="group" aria-label="Mostrar" data-i18n="favorites.view_label" data-i18n-attr="aria-label"></div>
+            </section>
+
+            <div class="favorites-view-header">
+                <h2 id="favorites-view-title" tabindex="-1" data-i18n="favorites.view_all">Todos os favoritos</h2>
+                <div id="list-manage" class="favorites-actions" hidden>
+                    <button type="button" id="rename-list" class="btn btn-secondary" data-i18n="favorites.rename_list">Mudar nome</button>
+                    <button type="button" id="delete-list" class="btn btn-secondary" data-i18n="favorites.delete_list">Apagar lista</button>
+                </div>
+            </div>
+            <form id="rename-list-form" class="favorites-list-form" novalidate hidden>
+                <label for="rename-list-name" data-i18n="favorites.rename_label">Novo nome da lista</label>
+                <div class="favorites-list-form-row">
+                    <input type="text" id="rename-list-name" maxlength="60" autocomplete="off" aria-describedby="rename-list-error">
+                    <button type="submit" class="btn btn-primary" data-i18n="favorites.save_name">Guardar</button>
+                    <button type="button" id="rename-cancel" class="btn btn-secondary" data-i18n="favorites.cancel">Cancelar</button>
+                </div>
+                <p id="rename-list-error" class="favorites-form-error" hidden data-i18n="favorites.list_name_invalid">Escreva um nome que ainda não exista noutra lista.</p>
+            </form>
+
+            <div id="favorites-container"></div>
         </section>
     </main>
 
     <%- footer %>
 
     <%- scriptsCommon %>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const container = document.getElementById('favorites-container');
-            renderFavoritesList(container);
-
-            // Event listener para limpar todos
-            document.getElementById('clear-all-favorites').addEventListener('click', function() {
-                if (favoritesManager.clearAllFavorites()) {
-                    renderFavoritesList(container);
-                }
-            });
-
-            // Event listener para exportar
-            document.getElementById('export-favorites').addEventListener('click', function() {
-                const json = favoritesManager.exportFavorites();
-                const blob = new Blob([json], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'favoritos-faro-' + new Date().toISOString().split('T')[0] + '.json';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showNotification('Favoritos exportados com sucesso!', 'success');
-            });
-
-            // As traduções chegam depois da primeira apresentação
-            document.addEventListener('i18nLoaded', function() {
-                renderFavoritesList(container);
-            });
-
-            // Atualizar quando favoritos mudarem
-            window.addEventListener('favoritesUpdated', function() {
-                renderFavoritesList(container);
-            });
-        });
-    </script>
+    <script type="module" src="src/ui/favoritos-page.js"></script>
 </body>
 </html>
