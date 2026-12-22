@@ -1477,6 +1477,97 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .leaflet-popup-content { font-size: var(--font-size-sm); line-height: 1.45; }
 .leaflet-popup-content strong, .leaflet-popup-content b { font-family: var(--font-display); font-size: 1.0625rem; }
 
+/* "Perto de mim": botões, estado, lista por distância e painel com bússola (src/data/mapa.js) */
+.perto-botoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.perto-botoes[hidden] { display: none; }
+.perto-status { margin: var(--space-3) 0 0; color: var(--ink-3); font-size: var(--font-size-sm); }
+.perto-status:empty { display: none; }
+#filtros-servicos { border: 0; padding: 0; margin: var(--space-4) 0 0; }
+#filtros-servicos[hidden] { display: none; }
+#filtros-servicos legend { font-weight: 700; margin-bottom: var(--space-2); width: 100%; }
+.map-accuracy { stroke: var(--ria); fill: var(--ria); }
+.map-route-line { stroke: var(--terra); }
+
+.destino-painel {
+    position: sticky;
+    top: var(--space-2);
+    z-index: 500; /* acima dos controlos do Leaflet (400) */
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--terra);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+}
+.destino-painel[hidden] { display: none; }
+.destino-seta {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2px solid var(--rule-strong);
+    background: var(--paper);
+    color: var(--terra);
+}
+.destino-seta[hidden] { display: none; }
+.destino-seta .icon {
+    width: 64px;
+    height: 64px;
+    stroke-width: 2.5;
+    transform: rotate(var(--angle, 0deg));
+    transition: transform 0.25s ease-out;
+}
+.destino-seta.is-north-up { border-top-color: var(--danger); border-top-width: 4px; }
+.destino-info { min-width: 0; flex: 1; }
+.destino-kicker { margin: 0; font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+.destino-nome { margin: 0; font-size: var(--font-size-xl); overflow-wrap: anywhere; }
+.destino-distancia { margin: var(--space-1) 0 0; font-weight: 700; font-size: var(--font-size-lg); color: var(--ink); }
+.destino-nota { margin: var(--space-1) 0 0; font-size: var(--font-size-xs); color: var(--ink-3); }
+.destino-acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.destino-acoes .btn[hidden] { display: none; }
+
+.perto-lista { margin-top: var(--space-5); }
+.perto-lista[hidden] { display: none; }
+.perto-lista h2 { font-size: var(--font-size-xl); }
+#lista-perto { list-style: none; margin: var(--space-3) 0 0; padding: 0; border-top: 1px solid var(--rule); }
+#lista-perto li { border-bottom: 1px solid var(--rule); }
+.lista-perto-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--space-2) var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.lista-perto-item:hover { background: var(--paper-2); }
+.lista-perto-item:focus-visible { outline: 3px solid var(--ria); outline-offset: -3px; }
+.lista-perto-item .map-pin { flex: none; }
+.lista-perto-texto { display: flex; flex-direction: column; min-width: 0; }
+.lista-perto-texto strong { overflow-wrap: anywhere; }
+.lista-perto-meta { font-size: var(--font-size-sm); color: var(--ink-3); }
+.map-popup-follow { margin-top: var(--space-2); min-height: 2.75rem; font-size: var(--font-size-sm); }
+
+@media (prefers-reduced-motion: reduce) {
+    .destino-seta .icon { transition: none; }
+}
+@media (max-width: 768px) {
+    #mapa { height: 55vh; }
+    .destino-painel { align-items: flex-start; padding: var(--space-3); gap: var(--space-3); }
+}
+
 /* --------------------------------------------------------------------------
    Colophon (footer)
    -------------------------------------------------------------------------- */

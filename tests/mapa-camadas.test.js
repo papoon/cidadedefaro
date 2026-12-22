@@ -121,7 +121,8 @@ describe('alternar camadas', () => {
   })
 
   it('em erro desmarca a camada e avisa', async () => {
-    const { fetchMock } = await load()
+    const { mod, fetchMock } = await load()
+    mod.ESPERAS_REPETIR_MS.splice(0) // sem esperas entre tentativas
     fetchMock.mockImplementation(async () => ({ ok: false, status: 504 }))
     const box = document.getElementById('camada-coworking')
     box.checked = true
