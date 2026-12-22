@@ -19,6 +19,7 @@ export const htmlPages = [
   'mobilidade.html',
   'offline.html',
   'oque-fazer-hoje.html',
+  'planeador.html',
   'politica-privacidade.html',
   'praias.html',
   'problemas-frequentes.html',

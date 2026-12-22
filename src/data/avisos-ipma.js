@@ -6,10 +6,16 @@
 // As horas vêm em hora local de Portugal continental, sem fuso (ex. "2026-11-21T19:28:00").
 //
 // Mostra avisos amarelo/laranja/vermelho ativos ou a começar nas próximas 24h através
-// do sistema de alertas locais (src/ui/alerts.js). Falha em silêncio se estiver offline.
+// do sistema de alertas locais (src/ui/alerts.js). O banner falha em silêncio se estiver
+// offline; o cartão "Faro Agora" da página inicial (src/ui/faro-agora.js) usa getIpmaWarnings()
+// e diz quando a fonte não está disponível.
+
+import { fetchJsonWithMeta } from '../utils/live-data.js';
 
 export const IPMA_WARNINGS_URL = 'https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json';
 export const AREA_FARO = 'FAR';
+const CACHE_KEY = 'guiafaro-ipma-warnings-cache';
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
 const LEVEL_RANK = { yellow: 1, orange: 2, red: 3 };
 const LOOKAHEAD_MS = 24 * 60 * 60 * 1000;
@@ -72,7 +78,7 @@ export function selectFaroWarnings(list, now = Date.now()) {
     return [...byType.values()].sort((a, b) => b.rank - a.rank || a.start - b.start);
 }
 
-function formatTime(ts, lang) {
+export function formatTime(ts, lang) {
     return new Date(ts).toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT', {
         timeZone: 'Europe/Lisbon', weekday: 'short', hour: '2-digit', minute: '2-digit'
     });
@@ -115,12 +121,27 @@ function translationsReady() {
     });
 }
 
+let warningsRequest = null;
+
+/**
+ * Avisos para Faro, pedidos uma vez por página (banner e cartão partilham o pedido).
+ * Cache de 15 min; sem rede, os últimos avisos guardados (até 24 h) com stale: true.
+ * Os avisos já terminados são sempre filtrados, mesmo vindos da cache.
+ * @returns {Promise<{warnings: Array, fetchedAt: number, stale: boolean}>} Rejeita sem dados
+ */
+export function getIpmaWarnings() {
+    if (!warningsRequest) {
+        warningsRequest = fetchJsonWithMeta(IPMA_WARNINGS_URL, CACHE_KEY, CACHE_TTL_MS)
+            .then(({ data, fetchedAt, stale }) => ({ warnings: selectFaroWarnings(data), fetchedAt, stale }));
+        warningsRequest.catch(() => { warningsRequest = null; }); // tentar de novo na próxima chamada
+    }
+    return warningsRequest;
+}
+
 async function loadIpmaWarnings() {
     if (!window.localAlerts) return;
     try {
-        const response = await fetch(IPMA_WARNINGS_URL);
-        if (!response.ok) return;
-        const warnings = selectFaroWarnings(await response.json());
+        const { warnings } = await getIpmaWarnings();
         if (!warnings.length) return;
 
         await translationsReady();

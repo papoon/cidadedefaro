@@ -212,6 +212,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/oque-fazer-hoje.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/oque-fazer-hoje.html"/>
   </url>
+  <url>
+    <loc>https://faroformoso.pt/planeador.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://faroformoso.pt/planeador.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/planeador.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/planeador.html"/>
+  </url>
+  <url>
+    <loc>https://faroformoso.pt/en/planeador.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://faroformoso.pt/planeador.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/planeador.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/planeador.html"/>
+  </url>
   
   <url>
     <loc>https://faroformoso.pt/mapa.html</loc>

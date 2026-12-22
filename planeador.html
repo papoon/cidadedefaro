@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pages.planner_title">Planeador de atividades em Faro | Faro Formoso</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Diga quanto tempo tem, o que gosta e quanto quer gastar: o planeador sugere atividades em Faro que cabem no seu tempo, com mapa, duração, preços verificados e alternativas para dias de chuva." data-i18n="meta.planeador.description" data-i18n-attr="content">
+    <meta name="keywords" content="planeador Faro, roteiro Faro, o que fazer em Faro, atividades Faro, itinerário Faro">
+    <meta name="author" content="Faro Formoso">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://faroformoso.pt/planeador.html">
+
+    <!-- Alternate Language Links -->
+    <link rel="alternate" hreflang="pt" href="https://faroformoso.pt/planeador.html">
+    <link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/planeador.html">
+    <link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/planeador.html">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://faroformoso.pt/planeador.html">
+    <meta property="og:title" content="Planeador de atividades em Faro" data-i18n="meta.planeador.og_title" data-i18n-attr="content">
+    <meta property="og:description" content="Sugestões de atividades em Faro à medida do seu tempo, interesses e orçamento." data-i18n="meta.planeador.og_description" data-i18n-attr="content">
+    <meta property="og:site_name" content="Faro Formoso">
+    <meta property="og:locale" content="pt_PT">
+    <meta property="og:locale:alternate" content="en_GB">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Planeador de atividades em Faro" data-i18n="meta.planeador.og_title" data-i18n-attr="content">
+    <meta name="twitter:description" content="Sugestões de atividades em Faro à medida do seu tempo, interesses e orçamento." data-i18n="meta.planeador.og_description" data-i18n-attr="content">
+
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+
+    <%- metaCommon %>
+</head>
+<body>
+    <%- header %>
+
+    <main id="main-content" role="main">
+        <section class="hero">
+            <h1 data-i18n="planner.title">Planeador de atividades</h1>
+            <p data-i18n="planner.intro">Diga quanto tempo tem e o que lhe apetece: sugerimos atividades em Faro que cabem nesse tempo, por ordem, com o local no mapa, a duração estimada e o preço quando é conhecido.</p>
+        </section>
+
+        <form id="planeador-form" class="planeador-form" novalidate>
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.time_legend">Tempo disponível</legend>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="radio" name="tempo" value="60"> <span data-i18n="planner.time_1h">1 hora</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="tempo" value="120"> <span data-i18n="planner.time_2h">2 horas</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="tempo" value="240" checked> <span data-i18n="planner.time_half_day">Meio dia</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="tempo" value="480"> <span data-i18n="planner.time_full_day">Dia inteiro</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.day_legend">Quando</legend>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="radio" name="dia" value="hoje" checked> <span data-i18n="planner.day_today">Hoje</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="dia" value="amanha"> <span data-i18n="planner.day_tomorrow">Amanhã</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.interests_legend">Interesses</legend>
+                <p class="form-hint" data-i18n="planner.interests_hint">Escolha um ou mais. Sem nenhum escolhido, sugerimos de tudo.</p>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="historia_cultura"> <span data-i18n="planner.interest_historia_cultura">História e cultura</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="passeio"> <span data-i18n="planner.interest_passeio">Passear pela cidade</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="natureza"> <span data-i18n="planner.interest_natureza">Natureza e Ria Formosa</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="praia"> <span data-i18n="planner.interest_praia">Praia e ilhas</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="gastronomia"> <span data-i18n="planner.interest_gastronomia">Comer bem</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="interesses" value="ciencia"> <span data-i18n="planner.interest_ciencia">Ciência</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.budget_legend">Orçamento</legend>
+                <label for="planeador-orcamento" data-i18n="planner.budget_label">Máximo por adulto</label>
+                <select id="planeador-orcamento" name="orcamento">
+                    <option value="" data-i18n="planner.budget_none">Sem limite</option>
+                    <option value="0" data-i18n="planner.budget_free">Só atividades gratuitas</option>
+                    <option value="5" data-i18n="planner.budget_5">Até 5 €</option>
+                    <option value="10" data-i18n="planner.budget_10">Até 10 €</option>
+                    <option value="20" data-i18n="planner.budget_20">Até 20 €</option>
+                    <option value="50" data-i18n="planner.budget_50">Até 50 €</option>
+                </select>
+                <label class="filtro-checkbox planeador-sem-preco"><input type="checkbox" name="sem_preco" value="1" checked> <span data-i18n="planner.include_unknown_price">Incluir atividades com preço por confirmar</span></label>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.group_legend">Com quem</legend>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="radio" name="grupo" value="individual" checked> <span data-i18n="planner.group_individual">Sozinho/a</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="grupo" value="casal"> <span data-i18n="planner.group_casal">Em casal</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="grupo" value="familia"> <span data-i18n="planner.group_familia">Em família, com crianças</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="grupo" value="amigos"> <span data-i18n="planner.group_amigos">Com amigos</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.mobility_legend">Mobilidade</legend>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="checkbox" name="mobilidade" value="a_pe"> <span data-i18n="planner.mobility_a_pe">Só a pé a partir do centro</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="mobilidade" value="andar_pouco"> <span data-i18n="planner.mobility_andar_pouco">Andar pouco</span></label>
+                    <label class="filtro-checkbox"><input type="checkbox" name="mobilidade" value="cadeira"> <span data-i18n="planner.mobility_cadeira">Cadeira de rodas ou carrinho de bebé</span></label>
+                </div>
+                <p class="form-hint" data-i18n="planner.mobility_hint">Com «Cadeira de rodas» excluímos os locais com escadas conhecidas; nos outros, a acessibilidade só aparece quando há fonte.</p>
+            </fieldset>
+
+            <fieldset class="planeador-grupo">
+                <legend data-i18n="planner.setting_legend">Interior ou exterior</legend>
+                <div class="planeador-opcoes">
+                    <label class="filtro-checkbox"><input type="radio" name="ambiente" value="tanto_faz" checked> <span data-i18n="planner.setting_any">Tanto faz</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="ambiente" value="interior"> <span data-i18n="planner.setting_indoor_only">Só interior</span></label>
+                    <label class="filtro-checkbox"><input type="radio" name="ambiente" value="exterior"> <span data-i18n="planner.setting_outdoor_only">Só ao ar livre</span></label>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary" data-i18n="planner.submit">Sugerir roteiro</button>
+            <p id="planeador-estado" class="perto-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </form>
+
+        <section id="planeador-tempo" class="planeador-tempo" hidden aria-label="Previsão do tempo" data-i18n="planner.weather_label" data-i18n-attr="aria-label"></section>
+
+        <section id="planeador-resultado" class="planeador-resultado" hidden aria-labelledby="planeador-resultado-titulo"></section>
+
+        <section class="planeador-nota" aria-labelledby="planeador-nota-titulo">
+            <h2 id="planeador-nota-titulo" data-i18n="planner.data_title">De onde vêm os dados</h2>
+            <p data-i18n="planner.data_text">Preços e horários só aparecem como confirmados quando os lemos na página oficial, e indicamos a data. Os outros aparecem «a confirmar», com a ligação para a fonte. Com mais de 180 dias, um valor verificado volta a ficar «a confirmar». As durações são estimativas nossas.</p>
+            <p><a href="oque-fazer-hoje.html" data-i18n="planner.link_simulator">Mais ideias: o que fazer hoje</a> · <a href="mapa.html" data-i18n="planner.link_map">Mapa de Faro</a></p>
+        </section>
+    </main>
+
+    <%- footer %>
+
+    <%- scriptsCommon %>
+    <script type="module" src="src/ui/planeador.js"></script>
+</body>
+</html>

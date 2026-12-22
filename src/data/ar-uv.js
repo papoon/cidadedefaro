@@ -1,7 +1,7 @@
 // ar-uv.js - Índice UV (praias.html) e qualidade do ar / pólenes (saude.html) em Faro
 // Fonte: Open-Meteo Air Quality API (https://open-meteo.com/en/docs/air-quality-api), dados CAMS, CC BY 4.0, sem chave.
 
-import { t, el, currentLang, fetchJsonCached, onReady, openMeteoSource } from '../utils/live-data.js';
+import { t, el, currentLang, fetchJsonWithMeta, onReady, openMeteoSource, freshnessNote } from '../utils/live-data.js';
 
 const LAT = 37.02;
 const LNG = -7.93;
@@ -67,16 +67,16 @@ function valueWithLevel(value, group, level) {
     return dd;
 }
 
-function renderUv(container, air) {
+function renderUv(container, air, meta) {
     if (air.uvMaxToday == null) throw new Error('sem uv_index_max');
     const level = uvLevel(air.uvMaxToday);
     const list = el('dl', 'live-data-list');
     list.appendChild(el('dt', null, t('uv.max_today', 'Índice UV máximo hoje')));
     list.appendChild(valueWithLevel(num(air.uvMaxToday), 'uv', level));
-    container.replaceChildren(list, el('p', null, t(`uv.advice_${level}`, '')), openMeteoSource());
+    container.replaceChildren(list, el('p', null, t(`uv.advice_${level}`, '')), openMeteoSource(), freshnessNote(meta));
 }
 
-function renderAir(container, air) {
+function renderAir(container, air, meta) {
     const list = el('dl', 'live-data-list');
     if (air.aqi != null) {
         list.appendChild(el('dt', null, t('air.aqi', 'Qualidade do ar (índice europeu)')));
@@ -106,7 +106,18 @@ function renderAir(container, air) {
         list.appendChild(el('dd', null, t('air.pollen_none', 'Sem pólen relevante no ar neste momento.')));
     }
     if (!list.children.length) throw new Error('sem dados de qualidade do ar');
-    container.replaceChildren(list, el('p', 'live-data-note', t('air.note', 'Valores de modelo (CAMS) para a zona de Faro.')), openMeteoSource());
+    container.replaceChildren(list, el('p', 'live-data-note', t('air.note', 'Valores de modelo (CAMS) para a zona de Faro.')), openMeteoSource(), freshnessNote(meta));
+}
+
+/**
+ * UV e qualidade do ar (cache de 1 h; sem rede, os últimos dados até 24 h, marcados como antigos)
+ * @returns {Promise<{air: Object, meta: {fetchedAt: number, stale: boolean}}>} Rejeita sem dados
+ */
+export async function loadAir() {
+    const { data, fetchedAt, stale } = await fetchJsonWithMeta(AIR_URL, CACHE_KEY, CACHE_TTL_MS);
+    const air = parseAir(data);
+    if (!air) throw new Error('sem dados de qualidade do ar');
+    return { air, meta: { fetchedAt, stale } };
 }
 
 async function init() {
@@ -115,8 +126,9 @@ async function init() {
     if (!uvBox && !airBox) return;
 
     let air = null;
+    let meta = null;
     try {
-        air = parseAir(await fetchJsonCached(AIR_URL, CACHE_KEY, CACHE_TTL_MS));
+        ({ air, meta } = await loadAir());
     } catch (error) {
         console.warn('Erro ao carregar UV / qualidade do ar:', error);
     }
@@ -126,7 +138,7 @@ async function init() {
             if (!box) return;
             try {
                 if (!air) throw new Error('sem dados');
-                render(box, air);
+                render(box, air, meta);
             } catch (error) {
                 box.replaceChildren(el('p', 'live-data-note', t('air.unavailable', 'Dados indisponíveis de momento.')));
             }

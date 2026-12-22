@@ -37,7 +37,7 @@
     <meta name="twitter:image" content="https://faroformoso.pt/assets/branding/pwa/icon-512x512.png">
     <meta name="twitter:image:alt" content="Logo Faro Formoso">
     
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.ipma.pt https://marine-api.open-meteo.com https://air-quality-api.open-meteo.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
     
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -143,16 +143,73 @@
             </a>
         </aside>
 
-        <div class="fact-row">
-            <!-- Previsão do tempo (Open-Meteo, sem chave de API) -->
-            <section id="tempo-secao" class="tempo-section" aria-labelledby="tempo-title">
-                <h2 id="tempo-title" data-i18n="weather.section_title">Tempo em Faro</h2>
-                <div class="tempo-widget tempo-loading" role="status" aria-live="polite">
-                    <p class="tempo-loading-text" data-i18n="weather.loading">A carregar previsão…</p>
-                </div>
-                <p class="tempo-attribution data-sources"><span data-i18n="weather.attribution">Dados meteorológicos:</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" translate="no">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" translate="no">CC BY 4.0</a>)</p>
-            </section>
+        <!-- Faro Agora: o essencial para hoje. Os cartões com dados vivos são preenchidos por
+             src/ui/faro-agora.js (avisos, praias, hoje) e src/data/tempo.js (tempo). -->
+        <section id="faro-agora" class="faro-agora no-number" aria-labelledby="faro-agora-title">
+            <div class="faro-agora-head">
+                <h2 id="faro-agora-title" data-i18n="faro_now.title">Faro Agora</h2>
+                <p id="faro-agora-date" class="faro-agora-date"></p>
+                <p class="faro-agora-intro" data-i18n="faro_now.intro">O essencial para hoje: tempo, avisos, praias, farmácias e transportes. Cada cartão leva à informação completa.</p>
+            </div>
+            <div class="agora-grid">
+                <article id="tempo-secao" class="agora-card tempo-section" aria-labelledby="tempo-title">
+                    <h3 id="tempo-title"><svg class="icon" aria-hidden="true"><use href="#i-cloud-sun"></use></svg> <span data-i18n="weather.section_title">Tempo em Faro</span></h3>
+                    <div class="tempo-widget tempo-loading" role="status" aria-live="polite">
+                        <p class="tempo-loading-text" data-i18n="weather.loading">A carregar previsão…</p>
+                    </div>
+                    <p class="tempo-attribution data-sources"><span data-i18n="weather.attribution">Dados meteorológicos:</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" translate="no">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" translate="no">CC BY 4.0</a>)</p>
+                    <a class="agora-more" href="oque-fazer-hoje.html"><span data-i18n="faro_now.weather_more">O que fazer com este tempo</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                </article>
 
+                <article id="agora-avisos" class="agora-card" aria-labelledby="agora-avisos-title">
+                    <h3 id="agora-avisos-title"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg> <span data-i18n="faro_now.warnings_title">Avisos meteorológicos</span></h3>
+                    <div class="agora-body" data-agora="warnings" aria-live="polite">
+                        <p class="live-data-note" data-i18n="faro_now.loading">A carregar…</p>
+                    </div>
+                    <a class="agora-more" href="https://www.ipma.pt/" target="_blank" rel="noopener noreferrer"><span data-i18n="faro_now.warnings_more">Avisos e previsão no IPMA</span> <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></a>
+                </article>
+
+                <article id="agora-praias" class="agora-card" aria-labelledby="agora-praias-title">
+                    <h3 id="agora-praias-title"><svg class="icon" aria-hidden="true"><use href="#i-waves"></use></svg> <span data-i18n="faro_now.beaches_title">Praias hoje</span></h3>
+                    <div class="agora-body" data-agora="beaches" aria-live="polite">
+                        <p class="live-data-note" data-i18n="faro_now.loading">A carregar…</p>
+                    </div>
+                    <a class="agora-more" href="praias.html"><span data-i18n="faro_now.beaches_more">Mar, UV e horários dos barcos</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                </article>
+
+                <article id="agora-hoje" class="agora-card" aria-labelledby="agora-hoje-title">
+                    <h3 id="agora-hoje-title"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> <span data-i18n="faro_now.today_title">Hoje em Faro</span></h3>
+                    <div class="agora-body" data-agora="today"></div>
+                    <a class="agora-more" href="oque-fazer-hoje.html"><span data-i18n="faro_now.today_more">Sugestões para hoje</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                </article>
+
+                <article id="agora-farmacias" class="agora-card" aria-labelledby="agora-farmacias-title">
+                    <h3 id="agora-farmacias-title"><svg class="icon" aria-hidden="true"><use href="#i-pill"></use></svg> <span data-i18n="faro_now.pharmacy_title">Farmácia de serviço</span></h3>
+                    <div class="agora-body">
+                        <p data-i18n="faro_now.pharmacy_text">A farmácia de serviço muda todos os dias. Para saber qual está aberta agora:</p>
+                        <ul class="agora-list">
+                            <li><a href="tel:1400"><span data-i18n="faro_now.pharmacy_call">Ligar para a Linha 1400</span></a></li>
+                            <li><a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" translate="no">farmaciasdeservico.net</a></li>
+                        </ul>
+                    </div>
+                    <a class="agora-more" href="saude-onde-ir-agora.html"><span data-i18n="faro_now.pharmacy_more">Saúde: onde ir agora</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                </article>
+
+                <article id="agora-transportes" class="agora-card" aria-labelledby="agora-transportes-title">
+                    <h3 id="agora-transportes-title"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg> <span data-i18n="faro_now.transport_title">Transportes</span></h3>
+                    <div class="agora-body">
+                        <p data-i18n="faro_now.transport_text">Autocarros urbanos, comboios e autocarros regionais de dia; táxis e TVDE à noite. Os horários mudam com a época: confirme-os sempre na fonte oficial.</p>
+                        <ul class="agora-list">
+                            <li><a href="chegar-a-faro.html" data-i18n="faro_now.transport_airport">Do aeroporto ao centro</a></li>
+                            <li><a href="praias.html#ferries-title" data-i18n="faro_now.transport_ferries">Barcos para as ilhas</a></li>
+                        </ul>
+                    </div>
+                    <a class="agora-more" href="transportes.html"><span data-i18n="faro_now.transport_more">Linhas e horários</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                </article>
+            </div>
+        </section>
+
+        <div class="fact-row fact-row-single">
             <!-- Informações do Município (assets/data/municipio-faro.json) -->
             <section id="dados-faro" class="dados-faro-section" aria-label="Município de Faro"></section>
         </div>
@@ -192,6 +249,7 @@
     <%- scriptsCommon %>
     <script type="module" src="src/data/dados-api.js"></script>
     <script type="module" src="src/data/tempo.js"></script>
+    <script type="module" src="src/ui/faro-agora.js"></script>
     <script>
         // Carregar dados de Faro quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {

@@ -12,7 +12,7 @@
 //   - links tel:/sms: mal formados em HTML, traduções, dados ou src/
 //   - data-verified com uma data inválida
 // Avisos (não falham):
-//   - data-verified com mais de 180 dias (listados sempre)
+//   - data-verified (HTML) ou "verified" (assets/data/*.json) com mais de 180 dias (listados sempre)
 //   - valores idênticos em PT e EN (possível tradução esquecida)
 //
 // Uso: node scripts/check-site.mjs [--warnings]   (--warnings lista também os avisos de tradução)
@@ -118,6 +118,17 @@ for (const [file, values] of jsonValues) {
         }
     }
 }
+
+// Campos "verified": "AAAA-MM-DD" nos dados (ex.: preços e horários de assets/data/atividades.json)
+const walkVerified = (file, node, path) => {
+    if (Array.isArray(node)) return node.forEach((v, i) => walkVerified(file, v, `${path}[${node[i]?.id ?? i}]`));
+    if (!node || typeof node !== 'object') return;
+    for (const [k, v] of Object.entries(node)) {
+        if (k === 'verified' && typeof v === 'string') checkDates(`${file} (${path}.verified)`, ` data-verified="${v}" `);
+        else walkVerified(file, v, path ? `${path}.${k}` : k);
+    }
+};
+for (const f of dataFiles) walkVerified(f, JSON.parse(read(f)), '');
 
 for (const file of readdirSync(resolve(ROOT, 'src'), { recursive: true }).filter((f) => f.endsWith('.js'))) {
     checkPhones(`src/${file}`, read(`src/${file}`), { js: true });

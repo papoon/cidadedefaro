@@ -45,20 +45,27 @@
     <main id="main-content" role="main">
         <section id="mapa-section">
             <h1 data-i18n="map.page_title">Mapa de Faro: o que há perto de si</h1>
-            <p class="info-text" data-i18n="map.nearby_intro">Toque em «Serviços perto de mim» para ver multibancos, bancos, mercearias, jardins, chafarizes e outros serviços à sua volta, ordenados por distância. Escolha um local e siga a seta da bússola.</p>
+            <p class="info-text" data-i18n="map.nearby_intro">Veja no mapa farmácias, multibancos, mercearias, jardins, chafarizes e outros serviços de Faro, sem partilhar a localização. Toque em «Serviços perto de mim» para os ordenar pela distância a si e seguir a seta da bússola.</p>
 
             <!-- Perto de mim: posição ao vivo, lista e bússola (src/data/mapa.js → SERVICOS_PERTO) -->
             <div id="servicos-controls">
                 <div class="perto-botoes">
                     <button id="btn-localizacao" type="button" class="btn btn-primary" data-i18n="map.search_nearby">Serviços perto de mim</button>
-                    <span id="perto-acoes" class="perto-botoes" hidden>
-                        <button id="btn-atualizar" type="button" class="btn btn-secondary" data-i18n="map.refresh">Atualizar resultados</button>
+                    <span id="perto-acoes" class="perto-botoes">
+                        <button id="btn-atualizar" type="button" class="btn btn-secondary" data-i18n="map.search_here">Procurar nesta zona</button>
                         <button id="btn-parar" type="button" class="btn btn-secondary" data-i18n="map.stop" hidden>Parar localização</button>
                     </span>
                 </div>
                 <p id="perto-status" class="perto-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
-                <fieldset id="filtros-servicos" hidden>
+                <div class="mapa-pesquisa">
+                    <label for="pesquisa-locais" data-i18n="map.search_label">Pesquisar locais</label>
+                    <input type="search" id="pesquisa-locais" autocomplete="off" aria-describedby="pesquisa-locais-ajuda"
+                        placeholder="Nome, categoria ou rua" data-i18n="map.search_placeholder" data-i18n-attr="placeholder">
+                    <p id="pesquisa-locais-ajuda" class="form-hint" data-i18n="map.search_hint">Procura em todos os locais carregados no mapa (os serviços da zona e as camadas ligadas), mesmo nas categorias desmarcadas.</p>
+                </div>
+
+                <fieldset id="filtros-servicos">
                     <legend data-i18n="ui.filter_services_label">Filtrar serviços:</legend>
                     <label class="filtro-checkbox">
                         <input type="checkbox" id="filtro-farmacias" checked>
@@ -130,10 +137,11 @@
                 <p id="destino-status" class="sr-only" aria-live="assertive" aria-atomic="true"></p>
             </section>
 
+            <p id="mapa-erro" class="mapa-erro" role="alert" hidden></p>
             <div id="mapa"></div>
 
             <section id="perto-lista-secao" class="perto-lista" hidden aria-labelledby="perto-lista-titulo">
-                <h2 id="perto-lista-titulo" data-i18n="map.nearest_title">Mais perto de si</h2>
+                <h2 id="perto-lista-titulo" data-i18n="map.nearest_title_centre">Perto do centro de Faro</h2>
                 <ol id="lista-perto"></ol>
                 <p id="lista-perto-vazia" class="perto-status" hidden data-i18n="map.nearest_empty">Nenhum local das categorias escolhidas por perto. Escolha outras categorias ou atualize.</p>
                 <p class="map-layers-note"><span data-i18n="map.nearby_osm_note">Dados do OpenStreetMap. A sua localização só é usada no seu telemóvel e para pedir os locais à volta; não é guardada.</span></p>

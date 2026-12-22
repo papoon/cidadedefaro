@@ -8,10 +8,35 @@ import { siteUrl } from './site-root.js';
 
 // Listas pesquisáveis pelo nome, carregadas só quando a pesquisa é aberta
 const PLACE_SOURCES = [
-    { file: 'assets/data/farmacias.json', page: 'saude.html', type: 'Farmácia' },
-    { file: 'assets/data/restaurantes.json', page: 'restaurantes.html', type: 'Restaurante' },
-    { file: 'assets/data/hoteis.json', page: 'hoteis.html', type: 'Hotel' }
+    { file: 'assets/data/farmacias.json', page: 'saude.html', type: 'Farmácia', category: 'pharmacy' },
+    { file: 'assets/data/restaurantes.json', page: 'restaurantes.html', type: 'Restaurante', category: 'restaurant' },
+    { file: 'assets/data/hoteis.json', page: 'hoteis.html', type: 'Hotel', category: 'lodging' }
 ];
+
+// Grupos de resultados e filtros, por esta ordem quando têm a mesma relevância.
+// `location` fica para locais acrescentados sem categoria própria.
+const CATEGORIES = {
+    page: ['search.cat_page', 'Páginas'],
+    service: ['search.cat_service', 'Serviços'],
+    pharmacy: ['search.cat_pharmacy', 'Farmácias'],
+    restaurant: ['search.cat_restaurant', 'Onde comer'],
+    lodging: ['search.cat_lodging', 'Onde ficar'],
+    location: ['search.cat_location', 'Locais']
+};
+const CATEGORY_ORDER = Object.keys(CATEGORIES);
+
+// Sugestões com a caixa vazia ou quando não há resultados
+const POPULAR_SEARCHES = {
+    pt: ['Farmácia de serviço', 'Urgências', 'Autocarro 16', 'Praias', 'Restaurantes', 'Arrendar casa'],
+    en: ['On-duty pharmacy', 'Emergency', 'Bus 16', 'Beaches', 'Restaurants', 'Rent']
+};
+
+/**
+ * Categoria de uma entrada do índice (páginas e serviços usam o próprio `type`)
+ */
+function categoryOf(item) {
+    return item.category || (CATEGORIES[item.type] ? item.type : 'location');
+}
 
 // Tradução do campo `tipo` dos JSON
 const PLACE_TYPES_EN = {
@@ -42,8 +67,8 @@ function localize(item, lang) {
 
 /**
  * Converte um item dos JSON (farmácia, restaurante, hotel) numa entrada do índice.
- * A morada é só apresentada (`detail`), não pesquisada: "Almeida" não deve trazer
- * tudo o que fica na Rua Brites de Almeida.
+ * A morada (`address`) é pesquisável mas vale pouco: "Almeida" traz primeiro a Farmácia
+ * Almeida e só depois o que fica na Rua Brites de Almeida.
  */
 function placeToEntry(place, source) {
     const type = place.tipo || source.type;
@@ -56,6 +81,8 @@ function placeToEntry(place, source) {
     return {
         id: place.id,
         type: 'location',
+        category: source.category,
+        address: place.morada || '',
         url: `${source.page}#${place.id}`,
         ...texts(type),
         en: texts(PLACE_TYPES_EN[type] || type)
@@ -180,6 +207,19 @@ class SearchManager {
                     title: 'What to do today',
                     description: 'Ideas for things to do today',
                     keywords: ['today', 'things to do', 'activities', 'events', 'what\'s on']
+                }
+            },
+            {
+                id: 'page-planeador',
+                type: 'page',
+                title: 'Planeador de atividades',
+                description: 'Roteiro à medida do seu tempo, interesses e orçamento',
+                url: 'planeador.html',
+                keywords: ['planeador', 'roteiro', 'itinerário', 'atividades', 'visitar', 'turismo', 'chuva'],
+                en: {
+                    title: 'Activity planner',
+                    description: 'An itinerary to suit your time, interests and budget',
+                    keywords: ['planner', 'itinerary', 'activities', 'sightseeing', 'things to do', 'rain']
                 }
             },
             {
@@ -699,19 +739,24 @@ class SearchManager {
 
         this.searchIndex.forEach(item => {
             // A melhor das duas línguas, para não contar a dobrar palavras iguais em ambas
-            const score = Math.max(
+            let score = Math.max(
                 this.scoreTexts(item, searchTerm),
                 item.en ? this.scoreTexts(item.en, searchTerm) : 0
             );
+            // Morada (peso 1): abaixo de qualquer correspondência no nome, tipo ou keywords
+            if (item.address && normalizeText(item.address).includes(searchTerm)) score += 1;
 
             if (score > 0) {
                 const { title, description, detail } = localize(item, lang);
+                const shownDescription = description || detail;
                 results.push({
                     ...item,
+                    category: categoryOf(item),
                     title,
-                    description: description || detail,
+                    description: shownDescription,
                     score,
-                    highlight: this.highlightMatch(title, searchTerm)
+                    highlight: this.highlightMatch(title, searchTerm),
+                    descriptionHighlight: shownDescription ? this.highlightMatch(shownDescription, searchTerm) : []
                 });
             }
         });
@@ -759,10 +804,11 @@ class SearchManager {
     }
 
     /**
-     * Obtém sugestões de pesquisa
+     * Sugestões para um termo parcial: títulos e palavras-chave em que alguma palavra
+     * começa pelo termo (primeiro os que começam pelo termo), sem repetir o próprio termo
      * @param {string} query - Termo parcial
      * @param {string} lang - Língua das sugestões
-     * @returns {Array} Sugestões
+     * @returns {Array<string>} No máximo 5
      */
     getSuggestions(query, lang = 'pt') {
         const searchTerm = normalizeText(query || '').trim();
@@ -770,17 +816,56 @@ class SearchManager {
             return [];
         }
 
-        const suggestions = new Set();
+        const starts = new Map();
+        const wordStarts = new Map();
 
         this.searchIndex.forEach(item => {
             const { title, keywords = [] } = localize(item, lang);
             [title, ...keywords].forEach(text => {
-                if (normalizeText(text).startsWith(searchTerm)) suggestions.add(text);
+                const normalized = normalizeText(text);
+                if (normalized === searchTerm) return;
+                if (normalized.startsWith(searchTerm)) {
+                    if (!starts.has(normalized)) starts.set(normalized, text);
+                } else if (normalized.split(/[\s\-:,·]+/).some(word => word.startsWith(searchTerm))) {
+                    if (!wordStarts.has(normalized)) wordStarts.set(normalized, text);
+                }
             });
         });
 
-        return Array.from(suggestions).slice(0, 5);
+        const byLength = (a, b) => a.length - b.length;
+        return [
+            ...[...starts.values()].sort(byLength),
+            ...[...wordStarts.values()].filter(text => !starts.has(normalizeText(text))).sort(byLength)
+        ].slice(0, 5);
     }
+
+    /**
+     * Pesquisas frequentes, para a caixa vazia e quando não há resultados
+     * @param {string} lang
+     * @returns {Array<string>}
+     */
+    getPopularSearches(lang = 'pt') {
+        return POPULAR_SEARCHES[lang] || POPULAR_SEARCHES.pt;
+    }
+}
+
+/**
+ * Agrupa resultados por categoria. Os grupos vêm pela relevância do seu melhor resultado
+ * (empate: ordem de CATEGORY_ORDER); dentro de cada grupo mantém-se a ordem recebida.
+ * @param {Array} results - Resultados de search(), já ordenados
+ * @returns {Array<{category: string, results: Array}>}
+ */
+function groupResults(results) {
+    const groups = new Map();
+    results.forEach(result => {
+        const category = result.category || categoryOf(result);
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(result);
+    });
+    return [...groups.entries()]
+        .map(([category, items]) => ({ category, results: items }))
+        .sort((a, b) => (b.results[0].score - a.results[0].score)
+            || (CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)));
 }
 
 // Instância global
@@ -816,14 +901,14 @@ function createSearchInterface() {
                 autocomplete="off"
                 role="combobox"
                 aria-expanded="false"
-                aria-controls="search-results"
+                aria-controls="search-results-listbox"
                 aria-autocomplete="list"
             />
             <button id="search-clear-btn" class="search-clear-btn" title="Limpar pesquisa" aria-label="Limpar pesquisa" data-i18n="ui.clear_search" data-i18n-attr="title,aria-label">
                 <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
             </button>
         </div>
-        <div id="search-results" class="search-results" role="listbox" aria-label="Resultados da pesquisa" data-i18n="search.results_label" data-i18n-attr="aria-label"></div>
+        <div id="search-results" class="search-results"></div>
         <div id="search-results-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     `;
 
@@ -841,12 +926,79 @@ function createElement(tag, className, text) {
 }
 
 /**
- * Renderiza resultados de pesquisa
- * @param {Array} results - Resultados da pesquisa
- * @param {HTMLElement} container - Container dos resultados
+ * Acrescenta texto a um elemento, com as partes que correspondem ao termo em <mark>
  */
-function renderSearchResults(results, container, statusEl) {
-    if (!container) return;
+function appendHighlighted(element, parts) {
+    parts.forEach(({ text, match }) => {
+        element.append(match ? createElement('mark', '', text) : text);
+    });
+}
+
+function categoryLabel(category) {
+    const [key, fallback] = CATEGORIES[category] || CATEGORIES.location;
+    return t(key, fallback);
+}
+
+/**
+ * Linha de sugestões: botões que preenchem a pesquisa com o termo
+ */
+function renderSuggestions(label, suggestions, onSuggestion) {
+    const row = createElement('div', 'search-suggestions');
+    row.append(createElement('span', 'search-suggestions-label', label));
+    suggestions.forEach(text => {
+        const button = createElement('button', 'search-suggestion', text);
+        button.type = 'button';
+        button.dataset.suggestion = text;
+        if (onSuggestion) button.addEventListener('click', () => onSuggestion(text));
+        row.append(button);
+    });
+    return row;
+}
+
+/**
+ * Filtros por categoria ("Todos" + uma por grupo), com o número de resultados
+ */
+function renderFilters(groups, total, filter, onFilter) {
+    const bar = createElement('div', 'search-filters');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', t('search.filters_label', 'Filtrar resultados'));
+
+    const options = [{ category: 'all', label: t('search.filter_all', 'Todos'), count: total }]
+        .concat(groups.map(group => ({
+            category: group.category,
+            label: categoryLabel(group.category),
+            count: group.results.length
+        })));
+
+    options.forEach(({ category, label, count }) => {
+        const button = createElement('button', 'search-filter');
+        button.type = 'button';
+        button.dataset.filter = category;
+        button.setAttribute('aria-pressed', category === filter ? 'true' : 'false');
+        button.append(label, ' ', createElement('span', 'search-filter-count', `(${count})`));
+        if (onFilter) button.addEventListener('click', () => onFilter(category));
+        bar.append(button);
+    });
+    return bar;
+}
+
+/**
+ * Renderiza resultados de pesquisa: sugestões, filtros e resultados agrupados por categoria
+ * @param {Array} results - Resultados de search()
+ * @param {HTMLElement} container - Painel dos resultados
+ * @param {HTMLElement} [statusEl] - Região aria-live para o número de resultados
+ * @param {Object} [options]
+ * @param {Array<string>} [options.suggestions] - Termos sugeridos para o termo atual
+ * @param {Array<string>} [options.popular] - Pesquisas frequentes, mostradas sem resultados
+ * @param {string} [options.filter='all'] - Categoria escolhida
+ * @param {Function} [options.onFilter] - Chamada com a categoria escolhida
+ * @param {Function} [options.onSuggestion] - Chamada com o termo sugerido escolhido
+ * @returns {string} O filtro efetivamente aplicado ('all' se o pedido não tiver resultados)
+ */
+function renderSearchResults(results, container, statusEl, options = {}) {
+    if (!container) return 'all';
+    const { suggestions = [], popular = [], onFilter, onSuggestion } = options;
+    const children = [];
 
     if (results.length === 0) {
         const noResults = t('errors.no_results', 'Nenhum resultado encontrado');
@@ -855,68 +1007,90 @@ function renderSearchResults(results, container, statusEl) {
             createElement('p', '', noResults),
             createElement('p', 'search-tip', t('errors.search_tip', 'Tente usar outras palavras-chave'))
         );
-        container.replaceChildren(empty);
+        children.push(empty);
+        const tryInstead = suggestions.length ? suggestions : popular;
+        if (tryInstead.length) children.push(renderSuggestions(t('search.try', 'Experimente:'), tryInstead, onSuggestion));
+        container.replaceChildren(...children);
         container.classList.add('show');
         if (statusEl) statusEl.textContent = noResults;
-        return;
+        return 'all';
     }
 
-    const typeLabels = {
-        page: t('search.type_page', 'Página'),
-        service: t('search.type_service', 'Serviço'),
-        location: t('search.type_location', 'Local')
-    };
+    const groups = groupResults(results);
+    const filter = options.filter && groups.some(group => group.category === options.filter) ? options.filter : 'all';
+    const shownGroups = filter === 'all' ? groups : groups.filter(group => group.category === filter);
 
-    const list = createElement('ul', 'search-results-list');
+    if (suggestions.length) children.push(renderSuggestions(t('search.suggestions', 'Sugestões:'), suggestions, onSuggestion));
+    if (groups.length > 1) children.push(renderFilters(groups, results.length, filter, onFilter));
 
-    results.forEach((result, index) => {
-        const item = createElement('li', 'search-result-item');
-        item.id = `search-result-${index}`;
-        item.setAttribute('role', 'option');
-        item.tabIndex = -1;
-        item.dataset.url = result.url;
+    const listbox = createElement('div', 'search-results-listbox');
+    listbox.id = 'search-results-listbox';
+    listbox.setAttribute('role', 'listbox');
+    listbox.setAttribute('aria-label', t('search.results_label', 'Resultados da pesquisa'));
 
-        const title = createElement('div', 'result-title');
-        result.highlight.forEach(({ text, match }) => {
-            title.append(match ? createElement('mark', '', text) : text);
+    let index = 0;
+    shownGroups.forEach(group => {
+        const groupEl = createElement('div', 'search-group');
+        groupEl.setAttribute('role', 'group');
+        const heading = createElement('div', 'search-group-title', categoryLabel(group.category));
+        heading.id = `search-group-${group.category}`;
+        groupEl.setAttribute('aria-labelledby', heading.id);
+
+        const list = createElement('ul', 'search-results-list');
+        list.setAttribute('role', 'none');
+        group.results.forEach(result => {
+            const item = createElement('li', 'search-result-item');
+            item.id = `search-result-${index++}`;
+            item.setAttribute('role', 'option');
+            item.tabIndex = -1;
+            item.dataset.url = result.url;
+
+            const title = createElement('div', 'result-title');
+            appendHighlighted(title, result.highlight);
+
+            const content = createElement('div', 'result-content');
+            content.append(title);
+            if (result.description) {
+                const description = createElement('div', 'result-description');
+                appendHighlighted(description, result.descriptionHighlight?.length
+                    ? result.descriptionHighlight
+                    : [{ text: result.description, match: false }]);
+                content.append(description);
+            }
+            item.append(content);
+            list.append(item);
         });
 
-        const meta = createElement('div', 'result-meta');
-        meta.append(createElement('span', 'result-type', typeLabels[result.type] || 'Item'));
-        if (result.description) {
-            meta.append(createElement('span', 'result-description', result.description));
-        }
-
-        const content = createElement('div', 'result-content');
-        content.append(title, meta);
-        item.append(content);
-        list.append(item);
+        groupEl.append(heading, list);
+        listbox.append(groupEl);
     });
+    children.push(listbox);
 
-    container.replaceChildren(list);
+    container.replaceChildren(...children);
     container.classList.add('show');
 
     if (statusEl) {
-        statusEl.textContent = results.length === 1
+        const count = filter === 'all' ? results.length : shownGroups[0].results.length;
+        statusEl.textContent = count === 1
             ? t('search.one_result', '1 resultado encontrado')
-            : t('search.many_results', '{count} resultados encontrados').replace('{count}', results.length);
+            : t('search.many_results', '{count} resultados encontrados').replace('{count}', count);
     }
 
-    // Adicionar event listeners
+    // Abrir a ficha do resultado
     container.querySelectorAll('.search-result-item').forEach(item => {
         item.addEventListener('click', function() {
-            const url = this.getAttribute('data-url');
-            window.location.href = url;
+            window.location.href = this.getAttribute('data-url');
         });
 
         // Navegação por teclado dentro de um resultado focado diretamente
         item.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
-                const url = this.getAttribute('data-url');
-                window.location.href = url;
+                window.location.href = this.getAttribute('data-url');
             }
         });
     });
+
+    return filter;
 }
 
 /**
@@ -945,6 +1119,9 @@ function initializeGlobalSearch() {
     const clearBtn = document.getElementById('search-clear-btn');
 
     let searchTimeout;
+    let activeFilter = 'all';
+
+    const lang = () => window.i18n?.getCurrentLanguage();
 
     function setExpanded(expanded) {
         searchInput.setAttribute('aria-expanded', expanded ? 'true' : 'false');
@@ -967,10 +1144,50 @@ function initializeGlobalSearch() {
         searchInput.setAttribute('aria-activedescendant', option.id);
     }
 
+    // Escolher uma sugestão: pesquisar já esse termo
+    function chooseSuggestion(text) {
+        searchInput.value = text;
+        clearBtn.style.display = 'block';
+        clearTimeout(searchTimeout);
+        runSearch();
+        searchInput.focus();
+    }
+
+    // Mudar de filtro mantém o foco no botão escolhido (a lista é refeita)
+    function chooseFilter(category) {
+        activeFilter = category;
+        runSearch();
+        searchResults.querySelector(`.search-filter[data-filter="${category}"]`)?.focus();
+    }
+
     function runSearch() {
-        const results = searchManager.search(searchInput.value, window.i18n?.getCurrentLanguage());
-        renderSearchResults(results, searchResults, searchStatus);
+        const query = searchInput.value.trim();
+        const results = searchManager.search(query, lang());
+        const suggestions = searchManager.getSuggestions(query, lang()).slice(0, 4);
+        activeFilter = renderSearchResults(results, searchResults, searchStatus, {
+            suggestions,
+            popular: searchManager.getPopularSearches(lang()),
+            filter: activeFilter,
+            onFilter: chooseFilter,
+            onSuggestion: chooseSuggestion
+        });
         setExpanded(true);
+    }
+
+    // Só sugestões: caixa vazia (pesquisas frequentes) ou uma letra (termos que começam por ela)
+    function showSuggestionsOnly(query) {
+        const suggestions = query
+            ? searchManager.getSuggestions(query, lang())
+            : searchManager.getPopularSearches(lang());
+        if (suggestions.length === 0) {
+            closeResults();
+            return;
+        }
+        const label = query ? t('search.suggestions', 'Sugestões:') : t('search.popular', 'Pesquisas frequentes:');
+        searchResults.replaceChildren(renderSuggestions(label, suggestions, chooseSuggestion));
+        searchResults.classList.add('show');
+        searchInput.removeAttribute('aria-activedescendant');
+        setExpanded(false);
     }
 
     // Os locais chegam depois das páginas: atualizar a lista aberta, exceto se o
@@ -978,7 +1195,8 @@ function initializeGlobalSearch() {
     async function loadPlaces() {
         if (searchManager.pendingSources.length === 0) return;
         await searchManager.loadPlaces();
-        if (searchResults.classList.contains('show') && document.activeElement === searchInput) runSearch();
+        if (searchResults.classList.contains('show') && document.activeElement === searchInput
+            && searchInput.value.trim().length >= 2) runSearch();
     }
 
     // Escolher um resultado da própria página não a recarrega: fechar a lista
@@ -988,18 +1206,19 @@ function initializeGlobalSearch() {
     searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout);
         const query = this.value.trim();
+        activeFilter = 'all';
+        loadPlaces();
 
         if (query.length < 2) {
-            closeResults();
-            clearBtn.style.display = 'none';
+            clearBtn.style.display = query ? 'block' : 'none';
             if (searchStatus) searchStatus.textContent = '';
+            showSuggestionsOnly(query);
             return;
         }
 
         clearBtn.style.display = 'block';
 
         // Debounce
-        loadPlaces();
         searchTimeout = setTimeout(runSearch, 300);
     });
 
@@ -1034,10 +1253,18 @@ function initializeGlobalSearch() {
         }
     });
 
-    // Dentro dos resultados: setas movem foco, Escape volta ao campo de pesquisa
+    // Dentro do painel: setas movem foco entre resultados, Escape volta ao campo de pesquisa
     searchResults.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeResults();
+            searchInput.focus();
+            return;
+        }
+        // Nos botões de sugestão/filtro as setas não mexem nos resultados
+        if (!e.target.classList.contains('search-result-item')) return;
+
         const options = getOptions();
-        const currentIndex = options.indexOf(document.activeElement);
+        const currentIndex = options.indexOf(e.target);
 
         if (e.key === 'ArrowDown') {
             e.preventDefault();
@@ -1049,25 +1276,26 @@ function initializeGlobalSearch() {
             } else {
                 focusOption(options[currentIndex - 1]);
             }
-        } else if (e.key === 'Escape') {
-            closeResults();
-            searchInput.focus();
         }
     });
 
-    // Fechar resultados ao clicar fora
+    // Fechar resultados ao clicar fora. composedPath() e não contains(): uma sugestão ou um
+    // filtro clicado já saiu do DOM (o painel é refeito) quando o clique chega aqui
     document.addEventListener('click', function(e) {
-        if (!searchInterface.contains(e.target)) {
+        if (!e.composedPath().includes(searchInterface)) {
             closeResults();
         }
     });
 
-    // Mostrar resultados ao focar no input
+    // Ao focar no input: resultados anteriores ou, com a caixa vazia, pesquisas frequentes
     searchInput.addEventListener('focus', function() {
         loadPlaces();
-        if (this.value.trim().length >= 2 && searchResults.children.length > 0) {
+        const query = this.value.trim();
+        if (query.length >= 2 && searchResults.children.length > 0) {
             searchResults.classList.add('show');
             setExpanded(true);
+        } else if (query.length < 2) {
+            showSuggestionsOnly(query);
         }
     });
 }
@@ -1078,4 +1306,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Export para testes (o ficheiro já é carregado como type="module")
-export { SearchManager, renderSearchResults };
+export { SearchManager, renderSearchResults, groupResults };

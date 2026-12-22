@@ -52,6 +52,7 @@ menos compatível.
 - Há um risco de credibilidade, se parecer que recomendas só quem te paga.
 - **Ficheiros afetados:** `src/data/hoteis.js` e os dados de lazer, `politica-privacidade.html` (mencionar os
   parceiros) e `termos-condicoes.html` (declaração de afiliação), i18n PT/EN.
+- **Plano pronto:** ver [PLANO_AFILIADOS.md](PLANO_AFILIADOS.md).
 
 ### 5. Destaques pagos em restaurantes e hotéis
 - Assinalados claramente como **"Patrocinado"**.

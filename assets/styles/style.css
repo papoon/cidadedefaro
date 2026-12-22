@@ -302,8 +302,7 @@ kbd, code {
 .colophon-label,
 .nav-index-title,
 .info-label,
-.tempo-forecast-label,
-.result-type {
+.tempo-forecast-label {
     font-family: var(--font-body);
     font-size: var(--font-size-xs);
     font-weight: 700;
@@ -998,8 +997,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .app-badge,
 .hotel-tipo,
 .restaurante-tipo,
-.destaque-badge,
-.result-type {
+.destaque-badge {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -1159,7 +1157,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     position: absolute;
     top: calc(100% + var(--space-1));
     left: 0; right: 0;
-    max-height: 26rem;
+    max-height: min(32rem, 70vh);
     overflow-y: auto;
     background: var(--surface);
     border: 1.5px solid var(--ink);
@@ -1185,9 +1183,61 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .result-content { flex: 1; min-width: 0; }
 .result-title { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
 .result-title mark { background: var(--terra-tint); color: var(--ink); padding: 0 0.125rem; }
-.result-meta { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-1); }
 .result-description { font-size: var(--font-size-sm); color: var(--ink-3); margin-top: var(--space-1); }
-.search-no-results { padding: var(--space-5); text-align: center; color: var(--ink-3); }
+.result-description mark { background: var(--terra-tint); color: var(--ink-2); padding: 0 0.125rem; }
+.search-no-results { padding: var(--space-5) var(--space-5) var(--space-3); text-align: center; color: var(--ink-3); }
+
+/* Suggestions and category filters (src/utils/search.js) */
+.search-suggestions,
+.search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--rule);
+}
+.search-no-results + .search-suggestions { justify-content: center; border-bottom: 0; padding-bottom: var(--space-5); }
+.search-suggestions-label {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--ink-3);
+}
+.search-suggestion,
+.search-filter {
+    min-height: 2.25rem;
+    padding: var(--space-1) var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--ria);
+    background: transparent;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.search-suggestion:hover,
+.search-filter:hover { border-color: var(--ria); }
+.search-suggestion:focus-visible,
+.search-filter:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 1px; }
+.search-filter { color: var(--ink-2); }
+.search-filter[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.search-filter-count { font-weight: 400; }
+
+/* Result groups */
+.search-group-title {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--terra);
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--rule);
+}
 .search-tip { font-size: var(--font-size-xs); color: var(--ink-3); margin-top: var(--space-2); }
 
 /* --------------------------------------------------------------------------
@@ -1338,6 +1388,78 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .fact-row h2 { font-size: var(--font-size-xs); font-family: var(--font-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; margin-bottom: var(--space-3); }
 .fact-row h2::before { content: none !important; }
 
+.fact-row-single { grid-template-columns: minmax(0, 1fr); }
+
+/* Faro Agora — "today" dashboard on the home page (src/ui/faro-agora.js) */
+.faro-agora { padding: var(--space-7) 0; border-bottom: 1px solid var(--rule); }
+.faro-agora-head { display: grid; gap: var(--space-2); margin-bottom: var(--space-5); max-width: var(--measure); }
+.faro-agora-head h2 { margin: 0; }
+.faro-agora-date {
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    color: var(--terra);
+    min-height: 1.5em;
+}
+.faro-agora-intro { color: var(--ink-3); }
+.agora-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+}
+.agora-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+}
+.agora-card h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+.agora-card h3 .icon { color: var(--terra); }
+.agora-body { flex: 1; display: grid; gap: var(--space-3); align-content: start; }
+.agora-body > * { margin: 0; }
+.agora-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.agora-list li { padding-left: var(--space-4); position: relative; }
+.agora-list li::before { content: "—"; position: absolute; left: 0; color: var(--ink-4); }
+.agora-warnings { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.agora-warnings .level-badge { margin-left: 0; }
+.agora-when { display: block; font-size: var(--font-size-sm); color: var(--ink-3); margin-top: var(--space-1); }
+.agora-ok .level-badge { margin-left: 0; }
+.agora-subtitle { font-weight: 700; color: var(--ink); }
+.agora-unavailable { color: var(--ink-3); font-style: italic; }
+.agora-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-weight: 700;
+    color: var(--ria);
+    text-decoration: none;
+}
+.agora-more:hover { text-decoration: underline; }
+.agora-card .tempo-attribution { font-size: var(--font-size-xs); color: var(--ink-3); margin: 0; }
+
+/* "Updated at …" line under live data, and the offline / out-of-date variant */
+.live-data-updated { font-size: var(--font-size-xs); color: var(--ink-3); margin: var(--space-1) 0 0; }
+.live-data-updated.is-stale,
+.stale-notice {
+    padding: var(--space-2) var(--space-3);
+    color: var(--ink);
+    background: var(--warn-tint);
+    border-left: 3px solid var(--warn);
+    border-radius: var(--radius-sm);
+}
+.stale-notice { font-size: var(--font-size-sm); margin: var(--space-2) 0 var(--space-4); }
+
 /* Section index — the numbered table of contents on the home page */
 .section-index-wrap { padding: var(--space-7) 0; }
 .section-index-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
@@ -1474,6 +1596,8 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 #servicos-controls h3 { font-size: var(--font-size-lg); margin: var(--space-4) 0 var(--space-2); }
 .leaflet-container { font-family: var(--font-body) !important; }
 .leaflet-popup-content-wrapper { border-radius: var(--radius-sm) !important; }
+/* Popups com as cores do tema (o Leaflet fixa fundo branco e texto #333, ilegível em modo escuro) */
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink-2); }
 .leaflet-popup-content { font-size: var(--font-size-sm); line-height: 1.45; }
 .leaflet-popup-content strong, .leaflet-popup-content b { font-family: var(--font-display); font-size: 1.0625rem; }
 
@@ -1558,7 +1682,43 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .lista-perto-texto { display: flex; flex-direction: column; min-width: 0; }
 .lista-perto-texto strong { overflow-wrap: anywhere; }
 .lista-perto-meta { font-size: var(--font-size-sm); color: var(--ink-3); }
-.map-popup-follow { margin-top: var(--space-2); min-height: 2.75rem; font-size: var(--font-size-sm); }
+.map-popup-follow { min-height: 2.75rem; font-size: var(--font-size-sm); }
+
+/* Pesquisa e aviso de falha do mapa */
+.mapa-pesquisa { margin-top: var(--space-4); max-width: 32rem; }
+.mapa-pesquisa .form-hint { margin-bottom: 0; }
+.mapa-erro {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--danger-tint);
+    color: var(--danger);
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+}
+.mapa-erro[hidden] { display: none; }
+
+/* Ficha do local (popup de cada marcador, src/data/mapa.js → criarFicha) */
+.map-ficha { min-width: 13rem; max-width: 18rem; }
+.map-ficha p, .leaflet-popup-content .map-ficha p { margin: 0 0 var(--space-1); }
+.map-ficha .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
+.map-ficha-cat,
+.map-ficha-morada,
+.map-ficha-acess,
+.map-ficha-rotulo,
+.map-ficha-contactos li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.map-ficha-cat { font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+.map-ficha-nome { display: block; margin-bottom: var(--space-1); overflow-wrap: anywhere; color: var(--ink); }
+.map-ficha-dist { font-weight: 700; color: var(--ink); }
+.map-ficha-contactos { list-style: none; margin: 0 0 var(--space-1); padding: 0; }
+.map-ficha-contactos a { overflow-wrap: anywhere; }
+.map-ficha-acess.is-yes { color: var(--ok); }
+.map-ficha-acess.is-limited { color: var(--warn); }
+.map-ficha-acess.is-no { color: var(--danger); }
+.map-ficha-horario { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.map-ficha-rotulo { font-weight: 700; color: var(--ink); }
+.map-ficha-horario ul { list-style: none; margin: 0 0 var(--space-1); padding: 0 0 0 calc(1rem + var(--space-2)); }
+.map-ficha-nota, .leaflet-popup-content .map-ficha-nota { font-size: var(--font-size-xs); color: var(--warn); }
+.map-ficha-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
 
 @media (prefers-reduced-motion: reduce) {
     .destino-seta .icon { transition: none; }
@@ -1636,6 +1796,70 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
+/* Mobile tab bar (src/partials/footer.html) — the five main areas, fixed at
+   the bottom on phones. Hidden from 769px up, where the masthead nav is enough. */
+.tab-bar { display: none; }
+
+@media (max-width: 768px) {
+    .tab-bar {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9996;
+        background: var(--paper);
+        border-top: 2px solid var(--rule-strong);
+        padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tab-bar ul {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .tab-bar a {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        min-height: 3.5rem;
+        padding: var(--space-2) var(--space-1);
+        color: var(--ink-3);
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+    }
+    .tab-bar a::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: 20%;
+        right: 20%;
+        height: 3px;
+        background: transparent;
+    }
+    .tab-bar a:hover { color: var(--ria); }
+    .tab-bar a[aria-current="page"] { color: var(--terra); }
+    .tab-bar a[aria-current="page"]::before { background: var(--terra); }
+    .tab-bar .icon { width: 1.5rem; height: 1.5rem; }
+    .tab-bar .favorites-count {
+        position: absolute;
+        top: 0.25rem;
+        left: calc(50% + 0.5rem);
+    }
+
+    /* Keep page content and other fixed bits clear of the bar */
+    body { padding-bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom, 0px)); }
+    .scroll-to-top,
+    .notification { bottom: calc(3.5rem + 2px + var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (max-width: 1024px) {
     .nav-index-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .colophon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }

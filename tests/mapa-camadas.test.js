@@ -2,6 +2,9 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+// Margem para a primeira execução, ainda sem módulos transformados em cache
+const ESPERA = { timeout: 5000 }
+
 const page = readFileSync(resolve(process.cwd(), 'mapa.html'), 'utf8')
 const mainHtml = page.match(/<main[\s\S]*<\/main>/)[0]
 
@@ -11,6 +14,10 @@ function fakeLeaflet() {
   const layer = () => {
     const l = {
       children: [],
+      on() { return l },
+      hasLayer: (c) => l.children.includes(c),
+      addLayer(c) { l.children.push(c); return l },
+      removeLayer(c) { l.children = l.children.filter((x) => x !== c); return l },
       addTo(target) { (target === map ? onMap.add(l) : target.children.push(l)); return l },
       bindPopup(content) { l.popup = content; return l },
       openPopup() { return l },
@@ -45,7 +52,7 @@ const overpassResponse = {
   ]
 }
 
-async function load(search = '') {
+async function load(search = '', { limpar = true } = {}) {
   vi.resetModules()
   document.body.innerHTML = mainHtml
   window.history.replaceState(null, '', `/mapa.html${search}`)
@@ -55,6 +62,9 @@ async function load(search = '') {
   const fetchMock = vi.fn(async () => ({ ok: true, json: async () => overpassResponse }))
   vi.stubGlobal('fetch', fetchMock)
   const mod = await import('../src/data/mapa.js')
+  // Ao abrir pesquisa os serviços à volta do centro de Faro: esperar que termine
+  await vi.waitFor(() => expect(document.getElementById('perto-status').textContent).toMatch(/centro de Faro|Não foi possível/), ESPERA)
+  if (limpar) fetchMock.mockClear()
   return { mod, fake, fetchMock }
 }
 
@@ -94,11 +104,11 @@ describe('alternar camadas', () => {
     box.checked = true
     box.dispatchEvent(new Event('change'))
     const status = document.getElementById('camadas-status')
-    await vi.waitFor(() => expect(status.textContent).toBe('Veterinário: 2'))
+    await vi.waitFor(() => expect(status.textContent).toBe('Veterinário: 2'), ESPERA)
     expect(fetchMock).toHaveBeenCalledOnce()
 
     const group = [...fake.onMap].find((l) => l.children.length === 2)
-    const popup = group.children[0].popup
+    const popup = group.children[0].popup() // ficha construída ao abrir
     expect(popup.querySelector('strong').textContent).toBe('Vet <b>Teste</b>')
     expect(popup.querySelector('b')).toBeNull()
     expect(popup.querySelector('a[href^="tel:"]').getAttribute('href')).toBe('tel:+351289000000')
@@ -109,15 +119,16 @@ describe('alternar camadas', () => {
 
     box.checked = true
     box.dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(fake.onMap.has(group)).toBe(true))
+    await vi.waitFor(() => expect(fake.onMap.has(group)).toBe(true), ESPERA)
     expect(fetchMock).toHaveBeenCalledOnce() // reutiliza o grupo já carregado
   })
 
   it('ativa camadas pedidas no URL', async () => {
-    const { fetchMock } = await load('?camada=coworking')
+    const { fetchMock } = await load('?camada=coworking', { limpar: false })
     expect(document.getElementById('camada-coworking').checked).toBe(true)
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
-    expect(decodeURIComponent(fetchMock.mock.calls[0][1].body)).toContain('coworking_space')
+    await vi.waitFor(() => expect(document.getElementById('camadas-status').textContent).toMatch(/Coworking/), ESPERA)
+    const corpos = fetchMock.mock.calls.map((c) => decodeURIComponent(c[1].body))
+    expect(corpos.some((b) => b.includes('coworking_space'))).toBe(true)
   })
 
   it('em erro desmarca a camada e avisa', async () => {
@@ -127,7 +138,7 @@ describe('alternar camadas', () => {
     const box = document.getElementById('camada-coworking')
     box.checked = true
     box.dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(box.checked).toBe(false))
+    await vi.waitFor(() => expect(box.checked).toBe(false), ESPERA)
     expect(document.getElementById('camadas-status').textContent).toMatch(/Não foi possível/)
   })
 })

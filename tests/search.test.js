@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { SearchManager, renderSearchResults } from '../src/utils/search.js'
+import { SearchManager, renderSearchResults, groupResults } from '../src/utils/search.js'
 import { htmlPages } from '../scripts/pages.mjs'
 
 const sm = new SearchManager()
@@ -158,11 +158,34 @@ describe('farmácias, restaurantes e hotéis', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
-  it('"Almeida" encontra só a Farmácia Almeida, e não as ruas com esse nome', async () => {
-    const results = (await loaded()).search('Almeida')
-    expect(results.map((r) => r.title)).toEqual(['Farmácia Almeida'])
+  it('"Almeida" traz primeiro a Farmácia Almeida e só depois os locais com Almeida na morada', async () => {
+    const local = await loaded()
+    const results = local.search('Almeida')
+    expect(results[0].title).toBe('Farmácia Almeida')
     expect(results[0].url).toBe('saude.html#farm-02')
     expect(results[0].description).toContain('Estrada Senhora da Saúde')
+    const byAddress = results.slice(1)
+    for (const r of byAddress) {
+      expect(r.address.toLowerCase(), r.title).toContain('almeida')
+      expect(r.score, r.title).toBeLessThan(results[0].score)
+    }
+  })
+
+  it('pesquisa pela morada, sem acentos, e destaca-a na descrição', async () => {
+    const local = await loaded()
+    const place = local.searchIndex.find((i) => i.type === 'location' && /rua/i.test(i.address))
+    const street = place.address.split(',')[0]
+    const plain = street.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
+    const result = local.search(plain).find((r) => r.id === place.id)
+    expect(result, street).toBeTruthy()
+    expect(result.descriptionHighlight.some((p) => p.match)).toBe(true)
+  })
+
+  it('cada local fica na sua categoria', async () => {
+    const local = await loaded()
+    expect(new Set(local.searchIndex.filter((i) => i.url.startsWith('saude.html#farm')).map((i) => i.category))).toEqual(new Set(['pharmacy']))
+    expect(new Set(local.searchIndex.filter((i) => i.url.startsWith('restaurantes.html#')).map((i) => i.category))).toEqual(new Set(['restaurant']))
+    expect(new Set(local.searchIndex.filter((i) => i.url.startsWith('hoteis.html#')).map((i) => i.category))).toEqual(new Set(['lodging']))
   })
 
   it.each([
@@ -194,6 +217,91 @@ describe('farmácias, restaurantes e hotéis', () => {
 
     vi.stubGlobal('fetch', online())
     await local.loadPlaces()
-    expect(local.search('Almeida')).toHaveLength(1)
+    expect(local.search('Almeida')[0].title).toBe('Farmácia Almeida')
+  })
+})
+
+describe('agrupamento, filtros e sugestões', () => {
+  const entry = (id, category, title, extra = {}) => ({
+    id, type: category === 'page' || category === 'service' ? category : 'location', category,
+    title, description: `${title} desc`, url: `${id}.html`, keywords: [], ...extra
+  })
+
+  function sample() {
+    const local = new SearchManager()
+    local.searchIndex = [
+      entry('p1', 'page', 'Zeta página'),
+      entry('r1', 'restaurant', 'Zeta Tasca'),
+      entry('r2', 'restaurant', 'Outra', { address: 'Rua Zeta, 1' }),
+      entry('h1', 'lodging', 'Zeta')
+    ]
+    return local
+  }
+
+  it('groupResults agrupa por categoria, com o grupo do melhor resultado primeiro', () => {
+    const groups = groupResults(sample().search('zeta'))
+    expect(groups[0].category).toBe('lodging') // título igual ao termo
+    expect(groups.map((g) => g.category).sort()).toEqual(['lodging', 'page', 'restaurant'])
+    const rest = groups.find((g) => g.category === 'restaurant').results.map((r) => r.id)
+    expect(rest).toEqual(['r1', 'r2']) // nome antes de morada
+  })
+
+  it('mostra um título por grupo e filtros com o número de resultados', () => {
+    const box = document.createElement('div')
+    renderSearchResults(sample().search('zeta'), box)
+    expect([...box.querySelectorAll('.search-group-title')].map((h) => h.textContent)).toEqual(['Onde ficar', 'Páginas', 'Onde comer'])
+    const filters = [...box.querySelectorAll('.search-filter')]
+    expect(filters.map((f) => f.textContent)).toEqual(['Todos (4)', 'Onde ficar (1)', 'Páginas (1)', 'Onde comer (2)'])
+    expect(filters[0].getAttribute('aria-pressed')).toBe('true')
+    expect(box.querySelectorAll('[role="option"]')).toHaveLength(4)
+    expect(box.querySelector('[role="listbox"]').id).toBe('search-results-listbox')
+  })
+
+  it('o filtro mostra só essa categoria e chama onFilter ao clicar', () => {
+    const box = document.createElement('div')
+    const status = document.createElement('div')
+    const onFilter = vi.fn()
+    const applied = renderSearchResults(sample().search('zeta'), box, status, { filter: 'restaurant', onFilter })
+    expect(applied).toBe('restaurant')
+    expect([...box.querySelectorAll('[role="option"]')].map((o) => o.dataset.url)).toEqual(['r1.html', 'r2.html'])
+    expect(status.textContent).toBe('2 resultados encontrados')
+    box.querySelector('.search-filter[data-filter="all"]').click()
+    expect(onFilter).toHaveBeenCalledWith('all')
+  })
+
+  it('um filtro sem resultados no novo termo volta a "Todos"', () => {
+    const box = document.createElement('div')
+    expect(renderSearchResults(sample().search('zeta'), box, null, { filter: 'pharmacy' })).toBe('all')
+  })
+
+  it('com uma só categoria não mostra filtros', () => {
+    const box = document.createElement('div')
+    renderSearchResults(sample().search('tasca'), box)
+    expect(box.querySelector('.search-filters')).toBeNull()
+  })
+
+  it('sem resultados mostra a mensagem e pesquisas para experimentar', () => {
+    const box = document.createElement('div')
+    const onSuggestion = vi.fn()
+    renderSearchResults([], box, null, { popular: ['Praias', 'Urgências'], onSuggestion })
+    expect(box.querySelector('.search-no-results').textContent).toContain('Nenhum resultado')
+    const buttons = [...box.querySelectorAll('.search-suggestion')]
+    expect(buttons.map((b) => b.textContent)).toEqual(['Praias', 'Urgências'])
+    buttons[0].click()
+    expect(onSuggestion).toHaveBeenCalledWith('Praias')
+  })
+
+  it('getSuggestions encontra palavras no meio do texto, sem repetir o termo', () => {
+    const suggestions = sm.getSuggestions('urgen')
+    expect(suggestions.length).toBeGreaterThan(0)
+    expect(suggestions.every((s) => /(^|[\s\-:,·])urg[eê]n/i.test(s.normalize('NFD').replace(/\p{M}/gu, '')))).toBe(true)
+    expect(sm.getSuggestions('mapa').map((s) => s.toLowerCase())).not.toContain('mapa')
+    expect(sm.getSuggestions('hosp', 'en').length).toBeGreaterThan(0)
+  })
+
+  it.each(['pt', 'en'])('todas as pesquisas frequentes (%s) têm resultados', (lang) => {
+    for (const term of sm.getPopularSearches(lang)) {
+      expect(sm.search(term, lang).length, term).toBeGreaterThan(0)
+    }
   })
 })

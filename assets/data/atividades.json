@@ -1,0 +1,461 @@
+{
+  "updated": "2026-12-22",
+  "currency": "EUR",
+  "notes": "Atividades do planeador (planeador.html, src/ui/planeador.js). price.status / hours.status: 'verified' (lido na página oficial em 'source', na data 'verified'), 'from' (valor mínimo indicado pelo operador), 'free' (espaço público), 'variable' (depende do sítio ou do evento), 'unverified' (não confirmado: mostrar 'a confirmar' com ligação para 'source'), 'open_access' (espaço público sem horário). duration_min e travel_min são estimativas do projeto. Coordenadas do OpenStreetMap (Nominatim). weekdays: 0 = domingo.",
+  "activities": [
+    {
+      "id": "cidade-velha",
+      "name": { "pt": "Passeio pela Cidade Velha", "en": "Walk through the Old Town" },
+      "summary": {
+        "pt": "Entre pelo Arco da Vila e percorra as ruas muralhadas até ao Largo da Sé e à Porta Nova, com vista para a Ria Formosa.",
+        "en": "Go in through the Arco da Vila and walk the walled streets to Largo da Sé and Porta Nova, with views over the Ria Formosa."
+      },
+      "place": { "pt": "Arco da Vila, Cidade Velha", "en": "Arco da Vila, Old Town" },
+      "lat": 37.014661,
+      "lng": -7.934822,
+      "duration_min": 60,
+      "travel_min": 0,
+      "interests": ["historia_cultura", "passeio"],
+      "setting": "exterior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "a_pe",
+      "wheelchair": "parcial",
+      "wheelchair_note": {
+        "pt": "Calçada e algumas rampas; há um itinerário acessível do Turismo de Portugal.",
+        "en": "Cobbles and some slopes; Turismo de Portugal publishes an accessible route."
+      },
+      "wheelchair_source": { "name": "VisitPortugal — Faro accessible tour", "url": "https://www.visitportugal.com/en/content/faro-accessible-tour" },
+      "price": { "status": "free" },
+      "hours": { "status": "open_access" }
+    },
+    {
+      "id": "se-catedral",
+      "name": { "pt": "Sé de Faro e torre", "en": "Faro Cathedral and bell tower" },
+      "summary": {
+        "pt": "Catedral gótica com capelas de talha dourada, museu e torre com vista sobre a cidade e a ria.",
+        "en": "Gothic cathedral with gilded chapels, a museum and a tower with views over the city and the lagoon."
+      },
+      "place": { "pt": "Largo da Sé, Cidade Velha", "en": "Largo da Sé, Old Town" },
+      "lat": 37.013282,
+      "lng": -7.935226,
+      "duration_min": 60,
+      "travel_min": 0,
+      "interests": ["historia_cultura"],
+      "setting": "interior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "a_pe",
+      "wheelchair": "nao",
+      "wheelchair_note": {
+        "pt": "Acesso com escadas; a torre só por escada.",
+        "en": "Access involves stairs; the tower is stairs only."
+      },
+      "wheelchair_source": { "name": "VisitPortugal — Faro accessible tour", "url": "https://www.visitportugal.com/en/content/faro-accessible-tour" },
+      "price": {
+        "status": "unverified",
+        "details": { "pt": "Entrada paga.", "en": "Paid entry." },
+        "source": { "name": "Turismo do Algarve — Igreja da Sé de Faro", "url": "https://visitalgarve.pt/Equipamento/7567/Igreja%20da%20S%C3%A9%20de%20Faro" }
+      },
+      "hours": {
+        "status": "unverified",
+        "source": { "name": "Turismo do Algarve — Igreja da Sé de Faro", "url": "https://visitalgarve.pt/Equipamento/7567/Igreja%20da%20S%C3%A9%20de%20Faro" }
+      }
+    },
+    {
+      "id": "museu-municipal",
+      "name": { "pt": "Museu Municipal de Faro", "en": "Faro Municipal Museum" },
+      "summary": {
+        "pt": "No antigo Convento de Nossa Senhora da Assunção: claustro renascentista, arqueologia romana (incluindo o mosaico do Oceano) e exposições temporárias.",
+        "en": "In the former Convent of Our Lady of the Assumption: Renaissance cloister, Roman archaeology (including the Ocean mosaic) and temporary exhibitions."
+      },
+      "place": { "pt": "Largo D. Afonso III, 14, Cidade Velha", "en": "Largo D. Afonso III, 14, Old Town" },
+      "lat": 37.01276,
+      "lng": -7.933792,
+      "duration_min": 75,
+      "travel_min": 0,
+      "interests": ["historia_cultura"],
+      "setting": "interior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "pouco",
+      "access": "a_pe",
+      "wheelchair": null,
+      "price": {
+        "status": "verified",
+        "adult": 4,
+        "reduced": 2,
+        "child": 1,
+        "family": 10,
+        "details": {
+          "pt": "Adultos 4 €; professores, estudantes, reformados e jovens dos 13 aos 26 anos 2 €; dos 3 aos 12 anos 1 €; até 3 anos gratuito; bilhete familiar (2 adultos e 2 crianças) 10 €.",
+          "en": "Adults €4; teachers, students, retirees and young people aged 13–26 €2; ages 3–12 €1; under 3 free; family ticket (2 adults and 2 children) €10."
+        },
+        "source": { "name": "Câmara Municipal de Faro — Museu Municipal", "url": "https://www.cm-faro.pt/pt/menu/1802/museu-municipal-de-faro.aspx" },
+        "verified": "2026-12-22"
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Terça a sexta 10h00–18h00; sábado e domingo 10h30–17h00; última entrada 30 min antes. Encerra à segunda-feira.",
+          "en": "Tuesday to Friday 10:00–18:00; Saturday and Sunday 10:30–17:00; last entry 30 min before closing. Closed on Mondays."
+        },
+        "closed_weekdays": [1],
+        "source": { "name": "Câmara Municipal de Faro — Museu Municipal", "url": "https://www.cm-faro.pt/pt/menu/1802/museu-municipal-de-faro.aspx" },
+        "verified": "2026-12-22"
+      }
+    },
+    {
+      "id": "carmo-capela-ossos",
+      "name": { "pt": "Igreja do Carmo e Capela dos Ossos", "en": "Carmo Church and Chapel of Bones" },
+      "summary": {
+        "pt": "Igreja barroca com talha dourada e, nas traseiras, a capela revestida de ossos e crânios.",
+        "en": "Baroque church with gilded woodwork and, at the back, the chapel lined with bones and skulls."
+      },
+      "place": { "pt": "Largo do Carmo", "en": "Largo do Carmo" },
+      "lat": 37.020237,
+      "lng": -7.934747,
+      "duration_min": 30,
+      "travel_min": 10,
+      "interests": ["historia_cultura"],
+      "setting": "interior",
+      "groups": ["individual", "casal", "amigos"],
+      "walking": "pouco",
+      "access": "a_pe",
+      "wheelchair": "nao",
+      "wheelchair_note": {
+        "pt": "A capela tem degraus e um corredor estreito.",
+        "en": "The chapel has steps and a narrow corridor."
+      },
+      "wheelchair_source": { "name": "VisitPortugal — Faro accessible tour", "url": "https://www.visitportugal.com/en/content/faro-accessible-tour" },
+      "price": {
+        "status": "unverified",
+        "source": { "name": "Turismo do Algarve — Igrejas, capelas e ermidas", "url": "https://visitalgarve.pt/pt/3295/igrejas-capelas-e-ermidas.aspx" }
+      },
+      "hours": {
+        "status": "unverified",
+        "source": { "name": "Turismo do Algarve — Igrejas, capelas e ermidas", "url": "https://visitalgarve.pt/pt/3295/igrejas-capelas-e-ermidas.aspx" }
+      }
+    },
+    {
+      "id": "ciencia-viva",
+      "name": { "pt": "Centro Ciência Viva do Algarve", "en": "Algarve Living Science Centre" },
+      "summary": {
+        "pt": "Exposições interativas de ciência e aquários, junto à Doca.",
+        "en": "Hands-on science exhibitions and aquariums, next to the marina."
+      },
+      "place": { "pt": "Rua Comandante Francisco Manuel, junto à Doca", "en": "Rua Comandante Francisco Manuel, by the marina" },
+      "lat": 37.013373,
+      "lng": -7.936153,
+      "duration_min": 90,
+      "travel_min": 0,
+      "interests": ["ciencia", "natureza"],
+      "setting": "interior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "pouco",
+      "access": "a_pe",
+      "wheelchair": null,
+      "price": {
+        "status": "verified",
+        "adult": 5,
+        "reduced": 3,
+        "child": 3,
+        "details": {
+          "pt": "Adulto 5 €; criança, estudante e sénior (+65) 3 €; até 3 anos gratuito; aquários incluídos. Grátis ao domingo (10h–13h e 14h–17h) para residentes em Faro, Loulé e Albufeira.",
+          "en": "Adult €5; child, student and senior (65+) €3; under 3 free; aquariums included. Free on Sundays (10:00–13:00 and 14:00–17:00) for residents of Faro, Loulé and Albufeira."
+        },
+        "source": { "name": "Centro Ciência Viva do Algarve — Preços", "url": "https://ccvalg.pt/web/cont.php?id=52" },
+        "verified": "2026-12-22"
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Terça a domingo 10h00–13h00 e 14h00–18h00 (última entrada 17h00). Encerra à segunda; de 26 de dezembro a 27 de fevereiro também ao domingo. Fecha a 24, 25 e 31 de dezembro, 1 de janeiro, Domingo de Páscoa e 1 de maio.",
+          "en": "Tuesday to Sunday 10:00–13:00 and 14:00–18:00 (last entry 17:00). Closed on Mondays; from 26 December to 27 February also on Sundays. Closed 24, 25 and 31 December, 1 January, Easter Sunday and 1 May."
+        },
+        "closed_weekdays": [1],
+        "closed_periods": [{ "from": "12-26", "to": "02-27", "weekdays": [0] }],
+        "closed_dates": ["12-24", "12-25", "12-31", "01-01", "05-01"],
+        "source": { "name": "Centro Ciência Viva do Algarve — Horários", "url": "https://ccvalg.pt/web/cont.php?id=51" },
+        "verified": "2026-12-22"
+      }
+    },
+    {
+      "id": "jardim-doca",
+      "name": { "pt": "Jardim Manuel Bivar e a Doca", "en": "Manuel Bivar Garden and the marina" },
+      "summary": {
+        "pt": "O jardim à beira da Doca, com o coreto e os barcos de recreio: bom para uma pausa entre visitas.",
+        "en": "The garden by the marina, with its bandstand and pleasure boats: a good break between visits."
+      },
+      "place": { "pt": "Praça D. Francisco Gomes, Baixa", "en": "Praça D. Francisco Gomes, downtown" },
+      "lat": 37.015341,
+      "lng": -7.935104,
+      "duration_min": 30,
+      "travel_min": 0,
+      "interests": ["passeio", "natureza"],
+      "setting": "exterior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "pouco",
+      "access": "a_pe",
+      "wheelchair": null,
+      "price": { "status": "free" },
+      "hours": { "status": "open_access" }
+    },
+    {
+      "id": "parque-ribeirinho",
+      "name": { "pt": "Parque Ribeirinho de Faro", "en": "Faro Riverside Park" },
+      "summary": {
+        "pt": "Passeio a pé ou de bicicleta à beira da Ria Formosa, com caminhos planos e vista para as salinas.",
+        "en": "A walk or bike ride along the Ria Formosa, on flat paths with views of the salt pans."
+      },
+      "place": { "pt": "Parque Ribeirinho, a poente da estação", "en": "Riverside Park, west of the station" },
+      "lat": 37.026815,
+      "lng": -7.947915,
+      "duration_min": 60,
+      "travel_min": 20,
+      "interests": ["natureza", "passeio"],
+      "setting": "exterior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "a_pe",
+      "wheelchair": null,
+      "price": { "status": "free" },
+      "hours": { "status": "open_access" }
+    },
+    {
+      "id": "refeicao-baixa",
+      "name": { "pt": "Almoço ou jantar na Baixa", "en": "Lunch or dinner downtown" },
+      "summary": {
+        "pt": "Peixe grelhado, cataplana ou petiscos nos restaurantes da Baixa e da Cidade Velha.",
+        "en": "Grilled fish, cataplana or petiscos (small plates) in the restaurants downtown and in the Old Town."
+      },
+      "place": { "pt": "Baixa de Faro (vários restaurantes)", "en": "Downtown Faro (several restaurants)" },
+      "lat": 37.01524,
+      "lng": -7.935371,
+      "duration_min": 90,
+      "travel_min": 0,
+      "interests": ["gastronomia"],
+      "setting": "interior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "pouco",
+      "access": "a_pe",
+      "wheelchair": null,
+      "price": { "status": "variable", "details": { "pt": "Depende do restaurante.", "en": "Depends on the restaurant." } },
+      "hours": { "status": "variable" },
+      "links": [{ "label": { "pt": "Restaurantes em Faro", "en": "Restaurants in Faro" }, "href": "restaurantes.html" }]
+    },
+    {
+      "id": "praia-de-faro",
+      "name": { "pt": "Praia de Faro", "en": "Faro Beach" },
+      "summary": {
+        "pt": "Areal extenso entre o mar e a ria, na Ilha de Faro, a cerca de 9 km do centro.",
+        "en": "A long stretch of sand between the sea and the lagoon, on Faro Island, about 9 km from the centre."
+      },
+      "place": { "pt": "Ilha de Faro (autocarros 14, 16 e 17)", "en": "Faro Island (buses 14, 16 and 17)" },
+      "lat": 37.003139,
+      "lng": -7.98599,
+      "duration_min": 180,
+      "travel_min": 50,
+      "interests": ["praia", "natureza"],
+      "setting": "exterior",
+      "good_weather": true,
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "pouco",
+      "access": "transporte",
+      "wheelchair": null,
+      "price": { "status": "free", "details": { "pt": "A praia é gratuita; o autocarro paga-se à parte.", "en": "The beach is free; the bus is paid separately." } },
+      "hours": { "status": "open_access" },
+      "links": [
+        { "label": { "pt": "Praias e barcos", "en": "Beaches and boats" }, "href": "praias.html" },
+        { "label": { "pt": "Autocarros (linhas e horários)", "en": "Buses (lines and timetables)" }, "href": "transportes.html" }
+      ]
+    },
+    {
+      "id": "ilha-farol",
+      "exclusive": "ilhas",
+      "name": { "pt": "Ilha do Farol de barco público", "en": "Farol Island by public boat" },
+      "summary": {
+        "pt": "Barco das Portas do Mar até à Ilha do Farol (cerca de 40 min): praia, farol e o núcleo de casas de pescadores.",
+        "en": "Boat from Portas do Mar to Farol Island (about 40 min): beach, lighthouse and the fishermen's houses."
+      },
+      "place": { "pt": "Partida: Cais das Portas do Mar (Porta Nova)", "en": "Departure: Portas do Mar pier (Porta Nova)" },
+      "lat": 37.012231,
+      "lng": -7.936138,
+      "duration_min": 240,
+      "travel_min": 0,
+      "interests": ["praia", "natureza"],
+      "setting": "exterior",
+      "good_weather": true,
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "transporte",
+      "wheelchair": null,
+      "season": { "from": "05-01", "to": "10-31" },
+      "price": {
+        "status": "verified",
+        "adult": 6.15,
+        "child": 3,
+        "details": {
+          "pt": "Ida e volta: adulto 6,15 €, criança 3,00 €.",
+          "en": "Return: adult €6.15, child €3.00."
+        },
+        "source": { "name": "Câmara Municipal de Faro — Horário Ilha do Farol / Ilha da Culatra 2026", "url": "https://api.faro.pt/uploads/1/8/planear/como%20chegar/hor%C3%A1rio%20farol_2026.pdf" },
+        "verified": "2026-11-21"
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Barcos de 1 de maio a 31 de outubro; horários de cada época na página Praias e Ilhas.",
+          "en": "Boats from 1 May to 31 October; timetables for each season on the Beaches and Islands page."
+        },
+        "source": { "name": "Câmara Municipal de Faro — Horário Ilha do Farol / Ilha da Culatra 2026", "url": "https://api.faro.pt/uploads/1/8/planear/como%20chegar/hor%C3%A1rio%20farol_2026.pdf" },
+        "verified": "2026-11-21"
+      },
+      "links": [{ "label": { "pt": "Horários dos barcos", "en": "Boat timetables" }, "href": "praias.html" }]
+    },
+    {
+      "id": "ilha-culatra",
+      "exclusive": "ilhas",
+      "name": { "pt": "Ilha da Culatra de barco público", "en": "Culatra Island by public boat" },
+      "summary": {
+        "pt": "Barco das Portas do Mar até à aldeia piscatória da Culatra (cerca de 50 min), sem carros, com praia do lado do mar.",
+        "en": "Boat from Portas do Mar to the car-free fishing village of Culatra (about 50 min), with a beach on the ocean side."
+      },
+      "place": { "pt": "Partida: Cais das Portas do Mar (Porta Nova)", "en": "Departure: Portas do Mar pier (Porta Nova)" },
+      "lat": 37.012231,
+      "lng": -7.936138,
+      "duration_min": 240,
+      "travel_min": 0,
+      "interests": ["praia", "natureza", "gastronomia"],
+      "setting": "exterior",
+      "good_weather": true,
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "transporte",
+      "wheelchair": null,
+      "season": { "from": "06-01", "to": "08-31" },
+      "price": {
+        "status": "verified",
+        "adult": 7.15,
+        "child": 3.5,
+        "details": {
+          "pt": "Ida e volta: adulto 7,15 €, criança 3,50 €.",
+          "en": "Return: adult €7.15, child €3.50."
+        },
+        "source": { "name": "Câmara Municipal de Faro — Horário Ilha do Farol / Ilha da Culatra 2026", "url": "https://api.faro.pt/uploads/1/8/planear/como%20chegar/hor%C3%A1rio%20farol_2026.pdf" },
+        "verified": "2026-11-21"
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Barcos de 1 de junho a 31 de agosto; horários na página Praias e Ilhas.",
+          "en": "Boats from 1 June to 31 August; timetables on the Beaches and Islands page."
+        },
+        "source": { "name": "Câmara Municipal de Faro — Horário Ilha do Farol / Ilha da Culatra 2026", "url": "https://api.faro.pt/uploads/1/8/planear/como%20chegar/hor%C3%A1rio%20farol_2026.pdf" },
+        "verified": "2026-11-21"
+      },
+      "links": [{ "label": { "pt": "Horários dos barcos", "en": "Boat timetables" }, "href": "praias.html" }]
+    },
+    {
+      "id": "ilha-deserta",
+      "exclusive": "ilhas",
+      "name": { "pt": "Ilha Deserta (Barreta) de ferry", "en": "Deserta Island (Barreta) by ferry" },
+      "summary": {
+        "pt": "Ferry privado do Cais da Porta Nova até à Ilha Deserta (cerca de 45 min), com praia selvagem e passadiço.",
+        "en": "Private ferry from the Porta Nova pier to Deserta Island (about 45 min), with an unspoilt beach and boardwalk."
+      },
+      "place": { "pt": "Partida: Cais da Porta Nova", "en": "Departure: Porta Nova pier" },
+      "lat": 37.012231,
+      "lng": -7.936138,
+      "duration_min": 240,
+      "travel_min": 0,
+      "interests": ["praia", "natureza"],
+      "setting": "exterior",
+      "good_weather": true,
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "transporte",
+      "wheelchair": null,
+      "price": {
+        "status": "from",
+        "from": 5,
+        "details": {
+          "pt": "O operador indica «desde 5 €», sem dizer se é ida ou ida e volta.",
+          "en": "The operator states \"from €5\", without saying whether it is one way or return."
+        },
+        "source": { "name": "Ilha Deserta (Animaris) — Ferry", "url": "https://www.ilhadeserta.com/en/shuttle-ferry" },
+        "verified": "2026-12-22"
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Segundo o operador, funciona todos os dias do ano, com saídas regulares; consulte as horas na reserva.",
+          "en": "According to the operator, it runs every day of the year at regular intervals; check times when booking."
+        },
+        "source": { "name": "Ilha Deserta (Animaris) — Ferry", "url": "https://www.ilhadeserta.com/en/shuttle-ferry" },
+        "verified": "2026-12-22"
+      }
+    },
+    {
+      "id": "caminho-ludo",
+      "name": { "pt": "Caminho do Ludo (observação de aves)", "en": "Ludo trail (birdwatching)" },
+      "summary": {
+        "pt": "Percurso plano entre lagoas e salinas do Parque Natural da Ria Formosa, onde é frequente ver flamingos.",
+        "en": "A flat route between the lagoons and salt pans of the Ria Formosa Natural Park, where flamingos are often seen."
+      },
+      "place": { "pt": "Ludo, Parque Natural da Ria Formosa (perto da Praia de Faro)", "en": "Ludo, Ria Formosa Natural Park (near Faro Beach)" },
+      "lat": 37.016832,
+      "lng": -7.988471,
+      "duration_min": 150,
+      "travel_min": 40,
+      "interests": ["natureza"],
+      "setting": "exterior",
+      "good_weather": true,
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "muito",
+      "access": "transporte",
+      "wheelchair": null,
+      "price": { "status": "free" },
+      "hours": { "status": "open_access" },
+      "info_source": { "name": "ICNF — Mapa do Parque Natural da Ria Formosa", "url": "https://www.icnf.pt/api/file/doc/f61c223d0d89e467" }
+    },
+    {
+      "id": "milreu",
+      "name": { "pt": "Ruínas Romanas de Milreu", "en": "Roman ruins of Milreu" },
+      "summary": {
+        "pt": "Villa romana em Estoi, com mosaicos e um templo das águas.",
+        "en": "Roman villa in Estoi, with mosaics and a water temple."
+      },
+      "place": { "pt": "Estoi (concelho de Faro)", "en": "Estoi (Faro municipality)" },
+      "lat": 37.095167,
+      "lng": -7.904026,
+      "duration_min": 60,
+      "travel_min": 50,
+      "interests": ["historia_cultura"],
+      "setting": "exterior",
+      "groups": ["individual", "casal", "familia", "amigos"],
+      "walking": "moderado",
+      "access": "transporte",
+      "wheelchair": null,
+      "status": {
+        "state": "temporarily_closed",
+        "note": { "pt": "Temporariamente encerradas para obras, segundo o Património Cultural.", "en": "Temporarily closed for works, according to Património Cultural." },
+        "source": { "name": "Património Cultural — Ruínas Romanas de Milreu", "url": "https://bilheteira.patrimoniocultural.gov.pt/pt/monument/35" },
+        "verified": "2026-12-22"
+      },
+      "price": {
+        "status": "unverified",
+        "source": { "name": "Património Cultural — Ruínas Romanas de Milreu", "url": "https://bilheteira.patrimoniocultural.gov.pt/pt/monument/35" }
+      },
+      "hours": {
+        "status": "verified",
+        "text": {
+          "pt": "Maio a setembro: terça a domingo 10h00–13h00 e 14h00–18h00; outubro a abril: terça a domingo 9h00–13h00 e 14h00–17h00. Encerra à segunda.",
+          "en": "May to September: Tuesday to Sunday 10:00–13:00 and 14:00–18:00; October to April: Tuesday to Sunday 9:00–13:00 and 14:00–17:00. Closed on Mondays."
+        },
+        "closed_weekdays": [1],
+        "source": { "name": "Património Cultural — Ruínas Romanas de Milreu", "url": "https://bilheteira.patrimoniocultural.gov.pt/pt/monument/35" },
+        "verified": "2026-12-22"
+      }
+    }
+  ]
+}

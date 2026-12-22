@@ -31,7 +31,8 @@
 .scroll-to-top .icon { width: 1.125rem; height: 1.125rem; }
 
 @media (max-width: 480px) {
-    .scroll-to-top { bottom: var(--space-4); left: var(--space-4); }
+    /* sits above the mobile tab bar (.tab-bar in style.css) */
+    .scroll-to-top { bottom: calc(3.5rem + 2px + var(--space-4) + env(safe-area-inset-bottom, 0px)); left: var(--space-4); }
 }
 
 .fade-in { animation: fade-in-up var(--transition-slow) both; }

@@ -90,6 +90,7 @@ A informação é compilada a partir de fontes públicas e abertas. Dados em tem
 | 📊 **INE** | População do concelho (Censos 2021) em `assets/data/municipio-faro.json` | [ine.pt](https://www.ine.pt) |
 | 🏨 **VisitPortugal** | Verificação de alojamentos em `assets/data/hoteis.json` | [visitportugal.com](https://www.visitportugal.com) |
 | 🏛️ **Fontes oficiais** | Câmara Municipal de Faro, gov.pt / ePortugal, SNS, FAGAR – consultadas para verificar contactos | [cm-faro.pt](https://www.cm-faro.pt) · [gov.pt](https://www.gov.pt) |
+| 🗓️ **Planeador de atividades** | Preços e horários de `assets/data/atividades.json`, lidos nas páginas oficiais e guardados com a fonte e a data (os não confirmados aparecem «a confirmar», com ligação): Museu Municipal (Câmara de Faro), Centro Ciência Viva do Algarve, Património Cultural (Milreu), Ilha Deserta (Animaris), horário dos barcos da Câmara; Turismo do Algarve e VisitPortugal para confirmar | [cm-faro.pt](https://www.cm-faro.pt/pt/menu/1802/museu-municipal-de-faro.aspx) · [ccvalg.pt](https://ccvalg.pt/web/cont.php?id=52) · [patrimoniocultural.gov.pt](https://bilheteira.patrimoniocultural.gov.pt/pt/monument/35) · [ilhadeserta.com](https://www.ilhadeserta.com/en/shuttle-ferry) · [visitalgarve.pt](https://visitalgarve.pt) |
 
 
 ---
@@ -346,6 +347,7 @@ As páginas estão organizadas por ordem de prioridade para os utilizadores:
 |--------|-----------|------|
 | 🎭 **Lazer** | Cultura e turismo | `lazer.html` |
 | 📅 **O que fazer hoje** | Eventos e atividades | `oque-fazer-hoje.html` |
+| 🗓️ **Planeador de atividades** | Roteiro à medida do tempo, interesses, orçamento, grupo e mobilidade, com alternativas para mau tempo | `planeador.html` |
 
 ### ⚪ Mais Informações
 | Página | Descrição | Link |

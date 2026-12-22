@@ -1,6 +1,6 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v22';
+const CACHE_VERSION = 'v23';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 const OFFLINE_URL_EN = './en/offline.html';
@@ -41,6 +41,7 @@ const HTML_PAGES = [
     './restaurantes.html',
     './hoteis.html',
     './oque-fazer-hoje.html',
+    './planeador.html',
     './mapa.html',
     './problemas-frequentes.html',
     './viver-em-faro.html',
@@ -62,6 +63,7 @@ const HTML_PAGES = [
     './en/restaurantes.html',
     './en/hoteis.html',
     './en/oque-fazer-hoje.html',
+    './en/planeador.html',
     './en/mapa.html',
     './en/problemas-frequentes.html',
     './en/viver-em-faro.html',
@@ -81,7 +83,8 @@ const DATA_FILES = [
     './assets/data/municipio-faro.json',
     './assets/data/farmacias.json',
     './assets/data/alertas.json',
-    './assets/data/barcos.json'
+    './assets/data/barcos.json',
+    './assets/data/atividades.json'
 ];
 
 // Instalação do Service Worker

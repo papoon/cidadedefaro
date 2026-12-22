@@ -2,7 +2,7 @@
 // Fonte: Open-Meteo Marine API (https://open-meteo.com/en/docs/marine-weather-api), CC BY 4.0, sem chave.
 // As marés vêm de sea_level_height_msl (modelo, resolução horária): são indicativas, não servem para navegar.
 
-import { t, fill, el, currentLang, lisbonIso, fetchJsonCached, onReady, openMeteoSource } from '../utils/live-data.js';
+import { t, fill, el, currentLang, lisbonIso, fetchJsonWithMeta, onReady, openMeteoSource, freshnessNote } from '../utils/live-data.js';
 
 const LAT = 36.99;  // mar ao largo da Praia de Faro
 const LNG = -7.93;
@@ -58,7 +58,7 @@ function tideText(tide, nowIso) {
         : fill(t('sea.tide_tomorrow', 'amanhã, por volta das {time}'), { time: hour });
 }
 
-function render(container, sea) {
+function render(container, sea, meta) {
     const nowIso = lisbonIso();
     const list = el('dl', 'live-data-list');
     const row = (label, value) => {
@@ -77,19 +77,31 @@ function render(container, sea) {
     if (sea.low) row(t('sea.low_tide', 'Próxima maré vazia'), tideText(sea.low, nowIso));
 
     const note = el('p', 'live-data-note', t('sea.tide_note', 'Valores de modelo, indicativos. Não use para navegação.'));
-    container.replaceChildren(list, note, openMeteoSource());
+    container.replaceChildren(list, note, openMeteoSource(), freshnessNote(meta));
+}
+
+/**
+ * Estado do mar (cache de 1 h; sem rede, os últimos dados até 24 h, marcados como antigos)
+ * @returns {Promise<{sea: Object, meta: {fetchedAt: number, stale: boolean}}>} Rejeita sem dados
+ */
+export async function loadSea() {
+    const { data, fetchedAt, stale } = await fetchJsonWithMeta(MARINE_URL, CACHE_KEY, CACHE_TTL_MS);
+    const sea = parseMarine(data);
+    if (!sea) throw new Error('sem dados do mar');
+    return { sea, meta: { fetchedAt, stale } };
 }
 
 async function init() {
     const container = document.getElementById('sea-conditions');
     if (!container) return;
     let sea = null;
+    let meta = null;
     const show = () => {
-        if (sea) render(container, sea);
+        if (sea) render(container, sea, meta);
         else container.replaceChildren(el('p', 'live-data-note', t('sea.unavailable', 'Dados do mar indisponíveis de momento.')));
     };
     try {
-        sea = parseMarine(await fetchJsonCached(MARINE_URL, CACHE_KEY, CACHE_TTL_MS));
+        ({ sea, meta } = await loadSea());
     } catch (error) {
         console.warn('Erro ao carregar o estado do mar:', error);
     }

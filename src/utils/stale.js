@@ -4,6 +4,10 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Idade máxima de um bloco data-verified: o `npm run check` avisa, e a página mostra
+// um aviso ao visitante (src/ui/stale-notices.js)
+export const VERIFIED_MAX_DAYS = 180;
+
 /**
  * Converte "AAAA-MM-DD" no número do dia, ou null se a data não existir (ex.: 2026-02-30)
  */

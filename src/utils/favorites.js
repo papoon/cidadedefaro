@@ -130,12 +130,12 @@ class FavoritesManager {
      * Atualiza contador de favoritos na UI
      */
     updateFavoritesCount() {
-        const countElement = document.getElementById('favorites-count');
-        if (countElement) {
-            const count = this.favorites.length;
+        // Header star (#favorites-count) + mobile tab bar badge
+        const count = this.favorites.length;
+        document.querySelectorAll('.favorites-count').forEach((countElement) => {
             countElement.textContent = count;
             countElement.style.display = count > 0 ? 'inline-block' : 'none';
-        }
+        });
     }
 
     /**
@@ -279,13 +279,16 @@ function renderFavoritesList(container, filterType = null) {
     const grouped = {
         page: favorites.filter(f => f.type === 'page'),
         service: favorites.filter(f => f.type === 'service'),
+        // Roteiros do planeador (planeador.html?…)
+        roteiro: favorites.filter(f => f.type === 'roteiro'),
         // Restaurantes ('restaurant'), hotéis ('hotel') e qualquer outro tipo são locais
-        location: favorites.filter(f => f.type !== 'page' && f.type !== 'service')
+        location: favorites.filter(f => !['page', 'service', 'roteiro'].includes(f.type))
     };
 
     const typeLabels = {
         page: window.i18n?.t('favorites.type_pages') || 'Páginas',
         service: window.i18n?.t('favorites.type_services') || 'Serviços',
+        roteiro: window.i18n?.t('favorites.type_routes') || 'Roteiros',
         location: window.i18n?.t('favorites.type_locations') || 'Locais'
     };
 

@@ -37,3 +37,29 @@
         </div>
         <p class="colophon-copy" data-i18n="footer.copyright">&copy; 2025–2026 Faro Formoso</p>
     </footer>
+    <!-- Mobile tab bar (≤768px): the five main areas, always in reach. Styles in assets/styles/style.css (.tab-bar). -->
+    <nav class="tab-bar" data-i18n="ui.tab_bar" data-i18n-attr="aria-label" aria-label="Navegação rápida">
+        <ul>
+            <li><a href="index.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                <span data-i18n="nav.home">Início</span>
+            </a></li>
+            <li><a href="lazer.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg>
+                <span data-i18n="nav.discover">Descobrir</span>
+            </a></li>
+            <li><a href="viver-em-faro.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                <span data-i18n="nav.live">Viver</span>
+            </a></li>
+            <li><a href="oque-fazer-hoje.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <span data-i18n="nav.agenda">Agenda</span>
+            </a></li>
+            <li><a href="favoritos.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <span data-i18n="nav.favorites">Favoritos</span>
+                <span class="favorites-count" style="display:none;">0</span>
+            </a></li>
+        </ul>
+    </nav>

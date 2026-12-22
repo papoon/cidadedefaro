@@ -1,4 +1,5 @@
-// live-data.js - Helpers partilhados pelos widgets de dados em tempo real (mar.js, ar-uv.js)
+// live-data.js - Helpers partilhados pelos widgets de dados em tempo real
+// (tempo.js, mar.js, ar-uv.js, avisos-ipma.js, faro-agora.js)
 
 /** Tradução com fallback (o i18n pode ainda não ter carregado). */
 export const t = (key, fallback) => window.i18n?.t(key) || fallback;
@@ -29,16 +30,30 @@ export function lisbonIso(date = new Date()) {
     return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
-/**
- * fetch de JSON com cache em localStorage e timeout.
- * Devolve os dados em cache se ainda forem válidos; senão pede à rede e guarda.
- */
-export async function fetchJsonCached(url, cacheKey, ttlMs, timeoutMs = 8000) {
+// Sem rede, os últimos dados guardados continuam a ser mostrados (marcados como
+// desatualizados) durante este tempo; depois disso, a fonte conta como indisponível.
+export const MAX_STALE_MS = 24 * 60 * 60 * 1000;
+
+function readCache(cacheKey) {
     try {
         const parsed = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-        if (parsed?.timestamp && parsed.data && Date.now() - parsed.timestamp < ttlMs) return parsed.data;
+        return parsed?.timestamp && parsed.data ? parsed : null;
     } catch (e) {
-        // cache corrompida ou localStorage indisponível - ignorar
+        return null; // cache corrompida ou localStorage indisponível
+    }
+}
+
+/**
+ * fetch de JSON com cache em localStorage e timeout, com a hora dos dados.
+ * - cache ainda válida (< ttlMs): devolve-a sem pedir à rede;
+ * - senão pede à rede e guarda;
+ * - se a rede falhar e houver cache com menos de maxStaleMs: devolve-a com stale: true.
+ * @returns {Promise<{data: any, fetchedAt: number, stale: boolean}>}
+ */
+export async function fetchJsonWithMeta(url, cacheKey, ttlMs, { timeoutMs = 8000, maxStaleMs = MAX_STALE_MS, now = Date.now } = {}) {
+    const cached = readCache(cacheKey);
+    if (cached && now() - cached.timestamp < ttlMs) {
+        return { data: cached.data, fetchedAt: cached.timestamp, stale: false };
     }
 
     const controller = new AbortController();
@@ -47,28 +62,73 @@ export async function fetchJsonCached(url, cacheKey, ttlMs, timeoutMs = 8000) {
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
+        const fetchedAt = now();
         try {
-            localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data }));
+            localStorage.setItem(cacheKey, JSON.stringify({ timestamp: fetchedAt, data }));
         } catch (e) {
             // localStorage cheio - continua sem cache
         }
-        return data;
+        return { data, fetchedAt, stale: false };
+    } catch (error) {
+        if (cached && now() - cached.timestamp < maxStaleMs) {
+            return { data: cached.data, fetchedAt: cached.timestamp, stale: true };
+        }
+        throw error;
     } finally {
         clearTimeout(timer);
     }
 }
 
-/** "Fonte: Open-Meteo (CC BY 4.0)" com link - atribuição exigida pela licença. */
-export function openMeteoSource() {
+/**
+ * "às 14:32" (hoje) ou "a 21 dez, 14:32" (outro dia), em hora de Lisboa.
+ * @param {number} timestamp
+ * @param {string} [lang]
+ * @param {Date} [today]
+ */
+export function formatWhen(timestamp, lang = currentLang(), today = new Date()) {
+    const locale = lang === 'en' ? 'en-GB' : 'pt-PT';
+    const date = new Date(timestamp);
+    const time = date.toLocaleTimeString(locale, { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
+    const sameDay = lisbonIso(date).slice(0, 10) === lisbonIso(today).slice(0, 10);
+    if (sameDay) return fill(t('live_data.when_today', 'às {time}'), { time });
+    const day = date.toLocaleDateString(locale, { timeZone: 'Europe/Lisbon', day: 'numeric', month: 'short' });
+    return fill(t('live_data.when_other_day', 'a {date}, {time}'), { date: day, time });
+}
+
+/**
+ * Linha com a hora dos dados: "Atualizado às 14:32", ou, se forem dados guardados sem
+ * ligação, um aviso de que podem estar desatualizados.
+ * @param {{fetchedAt: number, stale: boolean}} meta
+ * @returns {HTMLElement}
+ */
+export function freshnessNote(meta) {
+    const when = formatWhen(meta.fetchedAt);
+    const note = el('p', meta.stale ? 'live-data-updated is-stale' : 'live-data-updated');
+    if (meta.stale) {
+        note.setAttribute('role', 'note');
+        note.textContent = fill(t('live_data.stale', 'Sem ligação: dados obtidos {when}, podem estar desatualizados.'), { when });
+    } else {
+        note.textContent = fill(t('live_data.updated', 'Atualizado {when}'), { when });
+    }
+    return note;
+}
+
+/** "Fonte: <nome>" com link (abre noutra janela). */
+export function sourceLine(name, url, suffix = '') {
     const source = el('p', 'live-data-source');
     source.appendChild(document.createTextNode(t('live_data.source_label', 'Fonte:') + ' '));
-    const link = el('a', null, 'Open-Meteo');
-    link.href = 'https://open-meteo.com/';
+    const link = el('a', null, name);
+    link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     source.appendChild(link);
-    source.appendChild(document.createTextNode(' (CC BY 4.0)'));
+    if (suffix) source.appendChild(document.createTextNode(suffix));
     return source;
+}
+
+/** "Fonte: Open-Meteo (CC BY 4.0)" com link - atribuição exigida pela licença. */
+export function openMeteoSource() {
+    return sourceLine('Open-Meteo', 'https://open-meteo.com/', ' (CC BY 4.0)');
 }
 
 /** Corre fn quando o DOM estiver pronto. */

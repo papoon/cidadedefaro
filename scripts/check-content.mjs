@@ -1,9 +1,9 @@
 // check-content.mjs - Regras de conteúdo usadas por scripts/check-site.mjs.
 // Funções puras (recebem texto, devolvem problemas), para se poderem testar com data simulada.
 
-import { daysSince, isStale } from '../src/utils/stale.js';
+import { daysSince, isStale, VERIFIED_MAX_DAYS } from '../src/utils/stale.js';
 
-export const VERIFIED_MAX_DAYS = 180;
+export { VERIFIED_MAX_DAYS };
 
 const withoutComments = (text) => text.replace(/<!--[\s\S]*?-->/g, '');
 

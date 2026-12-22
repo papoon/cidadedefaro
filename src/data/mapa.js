@@ -1,7 +1,10 @@
 import L from '../vendor/leaflet.js';
+import { urlLocal } from '../utils/map-link.js';
 
-// mapa.js — mapa interativo de Faro: "perto de mim" (posição ao vivo, lista por distância,
-// seta-bússola até ao destino escolhido) e camadas temáticas. Dados: OpenStreetMap via Overpass.
+// mapa.js — mapa interativo de Faro: serviços à volta do centro (sem pedir localização) ou da
+// pessoa ("perto de mim": posição ao vivo, lista por distância, seta-bússola até ao destino),
+// pesquisa, ficha de cada local (contactos, acessibilidade, horário, favorito) e camadas
+// temáticas. Dados: OpenStreetMap via Overpass.
 
 // Coordenadas de Faro, Portugal
 const FARO_COORDENADAS = {
@@ -224,6 +227,115 @@ export async function pedirOverpass(query, esperas = ESPERAS_REPETIR_MS) {
     }
 }
 
+// ---------- Ficha do local (funções puras) ----------
+/** "Rua X, 12, 8000-123 Faro" a partir das tags addr:* do OSM ('' se não houver). */
+export function formatarMorada(tags = {}) {
+    if (tags['addr:full']) return String(tags['addr:full']);
+    const rua = tags['addr:street']
+        ? [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(', ')
+        : (tags['addr:place'] || '');
+    const localidade = [tags['addr:postcode'], tags['addr:city']].filter(Boolean).join(' ');
+    return [rua, localidade].filter(Boolean).join(', ');
+}
+
+/** URL http(s) a partir de um valor do OSM ("www.x.pt", "https://x.pt"), ou null. */
+function urlSegura(valor) {
+    const s = String(valor || '').split(';')[0].trim();
+    if (!s) return null;
+    try {
+        const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(s) ? s : `https://${s}`);
+        return u.protocol === 'http:' || u.protocol === 'https:' ? u : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Telefones, site e email de um elemento OSM, já com href seguros. */
+export function contactosDe(tags = {}) {
+    const telefones = String(tags.phone || tags['contact:phone'] || '')
+        .split(';')
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((texto) => ({ texto, href: `tel:${texto.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '')}` }))
+        .filter((p) => /^tel:\+?\d{3,}$/.test(p.href));
+    const url = urlSegura(tags.website || tags['contact:website']);
+    const site = url ? { href: url.href, texto: url.hostname.replace(/^www\./, '') } : null;
+    const mail = String(tags.email || tags['contact:email'] || '').split(';')[0].trim();
+    const email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(mail) ? { href: `mailto:${mail}`, texto: mail } : null;
+    return { telefones, site, email };
+}
+
+/** Acesso em cadeira de rodas (tag wheelchair): 'yes' | 'limited' | 'no' | null (sem dados). */
+export function acessibilidadeDe(tags = {}) {
+    const v = tags.wheelchair;
+    if (v === 'yes' || v === 'designated') return 'yes';
+    if (v === 'limited') return 'limited';
+    if (v === 'no') return 'no';
+    return null;
+}
+
+// Abreviaturas do formato opening_hours do OSM (https://wiki.openstreetmap.org/wiki/Key:opening_hours)
+const CODIGOS_HORARIO = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', 'PH', 'SH', 'off', 'closed', 'open'];
+export const HORARIO_PT = {
+    Mo: 'Seg', Tu: 'Ter', We: 'Qua', Th: 'Qui', Fr: 'Sex', Sa: 'Sáb', Su: 'Dom',
+    PH: 'feriados', SH: 'férias escolares', off: 'fechado', closed: 'fechado', open: 'aberto',
+    '24_7': 'Aberto todos os dias, 24 horas'
+};
+const RE_HORARIO = new RegExp(`\\b(${CODIGOS_HORARIO.join('|')})\\b`, 'g');
+
+/**
+ * opening_hours do OSM em linhas legíveis: "Mo-Fr 09:00-19:00; Sa off" →
+ * ["Seg–Sex 09:00–19:00", "Sáb fechado"]. nomes: tradução de cada código (HORARIO_PT por omissão).
+ */
+export function formatarHorario(valor, nomes = HORARIO_PT) {
+    const s = String(valor || '').trim();
+    if (!s) return [];
+    if (s === '24/7') return [nomes['24_7']];
+    return s
+        .split(/\s*(?:;|\|\|)\s*/)
+        .filter(Boolean)
+        .map((parte) => parte.replace(RE_HORARIO, (c) => nomes[c] || c).replace(/(\S)-(\S)/g, '$1–$2'));
+}
+
+// ---------- Pesquisa no mapa ----------
+function normalizar(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Palavras de uma pesquisa, sem acentos nem maiúsculas. */
+export function termosPesquisa(q) {
+    return normalizar(q).split(/\s+/).filter(Boolean);
+}
+
+/** true se o texto contém todas as palavras (ignora acentos e maiúsculas). */
+export function correspondeTermos(texto, termos) {
+    const n = normalizar(texto);
+    return termos.every((p) => n.includes(p));
+}
+
+// ---------- Ligação direta a um local (favoritos) ----------
+// urlLocal (ligação mapa.html?local=…) vive em src/utils/map-link.js, partilhada com o planeador
+export { urlLocal };
+
+/** Local pedido no URL (o inverso de urlLocal), ou null se as coordenadas não forem válidas. */
+export function localDoUrl(search) {
+    const p = new URLSearchParams(search || '');
+    const m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(p.get('local') || '');
+    if (!m) return null;
+    const lat = Number(m[1]);
+    const lng = Number(m[2]);
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    const id = p.get('id') || '';
+    const cat = p.get('cat') || '';
+    return {
+        lat,
+        lng,
+        nome: (p.get('nome') || '').slice(0, 120),
+        id: /^(node|way|relation)\/\d+$/.test(id) ? id : null,
+        tipo: Object.hasOwn(SERVICOS_PERTO, cat) || Object.hasOwn(CAMADAS, cat) ? cat : null
+    };
+}
+
 // ---------- i18n ----------
 function t(chave, fallback) {
     return (window.i18n && window.i18n.t(chave)) || fallback;
@@ -234,13 +346,19 @@ function fmt(texto, vars = {}) {
 function lingua() {
     return (document.documentElement.lang || 'pt').slice(0, 2);
 }
+function configDe(tipo) {
+    return SERVICOS_PERTO[tipo] || CAMADAS[tipo] || null;
+}
 function nomeCategoria(id) {
-    return t(`map.cat_${id}`, SERVICOS_PERTO[id]?.nome || id);
+    return t(`map.cat_${id}`, configDe(id)?.nome || id);
 }
 const DIRECOES_PT = { N: 'norte', NE: 'nordeste', E: 'este', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'oeste', NW: 'noroeste' };
 function nomeDirecao(g) {
     const p = pontoCardeal(g);
     return t(`map.dir_${p}`, DIRECOES_PT[p]);
+}
+function nomesHorario() {
+    return Object.fromEntries(Object.entries(HORARIO_PT).map(([k, v]) => [k, t(`map.oh_${k}`, v)]));
 }
 
 // ---------- Estado ----------
@@ -254,9 +372,13 @@ let posicaoAtual = null;          // {lat, lng, accuracy, heading, speed}
 let primeiraPosicao = true;
 let marcadorUsuario = null;
 let circuloPrecisao = null;
-let ultimoPontoPesquisa = null;
+let ultimoPontoPesquisa = null;   // centro da última pesquisa com sucesso
+let ultimaTentativaGps = null;    // posição da última pesquisa à volta da pessoa (com ou sem sucesso)
 let pesquisaEmCurso = false;
-let locais = [];                  // [{id, tipo, nome, lat, lng, marcador}]
+let locais = [];                  // serviços: [{id, tipo, origem, nome, lat, lng, tags, marcador}]
+// De onde se medem as distâncias: {tipo:'gps'} (posição ao vivo) ou {tipo:'faro'|'zona'|'local', lat, lng, nome}
+let referencia = null;
+let localDoLink = null;           // local pedido em ?local= (ex.: aberto a partir dos favoritos)
 
 let destino = null;               // {nome, lat, lng}
 let linhaDestino = null;
@@ -292,9 +414,23 @@ function el(id) {
     return document.getElementById(id);
 }
 
+function criar(tag, className, texto) {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+}
+
 function definirEstado(texto) {
     const s = el('perto-status');
     if (s) s.textContent = texto;
+}
+
+function mostrarErroMapa(texto) {
+    const e = el('mapa-erro');
+    if (!e) return;
+    e.textContent = texto;
+    e.hidden = !texto;
 }
 
 // Função para inicializar mapa
@@ -313,14 +449,15 @@ function inicializarMapa() {
 
     try {
         // Cria o mapa centrado em Faro
-        mapa = L.map('mapa').setView([FARO_COORDENADAS.lat, FARO_COORDENADAS.lng], 13);
+        mapa = L.map('mapa').setView([FARO_COORDENADAS.lat, FARO_COORDENADAS.lng], 15);
 
         // Adiciona camada de tiles do OpenStreetMap
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19,
             minZoom: 10
         }).addTo(mapa);
+        vigiarMapaBase(base);
 
         // Marcador principal em Faro (popup construído quando abre, já com as traduções carregadas)
         L.marker([FARO_COORDENADAS.lat, FARO_COORDENADAS.lng]).addTo(mapa).bindPopup(() => {
@@ -338,12 +475,75 @@ function inicializarMapa() {
         grupoMarcadoresServicos = L.layerGroup().addTo(mapa);
 
         mapaInicializado = true;
-
-        configurarControlesServicos();
-        configurarDestino();
-        configurarCamadas();
     } catch (erro) {
         console.error('Erro ao inicializar o mapa:', erro);
+        mostrarErroMapa(t('map.load_error', 'Não foi possível mostrar o mapa. Recarregue a página ou tente mais tarde.'));
+        ['mapa', 'servicos-controls', 'camadas-tematicas'].forEach((id) => {
+            const e = el(id);
+            if (e) e.hidden = true;
+        });
+        return;
+    }
+
+    configurarControlesServicos();
+    configurarPesquisa();
+    configurarDestino();
+    configurarCamadas();
+
+    // Os serviços aparecem sem pedir a localização: à volta do local da ligação, ou do centro de Faro
+    const pedido = localDoUrl(window.location.search);
+    if (pedido) {
+        mostrarLocalDoLink(pedido);
+        pesquisarPerto(pedido, 'local', pedido.nome);
+    } else {
+        pesquisarPerto(FARO_COORDENADAS, 'faro');
+    }
+}
+
+// Avisa quando o mapa de fundo não carrega (sem rede, servidor de tiles em baixo)
+function vigiarMapaBase(base) {
+    if (typeof base.on !== 'function') return;
+    const SEM_TILES = () => t('map.tiles_error', 'Parte do mapa de fundo não carregou. Verifique a ligação à internet: os locais continuam na lista abaixo do mapa.');
+    let falhas = 0;
+    base.on('loading', () => { falhas = 0; });
+    base.on('tileerror', () => { falhas++; });
+    // 'load' chega quando todos os tiles visíveis terminaram, com ou sem erro
+    base.on('load', () => mostrarErroMapa(falhas > 0 ? SEM_TILES() : ''));
+    const semRede = () => mostrarErroMapa(t('map.offline', 'Está sem ligação à internet. O mapa e os locais podem não carregar ou não estar atualizados.'));
+    window.addEventListener('offline', semRede);
+    window.addEventListener('online', () => mostrarErroMapa(''));
+    if (navigator.onLine === false) semRede();
+}
+
+// ---------- Referência para distâncias ----------
+/** Ponto de onde se medem as distâncias: a pessoa (se partilhou a localização) ou o centro da última pesquisa. */
+function pontoReferencia() {
+    if (referencia?.tipo === 'gps' && posicaoAtual) return { ...posicaoAtual, tipo: 'gps' };
+    if (referencia && referencia.tipo !== 'gps') return referencia;
+    if (posicaoAtual) return { ...posicaoAtual, tipo: 'gps' };
+    return { ...FARO_COORDENADAS, tipo: 'faro' };
+}
+
+function nomeReferencia(ref) {
+    return ref.nome || t('map.saved_place', 'o local guardado');
+}
+
+function textoDistancia(d, ref) {
+    const dist = formatarDistancia(d, lingua());
+    switch (ref.tipo) {
+        case 'gps': return fmt(t('map.distance_from_you', 'A {dist} de si'), { dist });
+        case 'faro': return fmt(t('map.distance_from_centre', 'A {dist} do centro de Faro'), { dist });
+        case 'local': return fmt(t('map.distance_from_place', 'A {dist} de {nome}'), { dist, nome: nomeReferencia(ref) });
+        default: return fmt(t('map.distance_from_area', 'A {dist} do centro da zona pesquisada'), { dist });
+    }
+}
+
+function tituloLista(ref) {
+    switch (ref.tipo) {
+        case 'gps': return t('map.nearest_title', 'Mais perto de si');
+        case 'faro': return t('map.nearest_title_centre', 'Perto do centro de Faro');
+        case 'local': return fmt(t('map.nearest_title_place', 'Perto de {nome}'), { nome: nomeReferencia(ref) });
+        default: return t('map.nearest_title_area', 'Perto da zona pesquisada');
     }
 }
 
@@ -354,12 +554,17 @@ function configurarControlesServicos() {
     });
     el('btn-parar')?.addEventListener('click', () => pararSeguimento());
     el('btn-atualizar')?.addEventListener('click', () => {
-        if (posicaoAtual) pesquisarPerto(posicaoAtual);
+        if (watchId !== null && posicaoAtual) {
+            pesquisarPerto(posicaoAtual, 'gps');
+        } else {
+            const c = mapa.getCenter?.() || FARO_COORDENADAS;
+            pesquisarPerto({ lat: c.lat, lng: c.lng }, 'zona');
+        }
     });
 
     Object.keys(SERVICOS_PERTO).forEach((id) => {
         el(`filtro-${id}`)?.addEventListener('change', () => {
-            atualizarServicosVisiveis();
+            atualizarVisiveis();
             atualizarLista();
         });
     });
@@ -386,6 +591,12 @@ function atualizarBotoes(aSeguir) {
     }
     const parar = el('btn-parar');
     if (parar) parar.hidden = !aSeguir;
+    const atualizar = el('btn-atualizar');
+    if (atualizar) {
+        atualizar.textContent = aSeguir
+            ? t('map.refresh', 'Atualizar resultados')
+            : t('map.search_here', 'Procurar nesta zona');
+    }
 }
 
 function iniciarSeguimento() {
@@ -409,10 +620,15 @@ function pararSeguimento({ silencioso = false } = {}) {
     if (!silencioso) definirEstado(t('map.stopped', 'Localização parada.'));
 }
 
+function precisaPesquisaGps() {
+    return !ultimaTentativaGps || distanciaMetros(ultimaTentativaGps, posicaoAtual) > NOVA_PESQUISA_M;
+}
+
 function aoReceberPosicao(posicao) {
     // Coordenadas não são registadas nem guardadas (privacidade).
     const { latitude, longitude, accuracy, heading, speed } = posicao.coords;
     posicaoAtual = { lat: latitude, lng: longitude, accuracy, heading, speed };
+    referencia = { tipo: 'gps' };
     const latlng = [latitude, longitude];
 
     if (!marcadorUsuario) {
@@ -442,14 +658,11 @@ function aoReceberPosicao(posicao) {
     if (primeiraPosicao) {
         primeiraPosicao = false;
         mapa.setView(latlng, 16);
-        const filtros = el('filtros-servicos');
-        if (filtros) filtros.hidden = false;
-        const acoes = el('perto-acoes');
-        if (acoes) acoes.hidden = false;
     }
 
-    if (!pesquisaEmCurso && (!ultimoPontoPesquisa || distanciaMetros(ultimoPontoPesquisa, posicaoAtual) > NOVA_PESQUISA_M)) {
-        pesquisarPerto(posicaoAtual);
+    // Uma pesquisa em curso (ex.: a do centro de Faro) volta a chamar esta ao terminar
+    if (!pesquisaEmCurso && precisaPesquisaGps()) {
+        pesquisarPerto(posicaoAtual, 'gps');
     }
 
     atualizarLista();
@@ -465,10 +678,18 @@ function aoFalharPosicao(erro) {
     if (erro.code === 1 || !posicaoAtual) pararSeguimento({ silencioso: true });
 }
 
-async function pesquisarPerto(ponto) {
+/**
+ * Pede os serviços à volta de um ponto. tipo: 'gps' (a pessoa), 'faro' (centro, ao abrir),
+ * 'zona' (centro do mapa, «Procurar nesta zona») ou 'local' (ligação ?local=).
+ */
+async function pesquisarPerto(ponto, tipo = 'gps', nome = '') {
+    if (pesquisaEmCurso) return;
     pesquisaEmCurso = true;
-    const centro = { lat: ponto.lat, lng: ponto.lng };
-    definirEstado(t('map.searching', 'A procurar locais perto de si…'));
+    const centro = { lat: Number(ponto.lat), lng: Number(ponto.lng) };
+    if (tipo === 'gps') ultimaTentativaGps = centro;
+    definirEstado(tipo === 'gps'
+        ? t('map.searching', 'A procurar locais perto de si…')
+        : t('map.searching_area', 'A procurar locais nesta zona…'));
     try {
         const dados = await pedirOverpass(construirQueryPerto(centro.lat, centro.lng));
 
@@ -478,31 +699,43 @@ async function pesquisarPerto(ponto) {
         (dados.elements || []).forEach((elemento) => {
             const lat = elemento.lat ?? elemento.center?.lat;
             const lng = elemento.lon ?? elemento.center?.lon;
-            const tipo = classificarElemento(elemento.tags);
+            const tags = elemento.tags || {};
+            const tipoLocal = classificarElemento(tags);
             const chave = `${elemento.type}/${elemento.id}`;
-            if (lat == null || lng == null || !tipo || vistos.has(chave)) return;
+            if (lat == null || lng == null || !tipoLocal || vistos.has(chave)) return;
             vistos.add(chave);
-            const config = SERVICOS_PERTO[tipo];
-            const local = { id: chave, tipo, nome: elemento.tags?.name || '', lat, lng };
+            const config = SERVICOS_PERTO[tipoLocal];
+            const local = { id: chave, tipo: tipoLocal, origem: 'servico', nome: tags.name || '', lat, lng, tags };
             const marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color) });
-            marcador.options.serviceTipo = tipo;
-            marcador.bindPopup(criarPopup(elemento, { ...config, nome: nomeCategoria(tipo) }, lat, lng));
+            marcador.options.serviceTipo = tipoLocal;
+            // Ficha construída ao abrir: distância e favorito sempre atuais
+            marcador.bindPopup(() => criarFicha(local));
             marcador.addTo(grupoMarcadoresServicos);
             local.marcador = marcador;
             locais.push(local);
         });
         ultimoPontoPesquisa = centro;
-        definirEstado(fmt(t('map.found', '{n} locais encontrados num raio de {raio}.'), {
-            n: locais.length,
-            raio: formatarDistancia(RAIO_PERTO_M, lingua())
-        }));
-        atualizarServicosVisiveis();
+        // Com a localização ligada, as distâncias continuam a contar a partir da pessoa
+        if (tipo !== 'gps' && watchId === null) referencia = { ...centro, tipo, nome };
+        const vars = { n: locais.length, raio: formatarDistancia(RAIO_PERTO_M, lingua()) };
+        definirEstado(fmt({
+            gps: t('map.found', '{n} locais encontrados num raio de {raio}.'),
+            faro: t('map.found_centre', '{n} locais num raio de {raio} do centro de Faro. Toque em «Serviços perto de mim» para ver os que estão à sua volta.')
+        }[tipo] || t('map.found_area', '{n} locais encontrados num raio de {raio} desta zona.'), vars));
+        atualizarVisiveis();
         atualizarLista();
+        resolverLocalDoLink();
     } catch (erro) {
         console.error('Erro ao buscar serviços:', erro);
-        definirEstado(t('map.search_error', 'Não foi possível carregar os locais perto de si. Verifique a ligação e tente novamente.'));
+        definirEstado(tipo === 'gps'
+            ? t('map.search_error', 'Não foi possível carregar os locais perto de si. Verifique a ligação e tente novamente.')
+            : t('map.search_error_area', 'Não foi possível carregar os locais desta zona. Verifique a ligação e toque em «Procurar nesta zona».'));
     } finally {
         pesquisaEmCurso = false;
+    }
+    // A localização chegou enquanto se pesquisava outra zona: pesquisar agora à volta da pessoa
+    if (tipo !== 'gps' && watchId !== null && posicaoAtual && precisaPesquisaGps()) {
+        pesquisarPerto(posicaoAtual, 'gps');
     }
 }
 
@@ -510,16 +743,57 @@ function categoriasVisiveis() {
     return new Set(Object.keys(SERVICOS_PERTO).filter((id) => el(`filtro-${id}`)?.checked));
 }
 
-// Mostra/esconde marcadores conforme as categorias escolhidas
-function atualizarServicosVisiveis() {
+function termosAtuais() {
+    return termosPesquisa(el('pesquisa-locais')?.value || '');
+}
+
+/** Locais das camadas temáticas ligadas. */
+function locaisCamadasAtivas() {
+    return Object.keys(CAMADAS)
+        .filter((id) => el(`camada-${id}`)?.checked && locaisCamadas[id])
+        .flatMap((id) => locaisCamadas[id]);
+}
+
+function textoPesquisavel(local) {
+    const tags = local.tags || {};
+    return [local.nome, local.tipo && nomeCategoria(local.tipo), tags['addr:street'], tags['addr:city'], tags.brand, tags.operator]
+        .filter(Boolean)
+        .join(' ');
+}
+
+/**
+ * Com pesquisa: todos os locais carregados que correspondem (mesmo de categorias desmarcadas).
+ * Sem pesquisa: serviços das categorias escolhidas e locais das camadas ligadas.
+ */
+function deveMostrar(local, categorias, termos) {
+    if (termos.length) return correspondeTermos(textoPesquisavel(local), termos);
+    return local.origem === 'camada' || categorias.has(local.tipo);
+}
+
+function mostrarNoGrupo(grupo, marcador, mostrar) {
+    if (!grupo || !marcador) return;
+    if (mostrar && !grupo.hasLayer(marcador)) grupo.addLayer(marcador);
+    if (!mostrar && grupo.hasLayer(marcador)) grupo.removeLayer(marcador);
+}
+
+// Mostra/esconde marcadores conforme as categorias escolhidas e a pesquisa
+function atualizarVisiveis() {
     if (!grupoMarcadoresServicos) return;
-    const visiveis = categoriasVisiveis();
+    const categorias = categoriasVisiveis();
+    const termos = termosAtuais();
     let n = 0;
-    locais.forEach(({ tipo, marcador }) => {
-        const mostrar = visiveis.has(tipo);
-        if (mostrar && !grupoMarcadoresServicos.hasLayer(marcador)) grupoMarcadoresServicos.addLayer(marcador);
-        if (!mostrar && grupoMarcadoresServicos.hasLayer(marcador)) grupoMarcadoresServicos.removeLayer(marcador);
+    locais.forEach((local) => {
+        const mostrar = deveMostrar(local, categorias, termos);
+        mostrarNoGrupo(grupoMarcadoresServicos, local.marcador, mostrar);
         if (mostrar) n++;
+    });
+    Object.keys(locaisCamadas).forEach((id) => {
+        const ativa = el(`camada-${id}`)?.checked;
+        locaisCamadas[id].forEach((local) => {
+            const mostrar = deveMostrar(local, categorias, termos);
+            mostrarNoGrupo(gruposCamadas[id], local.marcador, mostrar);
+            if (mostrar && ativa) n++;
+        });
     });
 
     // Anuncia a contagem para leitores de ecrã (os marcadores no mapa não são acessíveis por si só)
@@ -540,44 +814,63 @@ export function ordenarPorDistancia(lista, ponto, categorias, max = MAX_LISTA) {
         .slice(0, max);
 }
 
+// ---------- Pesquisa ----------
+function configurarPesquisa() {
+    el('pesquisa-locais')?.addEventListener('input', () => {
+        atualizarVisiveis();
+        atualizarLista();
+    });
+}
+
 // ---------- Lista "Mais perto" ----------
 function atualizarLista() {
     const ol = el('lista-perto');
     const secao = el('perto-lista-secao');
-    if (!ol || !posicaoAtual) return;
+    const todos = [...locais, ...locaisCamadasAtivas()];
+    if (!ol || (!ultimoPontoPesquisa && todos.length === 0)) return;
     if (secao) secao.hidden = false;
 
+    const ref = pontoReferencia();
+    const consulta = (el('pesquisa-locais')?.value || '').trim();
+    const termos = termosPesquisa(consulta);
+    const categorias = categoriasVisiveis();
+    const titulo = el('perto-lista-titulo');
+    if (titulo) {
+        titulo.textContent = termos.length
+            ? fmt(t('map.search_results', 'Resultados para «{q}»'), { q: consulta })
+            : tituloLista(ref);
+    }
+
     const focadoId = document.activeElement?.closest?.('#lista-perto [data-local]')?.dataset.local;
-    const proximos = ordenarPorDistancia(locais, posicaoAtual, categoriasVisiveis());
+    const proximos = ordenarPorDistancia(todos.filter((l) => deveMostrar(l, categorias, termos)), ref);
     ol.replaceChildren();
 
     const vazio = el('lista-perto-vazia');
-    if (vazio) vazio.hidden = proximos.length > 0 || pesquisaEmCurso || !ultimoPontoPesquisa;
+    if (vazio) {
+        vazio.hidden = proximos.length > 0 || pesquisaEmCurso || (!ultimoPontoPesquisa && !termos.length);
+        vazio.textContent = termos.length
+            ? fmt(t('map.search_empty', 'Nenhum local carregado corresponde a «{q}». Experimente outra palavra, ou mova o mapa e toque em «Procurar nesta zona».'), { q: consulta })
+            : t('map.nearest_empty', 'Nenhum local das categorias escolhidas por perto. Escolha outras categorias ou atualize.');
+    }
 
     proximos.forEach((local) => {
-        const config = SERVICOS_PERTO[local.tipo];
+        const config = configDe(local.tipo);
         const li = document.createElement('li');
-        const btn = document.createElement('button');
+        const btn = criar('button', 'lista-perto-item');
         btn.type = 'button';
-        btn.className = 'lista-perto-item';
         btn.dataset.local = local.id;
 
-        const pin = document.createElement('span');
-        pin.className = 'map-pin';
+        const pin = criar('span', 'map-pin');
         pin.style.setProperty('--pin', config.color);
         pin.appendChild(criarSvgIcone(config.icon));
 
-        const texto = document.createElement('span');
-        texto.className = 'lista-perto-texto';
-        const nome = document.createElement('strong');
-        nome.textContent = local.nome || nomeCategoria(local.tipo);
-        const meta = document.createElement('span');
-        meta.className = 'lista-perto-meta';
+        const texto = criar('span', 'lista-perto-texto');
+        const nome = criar('strong', '', local.nome || nomeCategoria(local.tipo));
         const distDir = fmt(t('map.list_meta', '{dist} a {dir}'), {
             dist: formatarDistancia(local.distancia, lingua()),
             dir: nomeDirecao(local.rumo)
         });
-        meta.textContent = local.nome ? `${distDir} · ${nomeCategoria(local.tipo)}` : distDir;
+        const meta = criar('span', 'lista-perto-meta', local.nome ? `${distDir} · ${nomeCategoria(local.tipo)}` : distDir);
         texto.append(nome, meta);
 
         btn.append(pin, texto);
@@ -724,67 +1017,147 @@ async function ativarBussola() {
     atualizarDestino();
 }
 
-// Popup de um elemento OSM, construído com DOM (nomes/moradas/telefones vêm do OSM: nunca usar innerHTML)
-function criarPopup(elemento, config, lat, lng) {
-    const tags = elemento.tags || {};
-    const popupContent = document.createElement('div');
-    popupContent.style.textAlign = 'center';
-    popupContent.style.minWidth = '150px';
+// ---------- Ficha do local ----------
+/** Título de um local: o nome do OSM ou, sem nome, a categoria (e a rua, para o distinguir). */
+function tituloLocal(local) {
+    if (local.nome) return local.nome;
+    if (!local.tipo) return t('map.saved_place_title', 'Local guardado');
+    const rua = local.tags?.['addr:street'];
+    return rua ? `${nomeCategoria(local.tipo)} – ${rua}` : nomeCategoria(local.tipo);
+}
 
-    const iconWrap = document.createElement('div');
-    iconWrap.style.fontSize = '24px';
-    iconWrap.style.marginBottom = '8px';
-    iconWrap.appendChild(criarSvgIcone(config.icon));
+function linhaComIcone(className, iconId, texto) {
+    const p = criar('p', className);
+    p.appendChild(criarSvgIcone(iconId));
+    p.append(texto);
+    return p;
+}
 
-    const titulo = document.createElement('strong');
-    titulo.textContent = tags.name || config.nome;
-    popupContent.append(iconWrap, titulo, document.createElement('br'));
+/**
+ * Ficha de um local (popup), construída com DOM: nomes, moradas, contactos e horários vêm do
+ * OpenStreetMap e nunca passam por innerHTML.
+ */
+function criarFicha(local) {
+    const tags = local.tags || {};
+    const config = configDe(local.tipo);
+    const ficha = criar('div', 'map-ficha');
 
-    const endereco = tags['addr:street'] || '';
-    const numero = tags['addr:housenumber'] || '';
-    if (endereco) {
-        const morada = document.createElement('small');
-        morada.textContent = `${endereco}${numero ? ', ' + numero : ''}`;
-        popupContent.append(morada, document.createElement('br'));
+    if (local.tipo) ficha.appendChild(linhaComIcone('map-ficha-cat', config.icon, nomeCategoria(local.tipo)));
+    const titulo = criar('strong', 'map-ficha-nome', local.nome || (local.tipo ? nomeCategoria(local.tipo) : tituloLocal(local)));
+    ficha.appendChild(titulo);
+
+    const ref = pontoReferencia();
+    const d = distanciaMetros(ref, local);
+    if (d >= 1) ficha.appendChild(criar('p', 'map-ficha-dist', textoDistancia(d, ref)));
+
+    const morada = formatarMorada(tags);
+    if (morada) ficha.appendChild(linhaComIcone('map-ficha-morada', 'i-pin', morada));
+
+    const { telefones, site, email } = contactosDe(tags);
+    if (telefones.length || site || email) {
+        const ul = criar('ul', 'map-ficha-contactos');
+        const contacto = (iconId, rotulo, { href, texto }, externo = false) => {
+            const li = criar('li');
+            li.appendChild(criarSvgIcone(iconId));
+            li.append(`${rotulo}: `);
+            const a = criar('a', '', texto);
+            a.href = href;
+            if (externo) {
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+            }
+            li.appendChild(a);
+            ul.appendChild(li);
+        };
+        telefones.forEach((tel) => contacto('i-phone', t('map.contact_phone', 'Telefone'), tel));
+        if (site) contacto('i-globe', t('map.contact_website', 'Site'), site, true);
+        if (email) contacto('i-mail', t('map.contact_email', 'Email'), email);
+        ficha.appendChild(ul);
     }
 
-    const telefone = tags.phone || tags['contact:phone'];
-    if (telefone) {
-        const tel = document.createElement('a');
-        tel.href = `tel:${String(telefone).replace(/[^\d+]/g, '')}`;
-        tel.textContent = telefone;
-        const small = document.createElement('small');
-        small.appendChild(tel);
-        popupContent.append(small, document.createElement('br'));
+    const acesso = acessibilidadeDe(tags);
+    if (acesso) {
+        const textos = {
+            yes: t('map.wheelchair_yes', 'Acessível em cadeira de rodas'),
+            limited: t('map.wheelchair_limited', 'Acesso parcial em cadeira de rodas'),
+            no: t('map.wheelchair_no', 'Sem acesso em cadeira de rodas')
+        };
+        ficha.appendChild(linhaComIcone(`map-ficha-acess is-${acesso}`, 'i-accessibility', textos[acesso]));
+    }
+    if (tags['toilets:wheelchair'] === 'yes' && tags.amenity !== 'toilets') {
+        ficha.appendChild(linhaComIcone('map-ficha-acess is-yes', 'i-accessibility', t('map.toilets_wheelchair', 'Tem casa de banho acessível')));
     }
 
-    if (tags.opening_hours) {
-        const horario = document.createElement('small');
-        horario.textContent = tags.opening_hours;
-        popupContent.append(horario, document.createElement('br'));
+    // Horário do OSM: mostrado sempre com o aviso de que não foi verificado
+    const linhas = formatarHorario(tags.opening_hours, nomesHorario());
+    if (linhas.length) {
+        const bloco = criar('div', 'map-ficha-horario');
+        bloco.appendChild(linhaComIcone('map-ficha-rotulo', 'i-clock', t('map.hours_label', 'Horário')));
+        const ul = criar('ul');
+        linhas.forEach((l) => ul.appendChild(criar('li', '', l)));
+        bloco.append(ul, criar('p', 'map-ficha-nota', t('map.hours_osm_note', 'Horário do OpenStreetMap, não verificado: pode estar desatualizado. Confirme com o local antes de ir.')));
+        ficha.appendChild(bloco);
     }
 
-    const seguir = document.createElement('button');
+    const acoes = criar('div', 'map-ficha-acoes');
+    const seguir = criar('button', 'btn btn-secondary map-popup-follow', t('map.follow_compass', 'Seguir com bússola'));
     seguir.type = 'button';
-    seguir.className = 'btn btn-secondary map-popup-follow';
-    seguir.textContent = t('map.follow_compass', 'Seguir com bússola');
     seguir.addEventListener('click', () => {
         mapa?.closePopup?.();
-        selecionarDestino({ nome: titulo.textContent, lat, lng });
+        selecionarDestino({ nome: titulo.textContent, lat: local.lat, lng: local.lng });
     });
-    popupContent.appendChild(seguir);
-
-    const linkWrap = document.createElement('small');
-    const link = document.createElement('a');
-    link.href = linkNavegacao(lat, lng, navigator.userAgent);
+    const link = criar('a', 'map-ficha-link', t('map.directions', 'Como chegar'));
+    link.href = linkNavegacao(local.lat, local.lng, navigator.userAgent);
     if (!link.href.startsWith('geo:')) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
     }
-    link.textContent = t('map.directions', 'Como chegar');
-    linkWrap.appendChild(link);
-    popupContent.append(document.createElement('br'), linkWrap);
-    return popupContent;
+    acoes.append(seguir, link);
+    if (typeof window.createFavoriteButton === 'function') {
+        const fav = window.createFavoriteButton(`mapa:${local.id}`, 'location', tituloLocal(local), urlLocal(local), {
+            categoria: local.tipo, lat: local.lat, lng: local.lng
+        });
+        acoes.appendChild(fav);
+    }
+    ficha.appendChild(acoes);
+    return ficha;
+}
+
+// ---------- Local pedido no URL (?local=) ----------
+function mostrarLocalDoLink(pedido) {
+    const local = {
+        id: pedido.id || `ponto/${pedido.lat},${pedido.lng}`,
+        tipo: pedido.tipo,
+        origem: 'link',
+        nome: pedido.nome,
+        lat: pedido.lat,
+        lng: pedido.lng,
+        tags: pedido.nome ? { name: pedido.nome } : {}
+    };
+    mapa.setView([local.lat, local.lng], 17);
+    local.marcador = L.marker([local.lat, local.lng], { icon: criarIconePersonalizado('i-star', 'var(--terra)'), zIndexOffset: 500 })
+        .bindPopup(() => criarFicha(local))
+        .addTo(mapa);
+    local.marcador.openPopup?.();
+    localDoLink = local;
+    // Local de uma camada temática: ligá-la para mostrar a ficha completa
+    if (local.tipo && CAMADAS[local.tipo]) {
+        const box = el(`camada-${local.tipo}`);
+        if (box && !box.checked) {
+            box.checked = true;
+            alternarCamada(local.tipo, true);
+        }
+    }
+}
+
+/** Quando o local da ligação aparece nos dados carregados, troca o marcador provisório pelo verdadeiro. */
+function resolverLocalDoLink() {
+    if (!localDoLink || !/^(node|way|relation)\//.test(localDoLink.id)) return;
+    const real = [...locais, ...Object.values(locaisCamadas).flat()].find((l) => l.id === localDoLink.id);
+    if (!real) return;
+    mapa.removeLayer(localDoLink.marcador);
+    localDoLink = null;
+    real.marcador?.openPopup?.();
 }
 
 // ---------- Camadas temáticas ----------
@@ -834,16 +1207,16 @@ export function camadasDoUrl(search) {
 }
 
 const gruposCamadas = {};   // id -> L.layerGroup (já carregado)
-const contagemCamadas = {}; // id -> número de locais
+const locaisCamadas = {};   // id -> [{id, tipo, origem, nome, lat, lng, tags, marcador}]
 
 function anunciarCamadas() {
     const statusEl = el('camadas-status');
     if (!statusEl) return;
     const partes = Object.keys(CAMADAS)
-        .filter((id) => el(`camada-${id}`)?.checked && id in contagemCamadas)
+        .filter((id) => el(`camada-${id}`)?.checked && id in locaisCamadas)
         .map((id) => {
             const nome = t(`map.layer_${id}`, CAMADAS[id].nome);
-            const n = contagemCamadas[id];
+            const n = locaisCamadas[id].length;
             return n === 0
                 ? `${nome}: ${t('map.layers_none', 'nenhum local mapeado ainda')}`
                 : `${nome}: ${n}`;
@@ -855,19 +1228,30 @@ async function carregarCamada(id) {
     const dados = await pedirOverpass(construirQueryCamada(id));
     const config = CAMADAS[id];
     const grupo = L.layerGroup();
-    let n = 0;
-    dados.elements.forEach((elemento) => {
-        const lat = elemento.lat || elemento.center?.lat;
-        const lng = elemento.lon || elemento.center?.lon;
-        if (!lat || !lng) return;
-        L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color) })
-            .bindPopup(criarPopup(elemento, config, lat, lng))
+    const lista = [];
+    const vistos = new Set();
+    (dados.elements || []).forEach((elemento) => {
+        const lat = elemento.lat ?? elemento.center?.lat;
+        const lng = elemento.lon ?? elemento.center?.lon;
+        const chave = `${elemento.type}/${elemento.id}`;
+        if (lat == null || lng == null || vistos.has(chave)) return;
+        vistos.add(chave);
+        const tags = elemento.tags || {};
+        const local = { id: chave, tipo: id, origem: 'camada', nome: tags.name || '', lat, lng, tags };
+        local.marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color) })
+            .bindPopup(() => criarFicha(local))
             .addTo(grupo);
-        n++;
+        lista.push(local);
     });
     gruposCamadas[id] = grupo;
-    contagemCamadas[id] = n;
+    locaisCamadas[id] = lista;
     return grupo;
+}
+
+function aposMudarCamadas() {
+    anunciarCamadas();
+    atualizarVisiveis();
+    atualizarLista();
 }
 
 async function alternarCamada(id, ativa) {
@@ -875,7 +1259,7 @@ async function alternarCamada(id, ativa) {
     const checkbox = el(`camada-${id}`);
     if (!ativa) {
         if (gruposCamadas[id]) mapa.removeLayer(gruposCamadas[id]);
-        anunciarCamadas();
+        aposMudarCamadas();
         return;
     }
     try {
@@ -893,7 +1277,8 @@ async function alternarCamada(id, ativa) {
     } finally {
         checkbox?.removeAttribute('aria-busy');
     }
-    anunciarCamadas();
+    aposMudarCamadas();
+    resolverLocalDoLink();
 }
 
 function configurarCamadas() {
