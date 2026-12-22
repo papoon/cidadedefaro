@@ -506,6 +506,97 @@ class SearchManager {
                 }
             },
             {
+                id: 'service-animais',
+                type: 'service',
+                title: 'Animais: canil municipal, adoção e urgência',
+                description: 'CROAF, animal perdido, adoção e veterinário 24 horas',
+                url: 'viver-em-faro.html#animais',
+                keywords: ['animais', 'cão', 'gato', 'canil', 'gatil', 'croaf', 'adoção', 'adotar', 'animal perdido', 'veterinário', 'urgência veterinária', 'microchip'],
+                en: {
+                    title: 'Pets: municipal shelter, adoption and emergencies',
+                    description: 'CROAF shelter, lost pets, adoption and 24-hour vet',
+                    keywords: ['pets', 'dog', 'cat', 'animal shelter', 'adoption', 'adopt', 'lost pet', 'vet', 'emergency vet', 'microchip']
+                }
+            },
+            {
+                id: 'service-participar',
+                type: 'service',
+                title: 'Participar: juntas, reuniões e Orçamento Participativo',
+                description: 'Juntas de freguesia, reuniões da Câmara, OP Faro e voto de estrangeiros',
+                url: 'viver-em-faro.html#participar',
+                keywords: ['junta de freguesia', 'junta', 'freguesia', 'reunião de câmara', 'assembleia municipal', 'orçamento participativo', 'op faro', 'votar', 'recenseamento', 'eleições autárquicas', 'ocorrências'],
+                en: {
+                    title: 'Taking part: parish councils, meetings and participatory budget',
+                    description: 'Parish councils, City Council meetings, OP Faro and voting as a foreign resident',
+                    keywords: ['parish council', 'junta', 'council meeting', 'municipal assembly', 'participatory budget', 'vote', 'voting', 'electoral register', 'local elections', 'report an issue']
+                }
+            },
+            {
+                id: 'service-online',
+                type: 'service',
+                title: 'O que pode tratar online',
+                description: 'Finanças, SNS 24, Segurança Social Direta, IMT e gov.pt',
+                url: 'viver-em-faro.html#online',
+                keywords: ['online', 'finanças', 'irs', 'sns 24', 'segurança social direta', 'imt', 'carta de condução', 'chave móvel digital', 'gov.pt'],
+                en: {
+                    title: 'What you can do online',
+                    description: 'Tax portal, SNS 24, social security, driving licence and gov.pt',
+                    keywords: ['online', 'tax', 'irs', 'sns 24', 'social security', 'driving licence', 'digital mobile key', 'gov.pt']
+                }
+            },
+            {
+                id: 'service-cuidadores',
+                type: 'service',
+                title: 'Apoio domiciliário e cuidadores informais',
+                description: 'Refeições e apoio em casa (SAD) e Estatuto do Cuidador Informal',
+                url: 'idosos.html#cuidadores',
+                keywords: ['apoio domiciliário', 'sad', 'refeições ao domicílio', 'cuidador informal', 'cuidador', 'estatuto do cuidador', 'subsídio cuidador', 'idosos'],
+                en: {
+                    title: 'Home support and informal carers',
+                    description: 'Meals and help at home (SAD) and informal carer status',
+                    keywords: ['home support', 'home care', 'meals on wheels', 'informal carer', 'carer', 'caregiver', 'carer allowance', 'elderly']
+                }
+            },
+            {
+                id: 'service-saude-mental',
+                type: 'service',
+                title: 'Saúde mental e cuidados continuados',
+                description: 'SNS 24 opção 4, linha 1411 e RNCCI',
+                url: 'saude.html#saude-mental',
+                keywords: ['saúde mental', 'psicólogo', 'psicologia', 'psiquiatria', 'ansiedade', 'depressão', 'suicídio', '1411', 'cuidados continuados', 'rncci'],
+                en: {
+                    title: 'Mental health and continuing care',
+                    description: 'SNS 24 option 4, 1411 line and RNCCI',
+                    keywords: ['mental health', 'psychologist', 'psychiatry', 'anxiety', 'depression', 'suicide', '1411', 'continuing care', 'rncci']
+                }
+            },
+            {
+                id: 'service-pragas',
+                type: 'service',
+                title: 'Pragas e maus cheiros',
+                description: 'Ratos, baratas, mosquitos e cheiro a esgoto',
+                url: 'problemas-frequentes.html#pragas',
+                keywords: ['pragas', 'ratos', 'baratas', 'mosquitos', 'cheiro', 'mau cheiro', 'esgoto', 'sarjeta', 'desinfestação'],
+                en: {
+                    title: 'Pests and bad smells',
+                    description: 'Rats, cockroaches, mosquitoes and sewage smells',
+                    keywords: ['pests', 'rats', 'cockroaches', 'mosquitoes', 'smell', 'sewage smell', 'drain', 'pest control']
+                }
+            },
+            {
+                id: 'service-piscinas',
+                type: 'service',
+                title: 'Piscinas Municipais de Faro',
+                description: 'Estado das piscinas municipais (fechadas)',
+                url: 'lazer.html#piscinas',
+                keywords: ['piscina', 'piscinas', 'piscinas municipais', 'natação', 'nadar'],
+                en: {
+                    title: 'Faro Municipal Swimming Pools',
+                    description: 'Status of the municipal pools (closed)',
+                    keywords: ['pool', 'swimming pool', 'municipal pool', 'swimming', 'swim']
+                }
+            },
+            {
                 id: 'service-camara-municipal',
                 type: 'service',
                 title: 'Câmara Municipal de Faro',

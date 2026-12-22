@@ -254,17 +254,18 @@ Só se justifica se a Faro Resolve não servir.
 ### FF-36 · Idosos, animais e saúde: preencher falhas
 `verificar` + `conteúdo` · **M** · Depende de: FF-04 · [LACUNAS 7.8](LACUNAS_DEZEMBRO_2026.md)
 Resolve a parte informativa da issue #86.
-- [ ] Idosos: centros de dia, refeições ao domicílio, cuidadores informais
-- [ ] Animais: centro de recolha, adoção, animal perdido, urgência 24 h
-- [ ] Saúde: saúde mental, cuidados continuados, apoio domiciliário
+- [x] Idosos: centros de dia, refeições ao domicílio, cuidadores informais (`idosos.html#apoio-domiciliario`, `#cuidadores`)
+- [x] Animais: centro de recolha, adoção, animal perdido, urgência 24 h (`viver-em-faro.html#animais`; FindMyPet sem link, em baixo)
+- [x] Saúde: saúde mental, cuidados continuados, apoio domiciliário (`saude.html#saude-mental`)
+- [ ] Contactos no formato que FF-04 decidir (feito em texto + `tel:`, com fonte e data em [VERIFICACAO_DADOS](VERIFICACAO_DADOS.md))
 
 ### FF-37 · Vida na cidade: participação, pragas, piscinas e serviços digitais
 `verificar` + `conteúdo` · **B** · Depende de: nada · [LACUNAS 7.9, 7.11 e 7.12](LACUNAS_DEZEMBRO_2026.md)
 Resolve o que falta da issue #31.
-- [ ] Orçamento participativo, reuniões públicas, voto de estrangeiros e contactos das juntas de freguesia
-- [ ] A quem comunicar pragas e maus cheiros
-- [ ] Estado das piscinas municipais. Fazer já em fevereiro, sem esperar pela etapa
-- [ ] O que se pode tratar online: Finanças, SNS 24, IMT
+- [x] Orçamento participativo, reuniões públicas, voto de estrangeiros e contactos das juntas de freguesia (`viver-em-faro.html#participar`)
+- [x] A quem comunicar pragas e maus cheiros (`problemas-frequentes.html#pragas`)
+- [x] Estado das piscinas municipais (`lazer.html#piscinas`). Rever quando a Assembleia Municipal votar a concessão
+- [x] O que se pode tratar online: Finanças, SNS 24, IMT (`viver-em-faro.html#online`)
 
 ### FF-38 · Roteiros e passeios de um dia
 `conteúdo` · **M** · Depende de: FF-05 · [PLANO_TRAFEGO B1–B2](PLANO_TRAFEGO.md)
