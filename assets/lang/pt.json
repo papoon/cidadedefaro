@@ -673,7 +673,16 @@
     "clear_filters": "Limpar Filtros",
     "results_header": "Estabelecimentos",
     "results_count": "Mostrando 0 de 0 estabelecimentos",
-    "loading": "A carregar estabelecimentos..."
+    "loading": "A carregar estabelecimentos...",
+    "card_address": "Morada",
+    "card_category": "Categoria",
+    "card_zone": "Zona",
+    "card_hours": "Horário",
+    "card_price": "Preço",
+    "card_phone": "Telefone",
+    "results_count_n": "Mostrando {count} de {total} estabelecimentos",
+    "no_results_title": "Nenhum estabelecimento encontrado",
+    "no_results_text": "Tente ajustar os filtros ou termo de pesquisa"
   },
   "hotels": {
     "page_title": "Onde Ficar em Faro - Hotéis, Hostels e Alojamento | Faro Formoso",
@@ -690,7 +699,16 @@
     "clear_filters": "Limpar Filtros",
     "results_header": "Alojamentos Disponíveis",
     "results_count": "Mostrando 0 de 0 alojamentos",
-    "loading": "A carregar alojamentos..."
+    "loading": "A carregar alojamentos...",
+    "card_rating": "Classificação",
+    "card_stars": "{n} estrelas",
+    "card_zone": "Zona",
+    "card_address": "Morada",
+    "card_price": "Preço por noite",
+    "card_phone": "Telefone",
+    "results_count_n": "Mostrando {count} de {total} alojamentos",
+    "no_results_title": "Nenhum alojamento encontrado",
+    "no_results_text": "Tente ajustar os filtros ou termo de pesquisa"
   },
   "living": {
     "hero_title": "Viver em Faro",
@@ -2534,7 +2552,8 @@
   },
   "listings": {
     "contact_label": "Contacto",
-    "contact_see_listing": "Consulte a ficha no mapa ou o site do estabelecimento"
+    "contact_see_listing": "Consulte a ficha no mapa ou o site do estabelecimento",
+    "view_on_map": "Ver no mapa"
   },
   "sources": {
     "title": "Fontes Oficiais",

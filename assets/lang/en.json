@@ -673,7 +673,16 @@
     "clear_filters": "Clear Filters",
     "results_header": "Establishments",
     "results_count": "Showing 0 of 0 establishments",
-    "loading": "Loading establishments..."
+    "loading": "Loading establishments...",
+    "card_address": "Address",
+    "card_category": "Category",
+    "card_zone": "Area",
+    "card_hours": "Opening hours",
+    "card_price": "Price",
+    "card_phone": "Phone",
+    "results_count_n": "Showing {count} of {total} establishments",
+    "no_results_title": "No establishments found",
+    "no_results_text": "Try adjusting the filters or search term"
   },
   "hotels": {
     "page_title": "Where to Stay in Faro - Hotels, Hostels and Accommodation | Faro Formoso",
@@ -690,7 +699,16 @@
     "clear_filters": "Clear Filters",
     "results_header": "Available Accommodations",
     "results_count": "Showing 0 of 0 accommodations",
-    "loading": "Loading accommodations..."
+    "loading": "Loading accommodations...",
+    "card_rating": "Rating",
+    "card_stars": "{n} stars",
+    "card_zone": "Area",
+    "card_address": "Address",
+    "card_price": "Price per night",
+    "card_phone": "Phone",
+    "results_count_n": "Showing {count} of {total} accommodations",
+    "no_results_title": "No accommodation found",
+    "no_results_text": "Try adjusting the filters or search term"
   },
   "living": {
     "hero_title": "Living in Faro",
@@ -2534,7 +2552,8 @@
   },
   "listings": {
     "contact_label": "Contact",
-    "contact_see_listing": "See the map listing or the venue’s website"
+    "contact_see_listing": "See the map listing or the venue’s website",
+    "view_on_map": "View on map"
   },
   "sources": {
     "title": "Official Sources",

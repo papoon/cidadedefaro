@@ -145,6 +145,20 @@ export function translationHtmlProblems(text) {
     return problems;
 }
 
+/**
+ * Problemas de um valor final de pt.json/en.json. Só strings: um array ou número também chegava ao
+ * innerHTML (convertido em texto) sem passar por translationHtmlProblems.
+ * @param {unknown} value
+ * @returns {string[]}
+ */
+export function translationValueProblems(value) {
+    if (typeof value !== 'string') {
+        const kind = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
+        return [`valor do tipo ${kind} não permitido (só strings; agrupar com objetos)`];
+    }
+    return translationHtmlProblems(value);
+}
+
 /** Diretivas de uma CSP: Map nome -> [valores]. */
 function cspDirectives(policy) {
     const map = new Map();

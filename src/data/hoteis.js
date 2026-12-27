@@ -158,6 +158,11 @@ function safeHref(url) {
     return /^https?:\/\//i.test(u) ? u : null;
 }
 
+// Texto traduzido, com o português como reserva enquanto o JSON do idioma não chega
+function t(key, fallback) {
+    return window.i18n?.t(key) || fallback;
+}
+
 function infoRow(label, value, valueClass) {
     if (value === undefined || value === null || value === '') return null;
     const row = h('div', 'info-row');
@@ -178,7 +183,8 @@ function renderHoteis(hoteis, container) {
     if (!container) return;
 
     if (hoteis.length === 0) {
-        renderEmpty(container, 'Nenhum alojamento encontrado', 'Tente ajustar os filtros ou termo de pesquisa');
+        renderEmpty(container, t('hotels.no_results_title', 'Nenhum alojamento encontrado'),
+            t('hotels.no_results_text', 'Tente ajustar os filtros ou termo de pesquisa'));
         return;
     }
 
@@ -199,14 +205,15 @@ function renderHoteis(hoteis, container) {
         const info = h('div', 'hotel-info');
         const estrelas = parseInt(hotel.classificacao, 10);
         [
-            Number.isFinite(estrelas) ? infoRow('Classificação', `${'★'.repeat(estrelas)} (${estrelas} estrelas)`, 'classificacao') : null,
-            infoRow('Zona', hotel.zona),
-            infoRow('Morada', hotel.morada),
-            infoRow('Preço por noite', hotel.preco, 'preco'),
-            infoRow('Telefone', hotel.telefone),
+            Number.isFinite(estrelas) ? infoRow(t('hotels.card_rating', 'Classificação'),
+                `${'★'.repeat(estrelas)} (${t('hotels.card_stars', '{n} estrelas').replace('{n}', estrelas)})`, 'classificacao') : null,
+            infoRow(t('hotels.card_zone', 'Zona'), hotel.zona),
+            infoRow(t('hotels.card_address', 'Morada'), hotel.morada),
+            infoRow(t('hotels.card_price', 'Preço por noite'), hotel.preco, 'preco'),
+            infoRow(t('hotels.card_phone', 'Telefone'), hotel.telefone),
             // Sem telefone fixo publicado: remeter para a ficha/site do estabelecimento (não publicamos telemóveis)
-            hotel.telefone ? null : infoRow(window.i18n?.t('listings.contact_label') || 'Contacto',
-                window.i18n?.t('listings.contact_see_listing') || 'Consulte a ficha no mapa ou o site do estabelecimento')
+            hotel.telefone ? null : infoRow(t('listings.contact_label', 'Contacto'),
+                t('listings.contact_see_listing', 'Consulte a ficha no mapa ou o site do estabelecimento'))
         ].forEach(row => row && info.appendChild(row));
         card.appendChild(info);
 
@@ -225,7 +232,7 @@ function renderHoteis(hoteis, container) {
         const actions = h('div', 'hotel-actions');
         const maps = safeHref(hotel.mapsLink);
         if (maps) {
-            const a = h('a', 'btn-map', 'Ver no mapa');
+            const a = h('a', 'btn-map', t('listings.view_on_map', 'Ver no mapa'));
             a.href = maps; a.target = '_blank'; a.rel = 'noopener noreferrer';
             actions.appendChild(a);
         }
@@ -253,7 +260,8 @@ function renderHoteis(hoteis, container) {
 function updateResultsCount(count, total) {
     const counter = document.getElementById('results-count');
     if (counter) {
-        counter.textContent = `Mostrando ${count} de ${total} alojamentos`;
+        counter.textContent = t('hotels.results_count_n', 'Mostrando {count} de {total} alojamentos')
+            .replace('{count}', count).replace('{total}', total);
     }
 }
 
@@ -270,15 +278,15 @@ async function initializeHoteisPage() {
 
     // Mostrar loading
     const loading = h('div', 'loading');
-    loading.appendChild(h('p', '', 'A carregar alojamentos...'));
+    loading.appendChild(h('p', '', t('hotels.loading', 'A carregar alojamentos...')));
     container.replaceChildren(loading);
 
     // Carregar dados
     const loaded = await hoteisManager.loadHoteis();
     
     if (!loaded) {
-        const errorMsg = window.i18n?.t('errors.load_hotels') || '❌ Erro ao carregar dados dos alojamentos.';
-        const tryAgain = window.i18n?.t('errors.try_again') || 'Por favor, tente novamente mais tarde.';
+        const errorMsg = t('errors.load_hotels', '❌ Erro ao carregar dados dos alojamentos.');
+        const tryAgain = t('errors.try_again', 'Por favor, tente novamente mais tarde.');
         // Textos traduzidos: com textContent, nunca num modelo HTML
         const erro = h('div', 'error-message');
         erro.append(h('p', '', errorMsg), h('p', '', tryAgain));
@@ -292,6 +300,14 @@ async function initializeHoteisPage() {
         hoteisManager.hoteis.length,
         hoteisManager.hoteis.length
     );
+
+    // As traduções podem chegar depois da primeira apresentação: voltar a desenhar os cartões e o
+    // contador (applyTranslations repõe o texto fixo de #results-count antes deste evento)
+    document.addEventListener('i18nLoaded', () => {
+        const results = hoteisManager.filterHoteis();
+        renderHoteis(results, container);
+        updateResultsCount(results.length, hoteisManager.hoteis.length);
+    });
 
     // Event listener para pesquisa
     if (searchInput) {

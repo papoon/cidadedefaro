@@ -48,7 +48,9 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   anything else is shown as plain text. Favourites only ever link to this site.
 - Translations are inserted with `innerHTML` (`src/intl/apply-translations.js`), so a value in `pt.json`/`en.json`
   may only contain `<strong>`, `<em>` and `<a href>` (https:, `mailto:` or a site page; `target="_blank"`,
-  `rel="noopener noreferrer"`). `npm run check` fails on any other markup or attribute.
+  `rel="noopener noreferrer"`). `npm run check` fails on any other markup or attribute. Every leaf value must be a
+  string — group with objects, never arrays/numbers: a non-string would skip the markup check, so the check
+  rejects it and `applyTranslations` ignores it.
 - Every page's CSP (`<meta http-equiv="Content-Security-Policy">`) has `script-src 'self'`, without
   `'unsafe-inline'`: no inline `<script>` (JSON-LD excepted), no `onclick=`/`on*=` attributes and no `javascript:`
   URLs — in pages, partials or HTML strings in `src/`. Put page logic in a module (e.g. `src/ui/<page>.js`, loaded

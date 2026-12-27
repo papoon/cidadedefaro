@@ -1,6 +1,8 @@
 // live-data.js - Helpers partilhados pelos widgets de dados em tempo real
 // (tempo.js, mar.js, ar-uv.js, avisos-ipma.js, faro-agora.js)
 
+import { isHttpUrl } from './sanitize.js';
+
 /** Tradução com fallback (o i18n pode ainda não ter carregado). */
 export const t = (key, fallback) => window.i18n?.t(key) || fallback;
 
@@ -113,15 +115,22 @@ export function freshnessNote(meta) {
     return note;
 }
 
-/** "Fonte: <nome>" com link (abre noutra janela). */
+/**
+ * "Fonte: <nome>" com link (abre noutra janela). O url pode vir de um JSON (ex.: barcos.json):
+ * se não for http(s), fica só o nome.
+ */
 export function sourceLine(name, url, suffix = '') {
     const source = el('p', 'live-data-source');
     source.appendChild(document.createTextNode(t('live_data.source_label', 'Fonte:') + ' '));
-    const link = el('a', null, name);
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    source.appendChild(link);
+    if (isHttpUrl(url)) {
+        const link = el('a', null, name);
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        source.appendChild(link);
+    } else {
+        source.appendChild(document.createTextNode(name));
+    }
     if (suffix) source.appendChild(document.createTextNode(suffix));
     return source;
 }

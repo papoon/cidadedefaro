@@ -24,7 +24,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { htmlPages, NO_EN, SITE_URL } from './pages.mjs';
-import { badPhoneLinks, checkVerifiedDates, translationHtmlProblems, inlineScriptProblems, inlineHandlerProblems } from './check-content.mjs';
+import { badPhoneLinks, checkVerifiedDates, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from './check-content.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
@@ -147,8 +147,7 @@ for (const file of htmlFiles) {
 }
 for (const [file, values] of [['assets/lang/pt.json', pt], ['assets/lang/en.json', en]]) {
     for (const [key, value] of values) {
-        if (typeof value !== 'string') continue;
-        for (const p of translationHtmlProblems(value)) errors.push(`${file} (${key}): ${p}`);
+        for (const p of translationValueProblems(value)) errors.push(`${file} (${key}): ${p}`);
     }
 }
 

@@ -34,10 +34,17 @@ function setAttrs(element, attrList, value) {
     attrList.split(',').map((a) => a.trim()).forEach((a) => element.setAttribute(a, value));
 }
 
+// Only strings are translations: an array or object would be converted to text by innerHTML,
+// skipping the markup check in npm run check (scripts/check-content.mjs)
+function stringAt(translations, key) {
+    const value = getNested(translations, key);
+    return typeof value === 'string' ? value : null;
+}
+
 // Apply translations to every element with data-i18n under root
 export function applyTranslations(root, translations) {
     root.querySelectorAll('[data-i18n]').forEach((element) => {
-        const translation = getNested(translations, element.getAttribute('data-i18n'));
+        const translation = stringAt(translations, element.getAttribute('data-i18n'));
 
         if (translation) {
             const attr = element.getAttribute('data-i18n-attr');
@@ -59,7 +66,7 @@ export function applyTranslations(root, translations) {
         const key2 = element.getAttribute('data-i18n2');
         const attr2 = element.getAttribute('data-i18n-attr2');
         if (key2 && attr2) {
-            const translation2 = getNested(translations, key2);
+            const translation2 = stringAt(translations, key2);
             if (translation2) setAttrs(element, attr2, translation2);
         }
     });

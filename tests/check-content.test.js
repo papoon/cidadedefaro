@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { badPhoneLinks, checkVerifiedDates, translationHtmlProblems, inlineScriptProblems, inlineHandlerProblems } from '../scripts/check-content.mjs'
+import { badPhoneLinks, checkVerifiedDates, translationHtmlProblems, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from '../scripts/check-content.mjs'
 
 describe('badPhoneLinks', () => {
   it.each(['tel:112', 'tel:1400', 'tel:116111', 'tel:289870870', 'tel:+351289870870', 'tel:+442071234567',
@@ -147,5 +147,24 @@ describe('inlineHandlerProblems (modelos HTML em JavaScript)', () => {
       '  const onload = 1',
       '}'
     ].join('\n'))).toEqual([])
+  })
+})
+
+describe('translationValueProblems (valores de pt.json/en.json)', () => {
+  it('aceita strings válidas e aplica as regras de marcação', () => {
+    expect(translationValueProblems('Ligue <strong>112</strong>')).toEqual([])
+    expect(translationValueProblems('<img src=x>').join('\n')).toMatch(/<img> não permitido/)
+  })
+
+  it.each([
+    ['array', ['<meta http-equiv="refresh" content="0;url=https://evil.example/">']],
+    ['array vazio', []],
+    ['number', 3],
+    ['boolean', true],
+    ['null', null]
+  ])('recusa %s', (kind, value) => {
+    const problems = translationValueProblems(value)
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatch(new RegExp(`tipo ${kind.split(' ')[0]} não permitido`))
   })
 })

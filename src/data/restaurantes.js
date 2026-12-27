@@ -140,6 +140,11 @@ function safeHref(url) {
     return /^https?:\/\//i.test(u) ? u : null;
 }
 
+// Texto traduzido, com o português como reserva enquanto o JSON do idioma não chega
+function t(key, fallback) {
+    return window.i18n?.t(key) || fallback;
+}
+
 function infoRow(label, value, valueClass) {
     if (value === undefined || value === null || value === '') return null;
     const row = h('div', 'info-row');
@@ -160,7 +165,8 @@ function renderRestaurantes(restaurantes, container) {
     if (!container) return;
 
     if (restaurantes.length === 0) {
-        renderEmpty(container, 'Nenhum estabelecimento encontrado', 'Tente ajustar os filtros ou termo de pesquisa');
+        renderEmpty(container, t('restaurants.no_results_title', 'Nenhum estabelecimento encontrado'),
+            t('restaurants.no_results_text', 'Tente ajustar os filtros ou termo de pesquisa'));
         return;
     }
 
@@ -180,15 +186,15 @@ function renderRestaurantes(restaurantes, container) {
 
         const info = h('div', 'restaurante-info');
         [
-            infoRow('Morada', rest.morada),
-            infoRow('Categoria', rest.categoria),
-            infoRow('Zona', rest.zona),
-            infoRow('Horário', rest.horario),
-            infoRow('Preço', rest.preco, 'preco'),
-            infoRow('Telefone', rest.telefone),
+            infoRow(t('restaurants.card_address', 'Morada'), rest.morada),
+            infoRow(t('restaurants.card_category', 'Categoria'), rest.categoria),
+            infoRow(t('restaurants.card_zone', 'Zona'), rest.zona),
+            infoRow(t('restaurants.card_hours', 'Horário'), rest.horario),
+            infoRow(t('restaurants.card_price', 'Preço'), rest.preco, 'preco'),
+            infoRow(t('restaurants.card_phone', 'Telefone'), rest.telefone),
             // Sem telefone fixo publicado: remeter para a ficha/site do estabelecimento (não publicamos telemóveis)
-            rest.telefone ? null : infoRow(window.i18n?.t('listings.contact_label') || 'Contacto',
-                window.i18n?.t('listings.contact_see_listing') || 'Consulte a ficha no mapa ou o site do estabelecimento')
+            rest.telefone ? null : infoRow(t('listings.contact_label', 'Contacto'),
+                t('listings.contact_see_listing', 'Consulte a ficha no mapa ou o site do estabelecimento'))
         ].forEach(row => row && info.appendChild(row));
         card.appendChild(info);
 
@@ -201,7 +207,7 @@ function renderRestaurantes(restaurantes, container) {
         const maps = safeHref(rest.mapsLink);
         if (maps) {
             const actions = h('div', 'restaurante-actions');
-            const a = h('a', 'btn-map', 'Ver no mapa');
+            const a = h('a', 'btn-map', t('listings.view_on_map', 'Ver no mapa'));
             a.href = maps; a.target = '_blank'; a.rel = 'noopener noreferrer';
             actions.appendChild(a);
             card.appendChild(actions);
@@ -223,7 +229,8 @@ function renderRestaurantes(restaurantes, container) {
 function updateResultsCount(count, total) {
     const counter = document.getElementById('results-count');
     if (counter) {
-        counter.textContent = `Mostrando ${count} de ${total} estabelecimentos`;
+        counter.textContent = t('restaurants.results_count_n', 'Mostrando {count} de {total} estabelecimentos')
+            .replace('{count}', count).replace('{total}', total);
     }
 }
 
@@ -240,15 +247,15 @@ async function initializeRestaurantesPage() {
 
     // Mostrar loading
     const loading = h('div', 'loading');
-    loading.appendChild(h('p', '', 'A carregar estabelecimentos...'));
+    loading.appendChild(h('p', '', t('restaurants.loading', 'A carregar estabelecimentos...')));
     container.replaceChildren(loading);
 
     // Carregar dados
     const loaded = await restaurantesManager.loadRestaurantes();
     
     if (!loaded) {
-        const errorMsg = window.i18n?.t('errors.load_restaurants') || 'Erro ao carregar dados dos estabelecimentos.';
-        const tryAgain = window.i18n?.t('errors.try_again') || 'Por favor, tente novamente mais tarde.';
+        const errorMsg = t('errors.load_restaurants', 'Erro ao carregar dados dos estabelecimentos.');
+        const tryAgain = t('errors.try_again', 'Por favor, tente novamente mais tarde.');
         // Textos traduzidos: com textContent, nunca num modelo HTML
         const erro = h('div', 'error-message');
         erro.append(h('p', '', errorMsg), h('p', '', tryAgain));
@@ -262,6 +269,14 @@ async function initializeRestaurantesPage() {
         restaurantesManager.restaurantes.length,
         restaurantesManager.restaurantes.length
     );
+
+    // As traduções podem chegar depois da primeira apresentação: voltar a desenhar os cartões e o
+    // contador (applyTranslations repõe o texto fixo de #results-count antes deste evento)
+    document.addEventListener('i18nLoaded', () => {
+        const results = restaurantesManager.filterRestaurantes();
+        renderRestaurantes(results, container);
+        updateResultsCount(results.length, restaurantesManager.restaurantes.length);
+    });
 
     // Event listener para pesquisa
     if (searchInput) {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fetchJsonWithMeta, formatWhen, freshnessNote, MAX_STALE_MS } from '../src/utils/live-data.js'
+import { fetchJsonWithMeta, formatWhen, freshnessNote, sourceLine, MAX_STALE_MS } from '../src/utils/live-data.js'
 
 const KEY = 'test-live-cache'
 const HOUR = 60 * 60 * 1000
@@ -68,4 +68,21 @@ describe('formatWhen e freshnessNote', () => {
     expect(old.classList.contains('is-stale')).toBe(true)
     expect(old.getAttribute('role')).toBe('note')
   })
+})
+
+describe('sourceLine', () => {
+  it('liga a fonte quando o URL é http(s)', () => {
+    const p = sourceLine('Câmara de Faro', 'https://www.cm-faro.pt/horario.pdf', ' · verificado')
+    const a = p.querySelector('a')
+    expect(a.href).toBe('https://www.cm-faro.pt/horario.pdf')
+    expect(a.rel).toBe('noopener noreferrer')
+    expect(p.textContent).toContain('Câmara de Faro · verificado')
+  })
+
+  it.each(['javascript:alert(1)', ' JaVaScRiPt:alert(1)', 'data:text/html,x', '//evil.example', '', undefined])(
+    'mostra só o nome para %s (ex.: barcos.json alterado)', (url) => {
+      const p = sourceLine('Câmara de Faro', url)
+      expect(p.querySelector('a')).toBeNull()
+      expect(p.textContent).toContain('Câmara de Faro')
+    })
 })

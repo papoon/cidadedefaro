@@ -66,4 +66,19 @@ describe('applyTranslations', () => {
     applyTranslations(document, t)
     expect(document.getElementById('p').textContent).toBe('Original')
   })
+
+  it('ignora valores que não são strings (um array chegava ao innerHTML sem a verificação de marcação)', () => {
+    const payload = '<meta http-equiv="refresh" content="0;url=https://evil.example/"><img src=x onerror=alert(1)>'
+    const bad = { footer: { mission: [payload], count: 3, nested: { a: 'A' } }, label: [payload] }
+    document.body.innerHTML = '<p id="p" data-i18n="footer.mission">Original</p>'
+      + '<p id="n" data-i18n="footer.count">Original</p>'
+      + '<p id="o" data-i18n="footer.nested">Original</p>'
+      + '<button id="b" data-i18n="footer.mission" data-i18n-attr="title" data-i18n2="label" data-i18n-attr2="aria-label">x</button>'
+    applyTranslations(document, bad)
+    for (const id of ['p', 'n', 'o']) expect(document.getElementById(id).textContent).toBe('Original')
+    expect(document.querySelector('meta, img')).toBeNull()
+    const b = document.getElementById('b')
+    expect(b.hasAttribute('title')).toBe(false)
+    expect(b.hasAttribute('aria-label')).toBe(false)
+  })
 })
