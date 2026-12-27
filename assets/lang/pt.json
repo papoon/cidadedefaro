@@ -3137,6 +3137,8 @@
     "thanks": "Obrigado! A sua sugestão foi enviada.",
     "fallback_text": "Não foi possível carregar o formulário (sem ligação ou bloqueado pelo navegador). Pode abri-lo numa página própria ou deixar a sugestão no GitHub:",
     "fallback_direct": "Abrir o formulário de sugestões",
-    "fallback_github": "Abrir uma issue no GitHub"
+    "fallback_github": "Abrir uma issue no GitHub",
+    "thanks_detail": "Vamos lê-la com atenção. Se deixou o email, poderemos responder-lhe.",
+    "send_another": "Enviar outra sugestão"
   }
 }

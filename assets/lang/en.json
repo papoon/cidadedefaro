@@ -3137,6 +3137,8 @@
     "thanks": "Thank you! Your suggestion has been sent.",
     "fallback_text": "The form could not be loaded (no connection, or blocked by the browser). You can open it on its own page or leave your suggestion on GitHub:",
     "fallback_direct": "Open the suggestions form",
-    "fallback_github": "Open an issue on GitHub"
+    "fallback_github": "Open an issue on GitHub",
+    "thanks_detail": "We will read it carefully. If you left your email, we may reply to you.",
+    "send_another": "Send another suggestion"
   }
 }

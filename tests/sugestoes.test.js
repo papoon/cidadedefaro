@@ -116,7 +116,7 @@ describe('mountSuggestions', () => {
     document.head.querySelectorAll('script').forEach((s) => s.remove())
     document.body.innerHTML = `
       <div id="sugestoes-form"></div>
-      <p id="sugestoes-status" hidden></p>
+      <div id="sugestoes-done" hidden><p id="sugestoes-status" tabindex="-1"></p></div>
       <div id="sugestoes-fallback" hidden><a id="sugestoes-direct-link" href="#">x</a></div>`
   })
 
@@ -197,7 +197,7 @@ describe('mountSuggestions', () => {
     expect(document.getElementById('sugestoes-fallback').hidden).toBe(false)
   })
 
-  it('mostra o agradecimento quando o Tally avisa que a sugestão foi enviada', () => {
+  it('troca a página de agradecimento do Tally pela confirmação do site', () => {
     mountSuggestions()
     const iframe = document.querySelector('#sugestoes-form iframe')
     const send = (event) => window.dispatchEvent(new MessageEvent('message', {
@@ -206,8 +206,12 @@ describe('mountSuggestions', () => {
     send('Tally.FormLoaded')
     send('Tally.FormSubmitted')
     const status = document.getElementById('sugestoes-status')
-    expect(status.hidden).toBe(false)
+    expect(document.getElementById('sugestoes-done').hidden).toBe(false)
     expect(status.textContent).not.toBe('')
+    expect(document.activeElement).toBe(status)
+    // a página de agradecimento do Tally (com a marca) sai: o iframe é retirado
+    expect(document.querySelector('#sugestoes-form iframe')).toBeNull()
+    expect(document.getElementById('sugestoes-form').hidden).toBe(true)
     // carregado: o timeout já não troca o formulário pela alternativa
     vi.advanceTimersByTime(16000)
     expect(document.getElementById('sugestoes-fallback').hidden).toBe(true)

@@ -117,6 +117,7 @@ function loadTallyScript(doc) {
 export function mountSuggestions(doc = document) {
     const container = doc.getElementById('sugestoes-form');
     const fallback = doc.getElementById('sugestoes-fallback');
+    const done = doc.getElementById('sugestoes-done');
     const status = doc.getElementById('sugestoes-status');
     const directLink = doc.getElementById('sugestoes-direct-link');
     if (!container) return () => {};
@@ -142,6 +143,7 @@ export function mountSuggestions(doc = document) {
     container.replaceChildren();
     container.hidden = false;
     if (fallback) fallback.hidden = true;
+    if (done) done.hidden = true;
 
     if (navigator.onLine === false) {
         showFallback();
@@ -174,9 +176,17 @@ export function mountSuggestions(doc = document) {
             container.hidden = false;
             if (fallback) fallback.hidden = true;
             container.classList.add('is-loaded');
-        } else if (event === 'Tally.FormSubmitted' && status) {
-            status.textContent = t('suggestions.thanks', 'Obrigado! A sua sugestão foi enviada.');
-            status.hidden = false;
+        } else if (event === 'Tally.FormSubmitted') {
+            // Trocar a página de agradecimento do Tally (com a marca "Criado com Tally", que só sai
+            // no plano pago) por uma confirmação do site. Tirar o iframe também liberta a memória dele.
+            clearTimeout(timer);
+            container.replaceChildren();
+            container.hidden = true;
+            if (done) done.hidden = false;
+            if (status) {
+                status.textContent = t('suggestions.thanks', 'Obrigado! A sua sugestão foi enviada.');
+                status.focus();
+            }
         }
     };
     window.addEventListener('message', onMessage);
@@ -211,6 +221,11 @@ export function mountSuggestions(doc = document) {
 function init() {
     let unmount = mountSuggestions();
     let mountedLang = pageLang();
+    document.getElementById('sugestoes-again')?.addEventListener('click', () => {
+        unmount();
+        unmount = mountSuggestions();
+        document.getElementById('sugestoes-form')?.scrollIntoView({ block: 'start' });
+    });
     // Em desenvolvimento a língua muda sem recarregar a página: montar o formulário da outra língua
     document.addEventListener('languageChanged', () => {
         if (pageLang() === mountedLang) return;

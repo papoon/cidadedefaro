@@ -69,7 +69,12 @@
                 </noscript>
             </div>
 
-            <p id="sugestoes-status" class="suggestions-status" role="status" aria-live="polite" hidden></p>
+            <!-- Depois do envio o iframe sai e fica esta confirmação (em vez da página de agradecimento do Tally) -->
+            <div id="sugestoes-done" class="suggestions-done" hidden>
+                <p id="sugestoes-status" class="suggestions-status" role="status" tabindex="-1" data-i18n="suggestions.thanks">Obrigado! A sua sugestão foi enviada.</p>
+                <p data-i18n="suggestions.thanks_detail">Vamos lê-la com atenção. Se deixou o email, poderemos responder-lhe.</p>
+                <button type="button" id="sugestoes-again" class="btn btn-secondary" data-i18n="suggestions.send_another">Enviar outra sugestão</button>
+            </div>
 
             <div id="sugestoes-fallback" class="info-box" hidden>
                 <p data-i18n="suggestions.fallback_text">Não foi possível carregar o formulário (sem ligação ou bloqueado pelo navegador). Pode abri-lo numa página própria ou deixar a sugestão no GitHub:</p>
