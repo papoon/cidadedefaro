@@ -79,6 +79,33 @@
     "fonte": "OpenStreetMap (verificado em 2026-11)"
   },
   {
+    "id": "rest-40",
+    "nome": "Pastelaria Arco Íris",
+    "tipo": "Pastelaria",
+    "categoria": "Tradicional",
+    "morada": "Rua Jornal Correio do Sul, 11, Faro",
+    "zona": "Centro",
+    "horario": "Seg-Sáb 8h00-21h00",
+    "preco": "€",
+    "descricao": "Pastelaria de bairro com bolos e salgados.",
+    "telefone": "289 823 840",
+    "mapsLink": "https://www.google.com/maps/search/?api=1&query=Pastelaria%20Arco%20%C3%8Dris%2C%20Rua%20Jornal%20Correio%20do%20Sul%2C%2011%2C%20Faro",
+    "fonte": "OpenStreetMap (verificado em 2026-12)"
+  },
+  {
+    "id": "rest-41",
+    "nome": "Laços Modernos",
+    "tipo": "Pastelaria",
+    "categoria": "Tradicional",
+    "morada": "Largo de São Luís, 6, Faro",
+    "zona": "Centro",
+    "preco": "€",
+    "descricao": "Pastelaria e café no Largo de São Luís.",
+    "telefone": "289 821 322",
+    "mapsLink": "https://www.google.com/maps/search/?api=1&query=La%C3%A7os%20Modernos%2C%20Largo%20de%20S%C3%A3o%20Lu%C3%ADs%2C%206%2C%20Faro",
+    "fonte": "OpenStreetMap (verificado em 2026-12)"
+  },
+  {
     "id": "rest-4",
     "nome": "Tertúlia Algarvia",
     "tipo": "Restaurante",
@@ -161,6 +188,46 @@
     "telefone": "289 825 500",
     "mapsLink": "https://www.google.com/maps/search/?api=1&query=A%20Venda%2C%20Rua%20do%20Compromisso%2C%2060%2C%20Faro",
     "fonte": "OpenStreetMap (verificado em 2026-11)"
+  },
+  {
+    "id": "rest-42",
+    "nome": "Xic",
+    "tipo": "Restaurante",
+    "categoria": "Tradicional",
+    "morada": "Rua General Teófilo da Trindade, 44, Faro",
+    "zona": "Centro",
+    "horario": "Seg, Qui-Dom 12h00-15h00 e 19h00-22h30; Qua 19h00-22h30",
+    "preco": "€€",
+    "descricao": "Cozinha portuguesa de autor.",
+    "mapsLink": "https://www.google.com/maps/search/?api=1&query=Xic%2C%20Rua%20General%20Te%C3%B3filo%20da%20Trindade%2C%2044%2C%20Faro",
+    "fonte": "OpenStreetMap (verificado em 2026-12)"
+  },
+  {
+    "id": "rest-43",
+    "nome": "Chefe Branco",
+    "tipo": "Restaurante",
+    "categoria": "Marisqueira",
+    "morada": "Rua de Loulé, 9, Faro",
+    "zona": "Centro",
+    "preco": "€€",
+    "descricao": "Peixe, marisco e cozinha regional algarvia, perto da Rua de Santo António.",
+    "telefone": "289 807 584",
+    "mapsLink": "https://www.google.com/maps/search/?api=1&query=Chefe%20Branco%2C%20Rua%20de%20Loul%C3%A9%2C%209%2C%20Faro",
+    "fonte": "OpenStreetMap (verificado em 2026-12)"
+  },
+  {
+    "id": "rest-44",
+    "nome": "Chalet",
+    "tipo": "Restaurante",
+    "categoria": "Internacional",
+    "morada": "Rua 1.º de Maio, 21, Faro",
+    "zona": "Centro",
+    "horario": "Seg-Sex 12h00-15h00 e 18h30-23h00",
+    "preco": "€€",
+    "descricao": "Cozinha chinesa e japonesa, com sushi.",
+    "telefone": "289 823 308",
+    "mapsLink": "https://www.google.com/maps/search/?api=1&query=Chalet%2C%20Rua%201.%C2%BA%20de%20Maio%2C%2021%2C%20Faro",
+    "fonte": "OpenStreetMap (verificado em 2026-12)"
   },
   {
     "id": "rest-30",
