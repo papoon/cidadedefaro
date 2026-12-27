@@ -400,6 +400,25 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/sobre-projeto.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/sobre-projeto.html"/>
   </url>
+
+  <url>
+    <loc>https://faroformoso.pt/sugestoes.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://faroformoso.pt/sugestoes.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/sugestoes.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/sugestoes.html"/>
+  </url>
+  <url>
+    <loc>https://faroformoso.pt/en/sugestoes.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://faroformoso.pt/sugestoes.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/sugestoes.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/sugestoes.html"/>
+  </url>
   
   <!-- Legal -->
   <url>

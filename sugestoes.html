@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pages.suggestions_title">Sugestões - Faro Formoso</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Proponha funcionalidades e melhorias para o Faro Formoso: diga-nos o que lhe seria útil para viver ou visitar Faro." data-i18n="meta.sugestoes.description" data-i18n-attr="content">
+    <meta name="author" content="Faro Formoso">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://faroformoso.pt/sugestoes.html">
+
+    <!-- Alternate Language Links -->
+    <link rel="alternate" hreflang="pt" href="https://faroformoso.pt/sugestoes.html">
+    <link rel="alternate" hreflang="en" href="https://faroformoso.pt/en/sugestoes.html">
+    <link rel="alternate" hreflang="x-default" href="https://faroformoso.pt/sugestoes.html">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://faroformoso.pt/sugestoes.html">
+    <meta property="og:title" content="Sugestões - Faro Formoso" data-i18n="meta.sugestoes.og_title" data-i18n-attr="content">
+    <meta property="og:description" content="Proponha funcionalidades e melhorias para o Faro Formoso." data-i18n="meta.sugestoes.og_description" data-i18n-attr="content">
+    <meta property="og:site_name" content="Faro Formoso">
+    <meta property="og:locale" content="pt_PT">
+    <meta property="og:locale:alternate" content="en_GB">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Sugestões - Faro Formoso" data-i18n="meta.sugestoes.og_title" data-i18n-attr="content">
+    <meta name="twitter:description" content="Proponha funcionalidades e melhorias para o Faro Formoso." data-i18n="meta.sugestoes.og_description" data-i18n-attr="content">
+
+    <!-- Security Headers -->
+    <!-- Exceção só nesta página: o formulário de sugestões é do Tally (src/ui/sugestoes.js), por isso
+         só https://tally.so/widgets/embed.js (altura do formulário) entra em script-src, e https://tally.so em frame-src. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://tally.so/widgets/embed.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src https://tally.so; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+
+    <link rel="preconnect" href="https://tally.so">
+
+    <%- metaCommon %>
+</head>
+<body>
+    <%- header %>
+
+    <main id="main-content" role="main">
+        <section class="hero">
+            <h1 data-i18n="suggestions.hero_title">Sugestões</h1>
+            <p data-i18n="suggestions.hero_description">O que lhe seria útil no Faro Formoso? Proponha uma funcionalidade, uma página nova ou uma melhoria.</p>
+        </section>
+
+        <section class="about-section">
+            <h3 data-i18n="suggestions.what_title">O que pode sugerir</h3>
+            <ul>
+                <li data-i18n="suggestions.what_item1">Uma funcionalidade que o ajudasse no dia a dia em Faro</li>
+                <li data-i18n="suggestions.what_item2">Um tema ou serviço que falta no guia</li>
+                <li data-i18n="suggestions.what_item3">Uma informação desatualizada ou errada</li>
+                <li data-i18n="suggestions.what_item4">Algo difícil de usar, incluindo problemas de acessibilidade</li>
+            </ul>
+            <p data-i18n="suggestions.read_by_person">As sugestões são lidas por uma pessoa, mas não há resposta imediata. <strong>Não é um canal de emergência:</strong> numa urgência ligue 112 ou SNS 24 (808 24 24 24).</p>
+        </section>
+
+        <section class="about-section">
+            <h3 data-i18n="suggestions.form_heading">Enviar uma sugestão</h3>
+            <p class="suggestions-privacy" data-i18n="suggestions.privacy_note">O formulário é do Tally (tally.so, Bélgica), que guarda o que escrever. O email é opcional e só serve para lhe respondermos. Saiba mais na <a href="politica-privacidade.html#sugestoes">Política de Privacidade</a>.</p>
+
+            <div id="sugestoes-form" class="suggestions-embed">
+                <noscript>
+                    <p data-i18n="suggestions.noscript">O formulário precisa de JavaScript. Pode abrir a issue diretamente no GitHub.</p>
+                </noscript>
+            </div>
+
+            <p id="sugestoes-status" class="suggestions-status" role="status" aria-live="polite" hidden></p>
+
+            <div id="sugestoes-fallback" class="info-box" hidden>
+                <p data-i18n="suggestions.fallback_text">Não foi possível carregar o formulário (sem ligação ou bloqueado pelo navegador). Pode abri-lo numa página própria ou deixar a sugestão no GitHub:</p>
+                <ul>
+                    <li><a id="sugestoes-direct-link" href="https://tally.so" target="_blank" rel="noopener noreferrer" data-i18n="suggestions.fallback_direct">Abrir o formulário de sugestões</a></li>
+                    <li><a href="https://github.com/papoon/cidadedefaro/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="suggestions.fallback_github">Abrir uma issue no GitHub</a></li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <%- footer %>
+
+    <%- scriptsCommon %>
+    <script type="module" src="src/ui/sugestoes.js"></script>
+</body>
+</html>

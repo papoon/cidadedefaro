@@ -405,6 +405,19 @@ class SearchManager {
                 }
             },
             {
+                id: 'page-sugestoes',
+                type: 'page',
+                title: 'Sugestões',
+                description: 'Proponha uma funcionalidade, uma página nova ou uma melhoria para o site',
+                url: 'sugestoes.html',
+                keywords: ['sugestão', 'sugestões', 'ideia', 'funcionalidade', 'feedback', 'melhoria', 'propor', 'erro'],
+                en: {
+                    title: 'Suggestions',
+                    description: 'Suggest a feature, a new page or an improvement for the site',
+                    keywords: ['suggestion', 'idea', 'feature', 'feedback', 'improvement', 'request', 'error']
+                }
+            },
+            {
                 id: 'checklist-novo-residente',
                 type: 'service',
                 title: 'Checklist: Novo Residente em Faro',

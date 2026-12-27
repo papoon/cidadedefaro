@@ -124,6 +124,11 @@
       "description": "Tell us how much time you have, what you like and how much you want to spend: the planner suggests activities in Faro that fit your time, with a map, duration, checked prices and alternatives for rainy days.",
       "og_title": "Activity planner for Faro",
       "og_description": "Activity suggestions in Faro to suit your time, interests and budget."
+    },
+    "sugestoes": {
+      "description": "Suggest features and improvements for Faro Formoso: tell us what would help you live in or visit Faro.",
+      "og_title": "Suggestions - Faro Formoso",
+      "og_description": "Suggest features and improvements for Faro Formoso."
     }
   },
   "nav": {
@@ -157,7 +162,8 @@
     "live": "Live",
     "agenda": "What's on",
     "phrases": "Useful Phrases",
-    "planner": "Activity planner"
+    "planner": "Activity planner",
+    "suggestions": "Suggestions"
   },
   "weather": {
     "attribution": "Weather data:",
@@ -226,7 +232,8 @@
     "unofficial": "Independent, unofficial project: not affiliated with Faro City Council or any public body. Always confirm important information with official sources.",
     "accessibility_statement": "Accessibility Statement",
     "label_sources": "Sources",
-    "label_project": "Project"
+    "label_project": "Project",
+    "suggestions": "Suggestions"
   },
   "pages": {
     "transport_title": "Getting Around Faro - Buses, Trains, Taxis and Night Travel | Faro Formoso",
@@ -258,7 +265,8 @@
     "phrases_title": "Useful Portuguese Phrases - Faro Formoso",
     "accessibility_statement_title": "Accessibility Statement - Faro Formoso",
     "accessibility_statement_description": "Faro Formoso accessibility statement: WCAG 2.1 compliance status, features, known limitations and contact.",
-    "planner_title": "Activity planner for Faro | Faro Formoso"
+    "planner_title": "Activity planner for Faro | Faro Formoso",
+    "suggestions_title": "Suggestions - Faro Formoso"
   },
   "about": {
     "hero_title": "About the Project",
@@ -305,14 +313,16 @@
     "api_meteo_desc": "Weather forecast for Faro, via a free open API.",
     "api_ine_desc": "Municipal population data (2021 Census).",
     "api_official_desc": "Faro City Council, gov.pt / ePortugal, SNS, VisitPortugal and bodies such as FAGAR, consulted to check contacts and addresses.",
-    "official_sources_title": "Official sources"
+    "official_sources_title": "Official sources",
+    "contact_suggestions_title": "Suggest a Feature",
+    "contact_suggestions_link": "Send a suggestion"
   },
   "privacy": {
     "hero_title": "Privacy Policy",
     "hero_description": "How we protect and handle your data at Faro Formoso",
     "intro_title": "Introduction",
     "intro_p1": "Faro Formoso respects your privacy and is committed to protecting your personal data. This privacy policy explains how we handle information when you use our site.",
-    "intro_p2": "This site has no server of its own and no user accounts, and we do not collect or store personal data. The preferences you save stay on your device. As with any website, the hosting provider and some external services technically receive your IP address — they are described below.",
+    "intro_p2": "This site has no server of its own and no user accounts, and we do not collect or store personal data, except what you choose to send us through the suggestions form. The preferences you save stay on your device. As with any website, the hosting provider and some external services technically receive your IP address — they are described below.",
     "data_collected_title": "Data Collected",
     "local_data_title": "Locally Stored Data",
     "local_data_desc": "Faro Formoso uses the browser's local storage (LocalStorage and Cache Storage) to save preferences and improve your experience. This data stays on your device and includes:",
@@ -322,7 +332,7 @@
     "local_data_item4": "<strong>Cache:</strong> pages and resources saved for offline access, plus temporary copies of the weather and municipality data",
     "no_personal_title": "Personal Data Not Collected",
     "no_personal_desc": "Faro Formoso does NOT collect or store:",
-    "no_personal_item1": "Name, email or contact information",
+    "no_personal_item1": "Name, email or contact information (except the email you may choose to give in the suggestions form)",
     "no_personal_item2": "IP address or location on a server of ours (we have no server — see below what the hosting provider and external services receive). Your location is only used when you explicitly ask for \"near me\"",
     "no_personal_item3": "Credit card or payment information",
     "no_personal_item4": "Browsing history outside this site",
@@ -342,15 +352,15 @@
     "external_apis_item2": "<strong>OpenStreetMap:</strong> map tiles are loaded automatically from the OpenStreetMap Foundation's servers on pages with a map (Map, Mobility and Health). The Leaflet map library is served by this site itself",
     "external_apis_note": "We do not share personal data with these services beyond what each request strictly requires.",
     "cookies_title": "Cookies",
-    "cookies_desc": "This site does not use tracking, advertising or third-party cookies, nor analytics tools. We only use the browser's local storage for the features described above.",
+    "cookies_desc": "This site does not use tracking, advertising or third-party cookies, nor analytics tools. We only use the browser's local storage for the features described above. On the Suggestions page, the form is loaded from Tally, which may use the storage needed for it to work, under its own policy.",
     "security_title": "Security",
     "security_p1": "We implement technical security measures to protect the site and its users:",
     "security_item1": "<strong>HTTPS:</strong> The site is served over HTTPS",
     "security_item2": "Content Security Policy (CSP): Protection against code injection attacks",
-    "security_item3": "No backend: There is no server to store or compromise data",
+    "security_item3": "No backend of our own: There is no server of ours to store or compromise data (suggestions are kept by Tally)",
     "security_item4": "Open source: Code can be publicly audited on GitHub",
     "rights_title": "Your Rights",
-    "rights_desc": "Under the GDPR you have the right of access, rectification, erasure, restriction, objection and portability. As we do not store personal data, we normally hold no data about you to consult or delete. For the data on your device:",
+    "rights_desc": "Under the GDPR you have the right of access, rectification, erasure, restriction, objection and portability. Apart from suggestions you send through the form, we do not store personal data, so we normally hold no data about you to consult or delete. For the data on your device:",
     "rights_item1": "Access: All data is on your device and can be inspected in browser developer tools",
     "rights_item2": "Deletion: You can clear all data at any time in browser settings (clear browsing data)",
     "rights_item3": "Portability: Favorites can be manually exported if desired",
@@ -358,10 +368,10 @@
     "external_links_title": "Links to External Sites",
     "external_links_desc": "Faro Formoso contains links to external sites (city councils, public services, etc.). We are not responsible for the privacy policies of these sites. We recommend reading the privacy policies of any site you visit.",
     "children_title": "Children's Privacy",
-    "children_desc": "Faro Formoso is a public information site suitable for all ages. We do not intentionally collect data from minors under 16 years. Since we do not collect personal data, this site is safe for use by children under parental supervision.",
+    "children_desc": "Faro Formoso is a public information site suitable for all ages. We do not intentionally collect data from minors under 16 years. Apart from what someone writes in the suggestions form, we do not collect personal data, so this site is safe for use by children under parental supervision.",
     "changes_title": "Changes to This Policy",
     "changes_desc": "We may update this privacy policy occasionally. Any changes will be posted on this page with the update date. We recommend reviewing this policy periodically.",
-    "last_updated": "Last updated: 22 December 2026",
+    "last_updated": "Last updated: 27 December 2026",
     "contact_title": "Contact",
     "contact_desc": "If you have questions about this privacy policy or how we handle data, you can contact us through:",
     "contact_github": "GitHub Issues",
@@ -381,7 +391,16 @@
     "transfers_title": "International Transfers",
     "transfers_desc": "GitHub (hosting) and, if you use voice navigation in Chrome, Google are based in the USA, so your IP address and, in that case, audio may be processed outside the European Union. These companies state that they rely on GDPR transfer mechanisms (the EU-US Data Privacy Framework and/or standard contractual clauses). Map tiles are served by the OpenStreetMap Foundation, based in the United Kingdom (which has an EU adequacy decision), through a content delivery network that may process the request outside the European Union.",
     "rights_contact": "To exercise these rights or ask any question, contact <a href=\"mailto:info@faroformoso.pt\">info@faroformoso.pt</a>.",
-    "rights_complaint": "You also have the right to lodge a complaint with the supervisory authority, the Portuguese Data Protection Authority (CNPD): <a href=\"https://www.cnpd.pt\" target=\"_blank\" rel=\"noopener noreferrer\">www.cnpd.pt</a>."
+    "rights_complaint": "You also have the right to lodge a complaint with the supervisory authority, the Portuguese Data Protection Authority (CNPD): <a href=\"https://www.cnpd.pt\" target=\"_blank\" rel=\"noopener noreferrer\">www.cnpd.pt</a>.",
+    "legal_basis_item4": "<strong>Consent</strong> (Art. 6(1)(a)): suggestions and the optional email are only processed if you submit the form. You can ask for them to be deleted at any time",
+    "external_apis_tally": "<strong>Tally (Tally BV, Belgium):</strong> the form on the Suggestions page. Only on that page does your browser connect to Tally, which receives your IP address and, if you submit the form, stores what you write",
+    "suggestions_title": "Suggestions Form",
+    "suggestions_desc": "The Suggestions page uses a form by Tally (Tally BV, Belgium), acting as a processor. Your browser only connects to Tally on that page; the other pages make no connection to it.",
+    "suggestions_item1": "<strong>What is stored:</strong> the type and text of the suggestion, the related page (if you give one), your email (optional), the page language and the page of this site you came from",
+    "suggestions_item2": "<strong>What for:</strong> reading and answering suggestions and deciding what to improve on the site. It is not used for advertising or shared with third parties",
+    "suggestions_item3": "<strong>How long:</strong> suggestions are deleted after 12 months; the email is no longer kept once the suggestion has been dealt with",
+    "suggestions_item4": "<strong>How to delete:</strong> ask for deletion at <a href=\"mailto:info@faroformoso.pt\">info@faroformoso.pt</a>, giving the approximate date and the email used (if you gave one)",
+    "suggestions_note": "Tally has its own <a href=\"https://tally.so/help/privacy-policy\" target=\"_blank\" rel=\"noopener noreferrer\">privacy policy</a>, which covers the processors it uses and the storage the form needs to work."
   },
   "terms": {
     "hero_title": "Terms and Conditions",
@@ -3102,5 +3121,23 @@
     "data_text": "Prices and opening hours are only shown as confirmed when we read them on the official page, and we give the date. The rest are shown \"to be confirmed\", with a link to the source. After 180 days, a checked value goes back to \"to be confirmed\". Durations are our own estimates.",
     "link_simulator": "More ideas: what to do today",
     "link_map": "Map of Faro"
+  },
+  "suggestions": {
+    "hero_title": "Suggestions",
+    "hero_description": "What would make Faro Formoso more useful to you? Suggest a feature, a new page or an improvement.",
+    "what_title": "What you can suggest",
+    "what_item1": "A feature that would help you day to day in Faro",
+    "what_item2": "A topic or service the guide is missing",
+    "what_item3": "Information that is out of date or wrong",
+    "what_item4": "Something hard to use, including accessibility problems",
+    "read_by_person": "Suggestions are read by a person, but there is no immediate reply. <strong>This is not an emergency channel:</strong> in an emergency call 112 or SNS 24 (808 24 24 24).",
+    "form_heading": "Send a suggestion",
+    "privacy_note": "The form is provided by Tally (tally.so, Belgium), which stores what you write. Your email is optional and only used to reply to you. Read more in the <a href=\"politica-privacidade.html#sugestoes\">Privacy Policy</a>.",
+    "form_title": "Suggestions form",
+    "noscript": "The form needs JavaScript. You can open an issue directly on GitHub instead.",
+    "thanks": "Thank you! Your suggestion has been sent.",
+    "fallback_text": "The form could not be loaded (no connection, or blocked by the browser). You can open it on its own page or leave your suggestion on GitHub:",
+    "fallback_direct": "Open the suggestions form",
+    "fallback_github": "Open an issue on GitHub"
   }
 }

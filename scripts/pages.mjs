@@ -27,6 +27,7 @@ export const htmlPages = [
   'saude.html',
   'saude-onde-ir-agora.html',
   'sobre-projeto.html',
+  'sugestoes.html',
   'termos-condicoes.html',
   'declaracao-acessibilidade.html',
   'transportes.html',

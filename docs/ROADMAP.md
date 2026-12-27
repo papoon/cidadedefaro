@@ -635,8 +635,9 @@ público) e um Cloudflare Worker + D1 (plano Free: 100 000 pedidos/dia, 10 ms de
 acima do limite os pedidos falham, não são cobrados). O Worker usa `*.workers.dev` (ou `api.faroformoso.pt` se FF-51
 avançar). **Se o Worker cair, o site continua igual.** Contas de utilizador ficam de fora. Cada fase é útil por si.
 
-Só o responsável pode: criar a conta Cloudflare, a base D1 e o widget Turnstile; `wrangler login` e publicar o Worker;
-guardar os segredos (GitHub: `VAPID_PRIVATE_KEY`, `ADMIN_TOKEN`; Worker: `TURNSTILE_SECRET`, `ADMIN_TOKEN`).
+Só o responsável pode: criar a conta Cloudflare e a base D1; `wrangler login` e publicar o Worker; guardar os segredos
+(GitHub: `VAPID_PRIVATE_KEY`, `ADMIN_TOKEN`; Worker: `ADMIN_TOKEN`). As sugestões (FF-41) já não precisam do Worker: usam o
+Tally.
 
 ### FF-40 · Verificação automática das fontes
 `código` · **M** · Depende de: nada (pode ser antecipada) · Responde à issue #120; o PR #121, fechado, pode servir de base
@@ -647,23 +648,30 @@ guardar os segredos (GitHub: `VAPID_PRIVATE_KEY`, `ADMIN_TOKEN`; Worker: `TURNST
 - [ ] Testes com respostas Overpass guardadas
 
 ### FF-41 · Formulário de sugestões
-`código` · **M** · Depende de: conta Cloudflare
-- [ ] Pasta `worker/` com `package.json` próprio (o `npm ci` do site não muda): `src/index.js` sem framework,
-      `schema.sql`, `wrangler.toml`
-- [ ] `POST /contact`: valida tamanhos, verifica o Turnstile no servidor, grava tipo, texto, página, email **opcional** e
-      data; **não guarda IP**; CORS só para `https://faroformoso.pt` (e localhost); apagado ao fim de 12 meses (Cron)
-- [ ] Confirmar que o Turnstile funciona sem o DNS na Cloudflare e aprovar o prazo de 12 meses
-- [ ] `contacto.html` + `src/ui/contacto.js`; CSP só nesta página (`challenges.cloudflare.com` em `script-src` e
-      `frame-src`, Worker em `connect-src`); `src/utils/api.js` com o endereço num só sítio
-- [ ] Se falhar, aparece `mailto:info@faroformoso.pt`
-- [ ] Ler as mensagens na consola D1. A Action diária cria uma issue só com o **número** de mensagens: o conteúdo nunca vai
-      para o GitHub
-- [ ] Política de privacidade publicada antes (o que se guarda, prazos, Cloudflare como subcontratante, eliminação);
-      atualizar "sem backend" em `README.md`, `.claude/CLAUDE.md` e `docs/ALERTAS.md`
-- [ ] Testes com `wrangler dev` e D1 local: envio válido, token inválido, texto longo, origem errada, Worker desligado
+`código` · **S** · Depende de: formulários no Tally · **Feito (dez 2026) com o Tally, sem Worker nem D1**
+- [x] `sugestoes.html` + `src/ui/sugestoes.js`: formulário do Tally (tally.so, Bélgica, dados na UE) embebido com fundo
+      transparente, sem título e altura dinâmica (`embed.js` do Tally); campos ocultos `lang` e `origem` (só o caminho
+      da página deste site de onde a pessoa veio)
+- [x] CSP só nesta página: só o ficheiro `https://tally.so/widgets/embed.js` em `script-src`, `https://tally.so` em
+      `frame-src`; restantes páginas sem alterações. iframe em `sandbox` sem `allow-top-navigation`; redirecionamentos
+      do formulário (`Tally.FormRedirect`) para fora do site travados; `tally.so` nunca guardado na cache do `sw.js`
+- [x] Sem rede ou se o Tally não carregar em 15 s: link direto para o formulário e para as issues do GitHub
+- [x] Ligada na navegação, no rodapé, em "Sobre o projeto", na pesquisa, no sitemap e no `sw.js`
+- [x] Política de privacidade (`#sugestoes`): Tally como subcontratante, o que se guarda, 12 meses, como apagar
+- [ ] **Responsável:** criar os formulários PT e EN no Tally (tipo, descrição obrigatória, página relacionada, email
+      opcional, campos ocultos `lang` e `origem`) e pôr os IDs em `TALLY_FORMS` (`src/ui/sugestoes.js`)
+- [ ] **Responsável:** apagar no Tally as respostas com mais de 12 meses (o plano grátis não o faz sozinho)
+- [ ] **Responsável, contra bots (nas definições do Tally, nos dois formulários):** "Prevent duplicate submissions"
+      por Respondent ID; limite de caracteres na descrição (ex.: 2000) e no campo de página; "Self email
+      notifications" ligadas para ver logo picos de spam; **"Respondent email notifications" desligadas** (senão o
+      formulário serve para mandar emails a qualquer endereço); sem "Redirect on completion"; 2FA na conta Tally
+- [ ] Se aparecer spam: bloco `/recaptcha` (reCAPTCHA v2, grátis) antes do botão Enviar, **e** atualizar antes a
+      política (`privacy.*`): a Google (EUA) passa a receber dados de quem abre o formulário
+- [ ] Tratar o conteúdo das respostas (incluindo `lang` e `origem`) como texto não fiável: não abrir links sem
+      confirmar, e nunca criar issues públicas no GitHub automaticamente a partir delas
 
 ### FF-42 · Notificações com a app fechada: envio
-`código` · **M** · Depende de: FF-41
+`código` · **M** · Depende de: conta Cloudflare (o Worker nasce aqui: FF-41 passou a usar o Tally)
 - [ ] Worker: `POST /subscribe` e `/unsubscribe` (endpoint, chaves, língua); só endpoints de Google, Mozilla, Apple e
       Microsoft; `/admin/*` com token (listar, registar envios, apagar expiradas 404/410)
 - [ ] `.github/workflows/enviar-push.yml` a cada 30 min corre `worker/scripts/enviar-push.mjs` com `web-push` (a cifra
@@ -794,7 +802,7 @@ Reavaliar se a opção principal correr mal.
       de mim", voz, instalação e offline sem erros; email para `info@` chega; securityheaders.com ou Mozilla Observatory
 - [ ] **Reverter:** proxy desligado (nuvem cinzenta) tira os cabeçalhos, mas o HSTS fica nos browsers até o `max-age`
       expirar (por isso começa em 5 min). Voltar aos nameservers antigos só se a Cloudflare sair de todo
-- Efeito noutras tarefas: FF-07 pode usar as estatísticas do proxy; FF-41 pode usar `api.faroformoso.pt`; FF-45 precisa
+- Efeito noutras tarefas: FF-07 pode usar as estatísticas do proxy; FF-42 pode usar `api.faroformoso.pt`; FF-45 precisa
   de exceção para o widget.
 
 ### FF-52 · Links de afiliado (hotéis e atividades)
@@ -860,7 +868,7 @@ parceiros").
 | #87 Notícias | Fechar | Trabalho editorial diário; os alertas cobrem o essencial |
 | #88 Gamificação | Fechar | Não resolve uma necessidade concreta |
 | #89 QR turísticos | Substituir por FF-45 | |
-| #90 Supabase | Substituir por FF-41 | Escolhida a Cloudflare D1 |
+| #90 Supabase | Substituir por FF-41 | Sugestões com o Tally; Cloudflare D1 só se FF-42 avançar |
 | #91 Rádio | Fechar | Fora da missão; direitos de autor |
 | #120 Dados automáticos | Substituir por FF-40 | |
 

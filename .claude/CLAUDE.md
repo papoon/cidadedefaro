@@ -56,7 +56,10 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   URLs — in pages, partials or HTML strings in `src/`. Put page logic in a module (e.g. `src/ui/<page>.js`, loaded
   with `<script type="module" src="…">`) and use `addEventListener`; `npm run check` enforces this
   (`scripts/check-content.mjs`). `img-src` is `'self' data: https://tile.openstreetmap.org`: a new external image
-  host needs the CSP changed on every page.
+  host needs the CSP changed on every page. One page-level exception: `sugestoes.html` adds `https://tally.so/widgets/embed.js`
+  (that exact file, not the whole host) to `script-src` and `https://tally.so` to `frame-src` (the Tally suggestions
+  form, `src/ui/sugestoes.js`, form IDs in `TALLY_FORMS`); keep it on that page only. Anti-bot protection for that
+  form lives in the Tally settings, not in the site: submissions go straight from the browser to Tally.
 - GitHub Pages can't send HTTP headers, and `X-Frame-Options`, `frame-ancestors`, `X-Content-Type-Options` and HSTS
   are ignored in a `<meta>` — don't add them as metas. Clickjacking is handled by `src/utils/frame-guard.js` (first
   script in `src/partials/scripts-common.html`; it hides the page inside another site's iframe, not on localhost).
