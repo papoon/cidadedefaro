@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <title data-i18n="pages.not_found_title">Página não encontrada - Faro Formoso</title>
+
+    <!-- O GitHub Pages devolve esta página (com o código 404) para qualquer endereço que não existe,
+         a qualquer profundidade e também em /en/. Por isso scripts/build-en.mjs torna absolutos
+         todos os endereços dela (/assets/…, /saude.html, /en/saude.html), e src/intl/i18n.js leva
+         para /en/404.html quando o endereço pedido começa por /en/. -->
+    <meta name="description" content="Esta página não existe no Faro Formoso." data-i18n="meta.not_found.description" data-i18n-attr="content">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Security Headers -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+
+    <%- metaCommon %>
+</head>
+<body>
+    <%- header %>
+
+    <main id="main-content" role="main">
+        <section class="hero">
+            <h1 data-i18n="not_found.title">Página não encontrada</h1>
+            <p data-i18n="not_found.description">O endereço pode estar errado, ou a página pode ter mudado de sítio. Use a pesquisa no topo da página ou comece por uma destas páginas.</p>
+        </section>
+
+        <section class="page-links no-number" aria-labelledby="not-found-links-title">
+            <h2 id="not-found-links-title" data-i18n="not_found.links_title">Páginas mais procuradas</h2>
+            <ul>
+                <li><a href="index.html" data-i18n="nav.home">Início</a></li>
+                <li><a href="saude-onde-ir-agora.html" data-i18n="nav.health_now">Onde ir agora</a></li>
+                <li><a href="saude.html" data-i18n="nav.health">Saúde</a></li>
+                <li><a href="mapa.html" data-i18n="nav.map">Mapa</a></li>
+                <li><a href="transportes.html" data-i18n="nav.transport">Transportes</a></li>
+                <li><a href="oque-fazer-hoje.html" data-i18n="nav.what_to_do">O que fazer hoje</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <%- footer %>
+
+    <%- scriptsCommon %>
+</body>
+</html>

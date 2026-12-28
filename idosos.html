@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.seniors_title">Faro para Idosos - Apoio, Serviços e Atividades | Faro Formoso</title>
+    <title data-i18n="pages.seniors_title">Faro para idosos - Apoio, serviços e atividades | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Informação para a população sénior de Faro: apoios sociais, centros de dia, transporte, contactos úteis e atividades. Guia acessível e claro." data-i18n="meta.idosos.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/idosos.html">
-    <meta property="og:title" content="Faro para Idosos - Apoio, Serviços e Atividades" data-i18n="meta.idosos.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="Faro para idosos - Apoio, serviços e atividades" data-i18n="meta.idosos.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Informação para a população sénior de Faro: apoios sociais, centros de dia, transporte, contactos úteis e atividades." data-i18n="meta.idosos.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Faro para Idosos - Apoio, Serviços e Atividades" data-i18n="meta.idosos.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="Faro para idosos - Apoio, serviços e atividades" data-i18n="meta.idosos.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Informação para a população sénior de Faro: apoios sociais, centros de dia, transporte, contactos úteis e atividades." data-i18n="meta.idosos.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -43,46 +43,46 @@
 
     <main id="main-content" role="main">
         <section class="hero" aria-labelledby="hero-title">
-            <h1 id="hero-title" data-i18n="seniors.hero_title">Faro para Idosos</h1>
+            <h1 id="hero-title" data-i18n="seniors.hero_title">Faro para idosos</h1>
             <p data-i18n="seniors.hero_description">Informação útil e acessível para a população sénior de Faro. Encontre apoios sociais, serviços, transportes e atividades pensadas para si.</p>
         </section>
 
         <!-- Emergency Contacts -->
         <section class="service-card" aria-labelledby="emergency-title">
-            <h3 id="emergency-title">
-                <span data-i18n="seniors.emergency_title">Contactos de Emergência</span>
-            </h3>
+            <h2 id="emergency-title">
+                <span data-i18n="seniors.emergency_title">Contactos de emergência</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.emergency_intro">Números importantes que deve ter sempre à mão:</p>
             </div>
             <div class="emergency-grid">
-                <div class="emergency-item">
-                    <div class="label" data-i18n="seniors.emergency_label">Emergência Médica</div>
-                    <div class="number">112</div>
-                </div>
-                <div class="emergency-item">
+                <a class="emergency-item" href="tel:112">
+                    <div class="label" data-i18n="seniors.emergency_label">Emergência médica</div>
+                    <div class="number" translate="no">112</div>
+                </a>
+                <a class="emergency-item" href="tel:808242424">
                     <div class="label" data-i18n="seniors.sns_label">SNS 24</div>
-                    <div class="number">808 24 24 24</div>
-                </div>
-                <div class="emergency-item">
+                    <div class="number" translate="no">808 24 24 24</div>
+                </a>
+                <a class="emergency-item" href="tel:800203531">
                     <div class="label" data-i18n="seniors.inem_label">Linha do Cidadão Idoso</div>
-                    <div class="number" data-i18n="seniors.cidadao_idoso_number">800 20 35 31</div>
-                </div>
+                    <div class="number" translate="no">800 20 35 31</div>
+                </a>
             </div>
         </section>
 
         <!-- Social Support -->
         <section class="service-card" id="apoio-social" data-favorite="service" aria-labelledby="social-support-title">
-            <h3 id="social-support-title">
-                <span data-i18n="seniors.social_support_title">Apoio Social</span>
-            </h3>
+            <h2 id="social-support-title">
+                <span data-i18n="seniors.social_support_title">Apoio social</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.social_support_intro">Serviços de apoio social disponíveis em Faro para a população sénior:</p>
             </div>
             
             <div class="contact-box">
                 <div class="label" data-i18n="seniors.seg_social_label">Segurança Social de Faro</div>
-                <span class="phone">300 502 502</span>
+                <a href="tel:300502502" class="phone-link" translate="no">300 502 502</a>
                 <p data-i18n="seniors.seg_social_desc">Apoio em pensões, complementos, prestações sociais e outros apoios.</p>
                 <p><strong data-i18n="seniors.address_label">Morada:</strong> <span data-i18n="seniors.seg_social_address">Rua Pintor Carlos Porfírio, 35, 8000-241 Faro (e balcão na Loja de Cidadão)</span></p>
             </div>
@@ -94,16 +94,16 @@
 
             <div class="contact-box">
                 <div class="label" data-i18n="seniors.camara_label">Câmara Municipal de Faro - Ação Social</div>
-                <span class="phone">289 870 869</span>
+                <a href="tel:289870869" class="phone-link" translate="no">289 870 869</a>
                 <p data-i18n="seniors.camara_desc">Programas e iniciativas municipais de apoio à terceira idade.</p>
             </div>
         </section>
 
         <!-- Day Centers -->
         <section class="service-card" id="centros-de-dia" data-favorite="service" aria-labelledby="day-centers-title">
-            <h3 id="day-centers-title">
-                <span data-i18n="seniors.day_centers_title">Centros de Dia</span>
-            </h3>
+            <h2 id="day-centers-title">
+                <span data-i18n="seniors.day_centers_title">Centros de dia</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.day_centers_intro">Os centros de dia oferecem atividades, refeições e convívio durante o dia. Para encontrar um perto de si:</p>
             </div>
@@ -115,20 +115,20 @@
                 </li>
                 <li>
                     <strong data-i18n="seniors.centro_dia_2_name">Ação Social da Câmara Municipal de Faro</strong>
-                    <p><strong data-i18n="seniors.phone_label">Telefone:</strong> 289 870 869</p>
+                    <p><strong data-i18n="seniors.phone_label">Telefone:</strong> <a href="tel:289870869" class="phone-link" translate="no">289 870 869</a></p>
                     <p><strong data-i18n="seniors.services_label">Serviços:</strong> <span data-i18n="seniors.centro_dia_2_services">Encaminhamento para centros de dia e apoio domiciliário no concelho</span></p>
                 </li>
             </ul>
         </section>
 
         <section class="service-card" data-favorite="service" id="apoio-domiciliario" aria-labelledby="home-support-title" data-verified="2026-12-21">
-            <h3 id="home-support-title"><span data-i18n="senior_care.home_title">Apoio em Casa e Refeições</span></h3>
+            <h2 id="home-support-title"><span data-i18n="senior_care.home_title">Apoio em casa e refeições</span></h2>
             <div class="service-info">
                 <p><span data-i18n="senior_care.home_what">O Serviço de Apoio Domiciliário (SAD) leva a casa refeições, higiene pessoal, limpeza e tratamento da roupa. Em Faro é prestado por instituições sociais (IPSS).</span></p>
                 <p><span data-i18n="senior_care.home_price">Nas instituições com acordo com a Segurança Social, o preço depende dos rendimentos da família.</span></p>
             </div>
             <div class="highlight-box">
-                <h4><span data-i18n="senior_care.home_find_title">Como encontrar</span></h4>
+                <h3><span data-i18n="senior_care.home_find_title">Como encontrar</span></h3>
                 <ul>
                     <li><span data-i18n="senior_care.home_find_carta">Na Carta Social, pesquise “Serviço de Apoio Domiciliário” no concelho de Faro e ligue às instituições para saber se há vaga.</span> <a href="https://www.cartasocial.pt" target="_blank" rel="noopener noreferrer" translate="no">cartasocial.pt</a></li>
                     <li><span data-i18n="senior_care.home_find_meals">Se só precisa das refeições, pergunte quando ligar: algumas instituições entregam só a refeição.</span></li>
@@ -138,7 +138,7 @@
         </section>
 
         <section class="service-card" data-favorite="service" id="cuidadores" aria-labelledby="carers-title" data-verified="2026-12-21">
-            <h3 id="carers-title"><span data-i18n="senior_care.carers_title">Cuidadores Informais</span></h3>
+            <h2 id="carers-title"><span data-i18n="senior_care.carers_title">Cuidadores informais</span></h2>
             <div class="service-info">
                 <p><span data-i18n="senior_care.carers_what">Quem cuida em casa de um familiar dependente pode pedir à Segurança Social o Estatuto do Cuidador Informal.</span></p>
             </div>
@@ -147,7 +147,7 @@
                 <li><strong><span data-i18n="senior_care.carers_other_label">Cuidador não principal:</span></strong> <span data-i18n="senior_care.carers_other">cuida de forma regular, mas não permanente, e pode trabalhar.</span></li>
             </ul>
             <div class="highlight-box">
-                <h4><span data-i18n="senior_care.carers_how_title">Como pedir</span></h4>
+                <h3><span data-i18n="senior_care.carers_how_title">Como pedir</span></h3>
                 <ol>
                     <li><span data-i18n="senior_care.carers_how_online">Na Segurança Social Direta, em Família → Estatuto do Cuidador Informal, ou num balcão da Segurança Social.</span></li>
                     <li><span data-i18n="senior_care.carers_how_consent">A pessoa cuidada, ou quem a representa, tem de dar consentimento por escrito.</span></li>
@@ -162,44 +162,44 @@
 
         <!-- Senior Transport -->
         <section class="service-card" aria-labelledby="transport-title">
-            <h3 id="transport-title">
-                <span data-i18n="seniors.transport_title">Transporte Sénior</span>
-            </h3>
+            <h2 id="transport-title">
+                <span data-i18n="seniors.transport_title">Transporte sénior</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.transport_intro">Opções de transporte adaptadas e tarifas especiais para idosos:</p>
             </div>
             
             <div class="highlight-box">
-                <h4 data-i18n="seniors.transport_pass_title">Passes e Descontos</h4>
+                <h3 data-i18n="seniors.transport_pass_title">Passes e descontos</h3>
                 <p data-i18n="seniors.transport_pass_desc">Informe-se junto da Próximo sobre os passes e descontos disponíveis para seniores nos autocarros urbanos. Nos comboios da CP, maiores de 65 anos têm 50% de desconto.</p>
-                <p><strong data-i18n="seniors.info_label">Informações:</strong> <span data-i18n="seniors.transport_pass_contact">Próximo - 289 899 760</span></p>
+                <p><strong data-i18n="seniors.info_label">Informações:</strong> <span data-i18n="seniors.transport_pass_contact" data-i18n-html="true">Próximo - <a href="tel:289899760">289 899 760</a></span></p>
             </div>
 
             <div class="highlight-box">
-                <h4 data-i18n="seniors.transport_taxi_title">Táxi Adaptado</h4>
+                <h3 data-i18n="seniors.transport_taxi_title">Táxi adaptado</h3>
                 <p data-i18n="seniors.transport_taxi_desc">Peça uma viatura adaptada para pessoas com mobilidade reduzida à central de táxis (Rádio Táxis de Faro).</p>
-                <p><strong data-i18n="seniors.phone_label">Telefone:</strong> 289 895 795</p>
+                <p><strong data-i18n="seniors.phone_label">Telefone:</strong> <a href="tel:289895795" class="phone-link" translate="no">289 895 795</a></p>
             </div>
 
             <div class="highlight-box">
-                <h4 data-i18n="seniors.transport_social_title">Transporte Social</h4>
+                <h3 data-i18n="seniors.transport_social_title">Transporte social</h3>
                 <p data-i18n="seniors.transport_social_desc">A Câmara Municipal e algumas instituições oferecem transporte gratuito ou a preço reduzido para consultas médicas e atividades. Contacte a Ação Social da Câmara para mais informações.</p>
-                <p><strong data-i18n="seniors.phone_label">Telefone:</strong> 289 870 869</p>
+                <p><strong data-i18n="seniors.phone_label">Telefone:</strong> <a href="tel:289870869" class="phone-link" translate="no">289 870 869</a></p>
             </div>
         </section>
 
         <!-- Activities -->
         <section class="service-card" aria-labelledby="activities-title">
-            <h3 id="activities-title">
-                <span data-i18n="seniors.activities_title">Atividades e Convívio</span>
-            </h3>
+            <h2 id="activities-title">
+                <span data-i18n="seniors.activities_title">Atividades e convívio</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.activities_intro">Participe em atividades pensadas para seniores em Faro:</p>
             </div>
             
             <ul class="info-list">
                 <li>
-                    <strong data-i18n="seniors.activity_1_name">Ginástica para Seniores</strong>
+                    <strong data-i18n="seniors.activity_1_name">Ginástica para seniores</strong>
                     <p data-i18n="seniors.activity_1_desc">Aulas de ginástica adaptada nos pavilhões municipais e centros de dia. Contacte a Câmara Municipal para horários.</p>
                 </li>
                 <li>
@@ -207,15 +207,15 @@
                     <p data-i18n="seniors.activity_2_desc">Cursos, workshops e atividades culturais para seniores. Informe-se na Câmara Municipal.</p>
                 </li>
                 <li>
-                    <strong data-i18n="seniors.activity_3_name">Atividades Culturais</strong>
+                    <strong data-i18n="seniors.activity_3_name">Atividades culturais</strong>
                     <p data-i18n="seniors.activity_3_desc">Teatro Municipal de Faro e Biblioteca Municipal oferecem programação regular com tarifas reduzidas para seniores.</p>
                 </li>
                 <li>
-                    <strong data-i18n="seniors.activity_4_name">Passeios e Excursões</strong>
+                    <strong data-i18n="seniors.activity_4_name">Passeios e excursões</strong>
                     <p data-i18n="seniors.activity_4_desc">Grupos de caminhada e excursões organizadas pela Câmara Municipal e associações locais.</p>
                 </li>
                 <li>
-                    <strong data-i18n="seniors.activity_5_name">Informática para Seniores</strong>
+                    <strong data-i18n="seniors.activity_5_name">Informática para seniores</strong>
                     <p data-i18n="seniors.activity_5_desc">Cursos gratuitos de informática básica e internet na Biblioteca Municipal e centros comunitários.</p>
                 </li>
             </ul>
@@ -223,9 +223,9 @@
 
         <!-- Health Services -->
         <section class="service-card" aria-labelledby="health-title">
-            <h3 id="health-title">
-                <span data-i18n="seniors.health_title">Serviços de Saúde</span>
-            </h3>
+            <h2 id="health-title">
+                <span data-i18n="seniors.health_title">Serviços de saúde</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.health_intro">Serviços de saúde importantes para seniores:</p>
             </div>
@@ -238,27 +238,27 @@
 
             <div class="contact-box">
                 <div class="label" data-i18n="seniors.hospital_label">Hospital de Faro</div>
-                <span class="phone">289 891 100</span>
+                <a href="tel:289891100" class="phone-link" translate="no">289 891 100</a>
                 <p data-i18n="seniors.hospital_desc">Urgências, consultas externas e internamento.</p>
             </div>
 
             <div class="highlight-box">
-                <h4 data-i18n="seniors.health_home_title">Cuidados Domiciliários</h4>
+                <h3 data-i18n="seniors.health_home_title">Cuidados domiciliários</h3>
                 <p data-i18n="seniors.health_home_desc">Enfermagem em casa e internamento em cuidados continuados (RNCCI) são pedidos pela equipa de saúde: no hospital, pela equipa de gestão de altas; em casa, pelo médico, enfermeiro ou assistente social do centro de saúde.</p>
                 <p><a href="saude.html#saude-mental" data-i18n="senior_care.link_rncci">Saúde mental e cuidados continuados</a></p>
             </div>
 
             <p>
                 <strong data-i18n="seniors.health_more_label">Mais informações:</strong> 
-                <a href="saude.html" data-i18n="seniors.health_more_link">Consulte a página de Saúde</a>
+                <a href="saude.html" data-i18n="seniors.health_more_link">Consulte a página de saúde</a>
             </p>
         </section>
 
         <!-- Extreme heat -->
         <section class="service-card" aria-labelledby="heat-title">
-            <h3 id="heat-title">
-                <span data-i18n="seniors.heat_title">Calor Extremo</span>
-            </h3>
+            <h2 id="heat-title">
+                <span data-i18n="seniors.heat_title">Calor extremo</span>
+            </h2>
             <div class="service-info">
                 <p data-i18n="seniors.heat_intro">No verão, o IPMA emite avisos de tempo quente para o distrito de Faro. Quando houver um aviso ativo, ele aparece no topo deste site. Nos dias de calor:</p>
                 <ul class="info-list">
@@ -267,7 +267,7 @@
                     <li><p data-i18n="seniors.heat_tip_home">Mantenha a casa fresca: feche janelas e estores durante o dia e abra-os à noite.</p></li>
                     <li><p data-i18n="seniors.heat_tip_clothes">Use roupa leve e clara, chapéu e protetor solar.</p></li>
                     <li><p data-i18n="seniors.heat_tip_neighbours">Contacte diariamente familiares ou vizinhos que vivam sozinhos.</p></li>
-                    <li><p data-i18n="seniors.heat_tip_help">Tonturas, confusão ou falta de ar: ligue para o SNS 24 (808 24 24 24) ou, se for grave, para o 112.</p></li>
+                    <li><p data-i18n="seniors.heat_tip_help">Tonturas, confusão ou falta de ar: ligue para o SNS 24 (<a href="tel:808242424">808 24 24 24</a>) ou, se for grave, para o <a href="tel:112">112</a>.</p></li>
                 </ul>
             </div>
             <p>
@@ -277,25 +277,25 @@
 
         <!-- Useful Tips -->
         <section class="service-card" aria-labelledby="tips-title">
-            <h3 id="tips-title">
-                <span data-i18n="seniors.tips_title">Dicas Úteis</span>
-            </h3>
+            <h2 id="tips-title">
+                <span data-i18n="seniors.tips_title">Dicas úteis</span>
+            </h2>
             <div class="service-info">
                 <ul class="info-list">
                     <li>
                         <strong data-i18n="seniors.tip_1_title">Linha do Cidadão Idoso</strong>
-                        <p data-i18n="seniors.tip_1_desc">Informação sobre direitos e apoios para pessoas idosas (Provedoria de Justiça): <strong>800 20 35 31</strong> (gratuita, dias úteis 9h30-17h30)</p>
+                        <p data-i18n="seniors.tip_1_desc">Informação sobre direitos e apoios para pessoas idosas (Provedoria de Justiça): <strong><a href="tel:800203531">800 20 35 31</a></strong> (gratuita, dias úteis 9h30-17h30)</p>
                     </li>
                     <li>
-                        <strong data-i18n="seniors.tip_2_title">Apoio nos Medicamentos</strong>
+                        <strong data-i18n="seniors.tip_2_title">Apoio nos medicamentos</strong>
                         <p data-i18n="seniors.tip_2_desc">Pensionistas com rendimentos baixos têm um regime especial de comparticipação nos medicamentos, e quem recebe o Complemento Solidário para Idosos (CSI) tem apoios adicionais. Informe-se no seu centro de saúde ou na Segurança Social.</p>
                     </li>
                     <li>
-                        <strong data-i18n="seniors.tip_3_title">Adaptação da Habitação</strong>
+                        <strong data-i18n="seniors.tip_3_title">Adaptação da habitação</strong>
                         <p data-i18n="seniors.tip_3_desc">A Câmara Municipal tem programas de apoio para adaptação de casas (barras de apoio, rampas, etc.). Contacte os Serviços Sociais.</p>
                     </li>
                     <li>
-                        <strong data-i18n="seniors.tip_4_title">Documentos Importantes</strong>
+                        <strong data-i18n="seniors.tip_4_title">Documentos importantes</strong>
                         <p data-i18n="seniors.tip_4_desc">Tenha sempre consigo: Cartão de Cidadão, Cartão de Utente do SNS e contactos de familiares para emergências.</p>
                     </li>
                 </ul>
@@ -304,7 +304,7 @@
 
         <!-- Related Pages Section -->
         <section class="service-card">
-            <h3 data-i18n="related.title">Páginas Relacionadas</h3>
+            <h2 data-i18n="related.title">Páginas relacionadas</h2>
             <div class="service-info">
                 <ul class="info-list">
                     <li>
@@ -312,7 +312,7 @@
                         <span data-i18n="related.health_desc_full">Centros de saúde, hospitais e farmácias de serviço</span>
                     </li>
                     <li>
-                        <strong><a href="saude-onde-ir-agora.html" data-i18n="related.health_now">Saúde: Onde Ir Agora</a></strong>
+                        <strong><a href="saude-onde-ir-agora.html" data-i18n="related.health_now">Saúde: Onde ir agora</a></strong>
                         <span data-i18n="related.health_now_desc_full">Contactos de emergência e urgências médicas</span>
                     </li>
                     <li>
@@ -327,8 +327,8 @@
             </div>
         </section>
         <!-- Aviso médico (reutiliza as chaves de saude-onde-ir-agora) -->
-        <section class="disclaimer" role="complementary" aria-labelledby="disclaimer-title">
-            <h4 id="disclaimer-title" data-i18n="health_now.disclaimer_title">Aviso Importante</h4>
+        <section class="disclaimer no-number" role="complementary" aria-labelledby="disclaimer-title">
+            <h2 id="disclaimer-title" data-i18n="health_now.disclaimer_title">Aviso importante</h2>
             <p data-i18n="health_now.disclaimer_text">
                 Esta página fornece informação de caráter geral e não substitui o aconselhamento, diagnóstico ou tratamento médico profissional. 
                 Em caso de dúvida ou emergência médica, contacte sempre um profissional de saúde qualificado ou ligue para o 112. 

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { contextoHoje, lisbonWeekday } from '../src/ui/fora-de-epoca.js'
+import { applyTranslations } from '../src/intl/apply-translations.js'
 
 describe('contextoHoje (hora de Lisboa)', () => {
   it('domingo à noite em UTC já pode ser segunda em Lisboa no verão', () => {
@@ -38,6 +39,21 @@ describe('oque-fazer-hoje.html', () => {
     await import('../src/ui/fora-de-epoca.js')
     expect(document.getElementById('painel-domingo').classList.contains('is-today')).toBe(true)
     expect(document.querySelector('.holiday-badge').textContent).toBe('Feriado')
+    vi.useRealTimers()
+  })
+
+  // O badge entra no <h3>; o título traduz-se num <span> próprio, por isso traduzir a página
+  // (npm run dev, mudança de língua) já não o apaga
+  it('traduzir a página depois de destacar mantém os badges', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-22T12:00:00Z'), toFake: ['Date'] })
+    document.body.innerHTML = section
+    vi.resetModules()
+    await import('../src/ui/fora-de-epoca.js')
+    const en = JSON.parse(readFileSync(resolve(process.cwd(), 'assets/lang/en.json'), 'utf8'))
+    applyTranslations(document.body, en)
+    expect(document.querySelectorAll('.today-badge')).toHaveLength(2)
+    const title = document.querySelector('#painel-domingo h3')
+    expect(title.textContent).toBe(en.off_season.sunday_title + en.off_season.today_badge)
     vi.useRealTimers()
   })
 

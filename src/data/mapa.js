@@ -469,7 +469,7 @@ function inicializarMapa() {
         vigiarMapaBase(base);
 
         // Marcador principal em Faro (popup construído quando abre, já com as traduções carregadas)
-        L.marker([FARO_COORDENADAS.lat, FARO_COORDENADAS.lng]).addTo(mapa).bindPopup(() => {
+        L.marker([FARO_COORDENADAS.lat, FARO_COORDENADAS.lng], { title: 'Faro', alt: 'Faro' }).addTo(mapa).bindPopup(() => {
             const div = document.createElement('div');
             div.style.textAlign = 'center';
             const strong = document.createElement('strong');
@@ -487,7 +487,7 @@ function inicializarMapa() {
     } catch (erro) {
         console.error('Erro ao inicializar o mapa:', erro);
         mostrarErroMapa(t('map.load_error', 'Não foi possível mostrar o mapa. Recarregue a página ou tente mais tarde.'));
-        ['mapa', 'servicos-controls', 'camadas-tematicas'].forEach((id) => {
+        ['mapa', 'servicos-controls', 'mapa-pesquisa', 'camadas-tematicas'].forEach((id) => {
             const e = el(id);
             if (e) e.hidden = true;
         });
@@ -650,7 +650,8 @@ function aoReceberPosicao(posicao) {
                 iconSize: [16, 16],
                 iconAnchor: [8, 8]
             }),
-            zIndexOffset: 1000
+            zIndexOffset: 1000,
+            title: t('map.you_are_here', 'Está aqui')
         }).addTo(mapa);
         marcadorUsuario.bindPopup(() => t('map.you_are_here', 'Está aqui'));
         circuloPrecisao = L.circle(latlng, {
@@ -717,7 +718,8 @@ async function pesquisarPerto(ponto, tipo = 'gps', nome = '') {
             vistos.add(chave);
             const config = SERVICOS_PERTO[tipoLocal];
             const local = { id: chave, tipo: tipoLocal, origem: 'servico', nome: tags.name || '', lat, lng, tags };
-            const marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color) });
+            // title: nome do marcador para o teclado e os leitores de ecrã (cada marcador é um botão)
+            const marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color), title: tituloLocal(local) });
             marcador.options.serviceTipo = tipoLocal;
             // Ficha construída ao abrir: distância e favorito sempre atuais
             marcador.bindPopup(() => criarFicha(local));
@@ -1152,7 +1154,7 @@ function mostrarLocalDoLink(pedido) {
         tags: pedido.nome ? { name: pedido.nome } : {}
     };
     mapa.setView([local.lat, local.lng], 17);
-    local.marcador = L.marker([local.lat, local.lng], { icon: criarIconePersonalizado('i-star', 'var(--terra)'), zIndexOffset: 500 })
+    local.marcador = L.marker([local.lat, local.lng], { icon: criarIconePersonalizado('i-star', 'var(--terra)'), zIndexOffset: 500, title: tituloLocal(local) })
         .bindPopup(() => criarFicha(local))
         .addTo(mapa);
     local.marcador.openPopup?.();
@@ -1260,7 +1262,7 @@ async function carregarCamada(id) {
         vistos.add(chave);
         const tags = elemento.tags || {};
         const local = { id: chave, tipo: id, origem: 'camada', nome: tags.name || '', lat, lng, tags };
-        local.marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color) })
+        local.marcador = L.marker([lat, lng], { icon: criarIconePersonalizado(config.icon, config.color), title: tituloLocal(local) })
             .bindPopup(() => criarFicha(local))
             .addTo(grupo);
         lista.push(local);

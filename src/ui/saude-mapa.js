@@ -70,7 +70,7 @@ async function iniciar() {
             : SERVICOS_SAUDE_FIXOS;
 
         servicosSaude.forEach((servico) => {
-            const marcador = L.marker(servico.coordenadas, { icon: icones[servico.tipo] || icones.centro }).addTo(mapa);
+            const marcador = L.marker(servico.coordenadas, { icon: icones[servico.tipo] || icones.centro, title: servico.nome }).addTo(mapa);
 
             // Popup construído com DOM (os nomes vêm de dados: nunca innerHTML)
             const popup = document.createElement('div');

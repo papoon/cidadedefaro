@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.offline_title">Modo Offline - Faro Formoso</title>
+    <title data-i18n="pages.offline_title">Modo offline - Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Página offline do Faro Formoso. É mostrada quando não há ligação à internet." data-i18n="meta.offline.description" data-i18n-attr="content">
@@ -12,7 +12,9 @@
     <!-- Security Headers -->
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.ipma.pt; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+    <script src="assets/js/display-prefs.js" vite-ignore></script>
     <link rel="stylesheet" href="assets/styles/style.css">
+    <link rel="stylesheet" href="assets/styles/components.css">
     <link rel="stylesheet" href="assets/styles/accessibility.css">
     <link rel="stylesheet" href="assets/styles/voice-navigation.css">
     <link rel="stylesheet" href="assets/styles/ux.css">
@@ -27,20 +29,22 @@
             <p data-i18n="offline.description">Parece que está sem ligação à internet. Algumas funcionalidades podem estar limitadas, mas continua a poder abrir as páginas que já visitou.</p>
             <!-- Ligação para o próprio URL (recarrega sem JavaScript: sem rede, os scripts podem não estar em cache) -->
             <a href="" class="retry-button" data-i18n="offline.retry">
-                Tentar Novamente
+                Tentar novamente
             </a>
             
             <div class="cached-pages">
-                <h3 data-i18n="offline.cached_pages_title">Páginas disponíveis offline:</h3>
-                <ul>
+                <h2 data-i18n="offline.cached_pages_title">Páginas disponíveis offline</h2>
+                <p data-i18n="offline.cached_pages_note">A página inicial, Saúde e Onde ir agora ficam sempre guardadas neste aparelho. As outras ficam depois de as abrir uma vez com ligação.</p>
+                <!-- src/utils/pwa.js esconde as que não estão na cache deste aparelho -->
+                <ul id="cached-pages-list">
                     <li><a href="index.html" data-i18n="offline.incio">Início</a></li>
                     <li><a href="transportes.html" data-i18n="offline.transportes">Transportes</a></li>
                     <li><a href="saude.html" data-i18n="offline.sade">Saúde</a></li>
-                    <li><a href="saude-onde-ir-agora.html" data-i18n="nav.health_now">Onde Ir Agora</a></li>
+                    <li><a href="saude-onde-ir-agora.html" data-i18n="nav.health_now">Onde ir agora</a></li>
                     <li><a href="ambiente.html" data-i18n="offline.ambiente">Ambiente</a></li>
                     <li><a href="lazer.html" data-i18n="offline.lazer">Lazer</a></li>
-                    <li><a href="restaurantes.html" data-i18n="offline.onde_comer">Onde Comer</a></li>
-                    <li><a href="hoteis.html" data-i18n="offline.onde_ficar">Onde Ficar</a></li>
+                    <li><a href="restaurantes.html" data-i18n="offline.onde_comer">Onde comer</a></li>
+                    <li><a href="hoteis.html" data-i18n="offline.onde_ficar">Onde ficar</a></li>
                     <li><a href="mapa.html" data-i18n="offline.mapa">Mapa</a></li>
                     <li><a href="favoritos.html"><span data-i18n="nav.favorites">Favoritos</span></a></li>
                 </ul>

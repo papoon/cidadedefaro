@@ -5,6 +5,7 @@ export const SITE_URL = 'https://faroformoso.pt';
 
 export const htmlPages = [
   'index.html',
+  '404.html',
   'ambiente.html',
   'chegar-a-faro.html',
   'demo-alertas.html',

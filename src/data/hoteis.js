@@ -1,6 +1,23 @@
 // hoteis.js - Sistema de listagem e filtros de hotéis e alojamento
 import { siteUrl } from '../utils/site-root.js';
 import { followHash } from '../utils/hash-target.js';
+import { phoneLink } from '../utils/phone-link.js';
+import { isHttpUrl } from '../utils/sanitize.js';
+import { detailList, labelled, metaLine, showActiveFilters, translateValue } from '../utils/listing-card.js';
+
+// Valores dos dados → chave de tradução do filtro com o mesmo valor (hoteis.html)
+const VALUE_KEYS = {
+    'Hotel': 'hoteis.hotel',
+    'Hostel': 'hoteis.hostel',
+    'Alojamento Local': 'hoteis.alojamento_local',
+    'Centro': 'hoteis.centro',
+    'Montenegro': 'hoteis.montenegro',
+    'Pequeno-almoço': 'hoteis.pequenoalmoo',
+    'Wi-Fi': 'hoteis.wifi',
+    'Estacionamento': 'hoteis.estacionamento',
+    'Piscina': 'hoteis.piscina',
+    'Cozinha Partilhada': 'hoteis.cozinha_partilhada'
+};
 
 /**
  * Classe para gerir hotéis e alojamentos
@@ -154,20 +171,12 @@ function h(tag, className, text) {
 }
 
 function safeHref(url) {
-    const u = String(url || '');
-    return /^https?:\/\//i.test(u) ? u : null;
+    return isHttpUrl(url) ? String(url).trim() : null;
 }
 
 // Texto traduzido, com o português como reserva enquanto o JSON do idioma não chega
 function t(key, fallback) {
     return window.i18n?.t(key) || fallback;
-}
-
-function infoRow(label, value, valueClass) {
-    if (value === undefined || value === null || value === '') return null;
-    const row = h('div', 'info-row');
-    row.append(h('span', 'info-label', label), h('span', 'info-value' + (valueClass ? ' ' + valueClass : ''), value));
-    return row;
 }
 
 function renderEmpty(container, title, text) {
@@ -195,37 +204,31 @@ function renderHoteis(hoteis, container) {
         card.id = hotel.id;
         card.dataset.id = hotel.id;
 
+        // Ficha curta: meta numa linha, nome, descrição, pormenores e serviços
+        const estrelas = parseInt(hotel.classificacao, 10);
         const header = h('div', 'hotel-header');
-        header.appendChild(h('span', 'hotel-tipo', hotel.tipo));
+        header.appendChild(metaLine('listing-meta', [
+            translateValue(t, VALUE_KEYS, hotel.tipo),
+            Number.isFinite(estrelas) ? t('hotels.card_stars', '{n} estrelas').replace('{n}', estrelas) : null,
+            translateValue(t, VALUE_KEYS, hotel.zona),
+            hotel.preco && labelled(t('hotels.card_price', 'Preço por noite'), hotel.preco)
+        ]));
         if (hotel.destaque) header.appendChild(h('span', 'destaque-badge', hotel.destaque));
         card.appendChild(header);
 
         card.appendChild(h('h3', 'hotel-nome', hotel.nome));
+        if (hotel.descricao) card.appendChild(h('p', 'listing-description', hotel.descricao));
 
-        const info = h('div', 'hotel-info');
-        const estrelas = parseInt(hotel.classificacao, 10);
-        [
-            Number.isFinite(estrelas) ? infoRow(t('hotels.card_rating', 'Classificação'),
-                `${'★'.repeat(estrelas)} (${t('hotels.card_stars', '{n} estrelas').replace('{n}', estrelas)})`, 'classificacao') : null,
-            infoRow(t('hotels.card_zone', 'Zona'), hotel.zona),
-            infoRow(t('hotels.card_address', 'Morada'), hotel.morada),
-            infoRow(t('hotels.card_price', 'Preço por noite'), hotel.preco, 'preco'),
-            infoRow(t('hotels.card_phone', 'Telefone'), hotel.telefone),
-            // Sem telefone fixo publicado: remeter para a ficha/site do estabelecimento (não publicamos telemóveis)
-            hotel.telefone ? null : infoRow(t('listings.contact_label', 'Contacto'),
-                t('listings.contact_see_listing', 'Consulte a ficha no mapa ou o site do estabelecimento'))
-        ].forEach(row => row && info.appendChild(row));
-        card.appendChild(info);
-
-        if (hotel.descricao) {
-            const desc = h('div', 'hotel-descricao');
-            desc.appendChild(h('p', '', hotel.descricao));
-            card.appendChild(desc);
-        }
+        const details = detailList('listing-details', [
+            { icon: 'i-pin', label: t('hotels.card_address', 'Morada'), value: hotel.morada },
+            { icon: 'i-phone', label: t('hotels.card_phone', 'Telefone'), value: hotel.telefone && phoneLink(hotel.telefone) }
+        ]);
+        if (details) card.appendChild(details);
 
         if (hotel.servicos && hotel.servicos.length > 0) {
-            const servicos = h('div', 'hotel-servicos');
-            hotel.servicos.forEach(servico => servicos.appendChild(h('span', 'servico-badge', servico)));
+            const servicos = h('ul', 'hotel-servicos');
+            servicos.setAttribute('aria-label', t('hotels.filter_services', 'Serviços'));
+            hotel.servicos.forEach(servico => servicos.appendChild(h('li', 'servico-badge', translateValue(t, VALUE_KEYS, servico))));
             card.appendChild(servicos);
         }
 
@@ -260,7 +263,7 @@ function renderHoteis(hoteis, container) {
 function updateResultsCount(count, total) {
     const counter = document.getElementById('results-count');
     if (counter) {
-        counter.textContent = t('hotels.results_count_n', 'Mostrando {count} de {total} alojamentos')
+        counter.textContent = t('hotels.results_count_n', 'A mostrar {count} de {total} alojamentos')
             .replace('{count}', count).replace('{total}', total);
     }
 }
@@ -285,7 +288,7 @@ async function initializeHoteisPage() {
     const loaded = await hoteisManager.loadHoteis();
     
     if (!loaded) {
-        const errorMsg = t('errors.load_hotels', '❌ Erro ao carregar dados dos alojamentos.');
+        const errorMsg = t('errors.load_hotels', 'Erro ao carregar dados dos alojamentos.');
         const tryAgain = t('errors.try_again', 'Por favor, tente novamente mais tarde.');
         // Textos traduzidos: com textContent, nunca num modelo HTML
         const erro = h('div', 'error-message');
@@ -307,6 +310,7 @@ async function initializeHoteisPage() {
         const results = hoteisManager.filterHoteis();
         renderHoteis(results, container);
         updateResultsCount(results.length, hoteisManager.hoteis.length);
+        showActiveFilters(t, document.querySelectorAll('.filter-checkbox input[type="checkbox"]'));
     });
 
     // Event listener para pesquisa
@@ -317,7 +321,7 @@ async function initializeHoteisPage() {
             const query = this.value.trim();
             
             if (clearSearchBtn) {
-                clearSearchBtn.style.display = query ? 'block' : 'none';
+                clearSearchBtn.hidden = !query;
             }
 
             searchTimeout = setTimeout(() => {
@@ -334,7 +338,7 @@ async function initializeHoteisPage() {
         clearSearchBtn.addEventListener('click', function() {
             if (searchInput) {
                 searchInput.value = '';
-                this.style.display = 'none';
+                this.hidden = true;
                 hoteisManager.setSearchTerm('');
                 const results = hoteisManager.filterHoteis();
                 renderHoteis(results, container);
@@ -350,6 +354,7 @@ async function initializeHoteisPage() {
         checkbox.addEventListener('change', function() {
             const filterType = this.getAttribute('data-filter-type');
             const filterValue = this.value;
+            showActiveFilters(t, filterCheckboxes);
             
             hoteisManager.toggleFilter(filterType, filterValue);
             const results = hoteisManager.filterHoteis();
@@ -363,13 +368,14 @@ async function initializeHoteisPage() {
         clearFiltersBtn.addEventListener('click', function() {
             // Desmarcar todos os checkboxes
             filterCheckboxes.forEach(cb => cb.checked = false);
+            showActiveFilters(t, filterCheckboxes);
             
             // Limpar campo de pesquisa
             if (searchInput) {
                 searchInput.value = '';
             }
             if (clearSearchBtn) {
-                clearSearchBtn.style.display = 'none';
+                clearSearchBtn.hidden = true;
             }
             
             // Resetar filtros

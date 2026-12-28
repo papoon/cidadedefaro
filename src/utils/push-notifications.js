@@ -20,6 +20,8 @@ import { siteUrl } from './site-root.js';
     const NOTIFIED_KEY = 'guiafaro-notified-alerts';
     const PERIODIC_SYNC_TAG = 'check-alerts';
 
+    // assets/js/display-prefs.js repeats this test (html.notifications-unsupported), so the
+    // button is hidden from the first paint: keep the two the same
     function isSupported() {
         return 'Notification' in window && 'serviceWorker' in navigator;
     }

@@ -14,26 +14,38 @@ document.addEventListener('DOMContentLoaded', function() {
     initNavIndex();
 });
 
-// "Índice" — painel com todas as secções do site (src/partials/navigation.html)
-function initNavIndex() {
-    const toggle = document.querySelector('.nav-index-toggle');
+// "Índice" — painel com todas as secções do site (src/partials/navigation.html). Abre-se pelo
+// botão da navegação do cabeçalho ou pelo da barra inferior (src/partials/footer.html). No
+// telemóvel só existe o da barra: o painel abre por cima dela e o foco entra no painel, porque no
+// HTML ele está no cabeçalho, longe do botão. Exportado para os testes.
+export function initNavIndex() {
     const panel = document.getElementById('nav-index');
-    if (!toggle || !panel) return;
+    const toggles = [...document.querySelectorAll('[aria-controls="nav-index"]')];
+    if (!panel || !toggles.length) return;
+    let opener = null;
 
-    const open = () => {
+    const setExpanded = (value) => toggles.forEach((t) => t.setAttribute('aria-expanded', String(value)));
+    const isToggle = (node) => toggles.some((t) => t.contains(node));
+
+    const open = (toggle) => {
+        opener = toggle;
         panel.hidden = false;
-        toggle.setAttribute('aria-expanded', 'true');
+        setExpanded(true);
+        if (toggle.closest('.tab-bar')) panel.querySelector('a')?.focus({ preventScroll: true });
     };
     const close = (returnFocus) => {
         if (panel.hidden) return;
         panel.hidden = true;
-        toggle.setAttribute('aria-expanded', 'false');
-        if (returnFocus) toggle.focus();
+        setExpanded(false);
+        if (returnFocus) opener?.focus();
+        opener = null;
     };
 
-    toggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        panel.hidden ? open() : close(false);
+    toggles.forEach((toggle) => {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            panel.hidden ? open(toggle) : close(false);
+        });
     });
 
     document.addEventListener('keydown', (e) => {
@@ -41,11 +53,14 @@ function initNavIndex() {
     });
 
     document.addEventListener('click', (e) => {
-        if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) close(false);
+        if (!panel.hidden && !panel.contains(e.target) && !isToggle(e.target)) close(false);
     });
 
     // Fechar quando o foco sai do painel (Tab para fora)
     panel.addEventListener('focusout', (e) => {
-        if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== toggle) close(false);
+        if (e.relatedTarget && !panel.contains(e.relatedTarget) && !isToggle(e.relatedTarget)) close(false);
     });
+
+    // Ao voltar atrás (bfcache) a página não deve reaparecer com o painel aberto
+    window.addEventListener('pagehide', () => close(false));
 }

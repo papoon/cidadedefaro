@@ -65,6 +65,7 @@ describe('índice de pesquisa', () => {
     'politica-privacidade.html',
     'termos-condicoes.html',
     'declaracao-acessibilidade.html',
+    '404.html', // a página de endereço inexistente não é um destino
     'offline.html',
     'demo-alertas.html'
   ])

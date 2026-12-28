@@ -2,7 +2,7 @@
     {
         "id": "site-gratuito-comunidade",
         "type": "info",
-        "active": true,
+        "active": false,
         "expires": null,
         "persistent": false,
         "dismissible": true,
@@ -13,8 +13,8 @@
             "en": "About this site"
         },
         "message": {
-            "pt": "O Faro Formoso é gratuito e mantido de forma independente. Encontrou um erro ou tem uma sugestão? Veja a página Problemas Frequentes.",
-            "en": "Faro Formoso is free and independently maintained. Found an error or have a suggestion? Check the Common Issues page."
+            "pt": "O Faro Formoso é gratuito e mantido de forma independente. Encontrou um erro ou tem uma sugestão? Use a página Sugestões.",
+            "en": "Faro Formoso is free and independently maintained. Found an error or have a suggestion? Use the Suggestions page."
         }
     }
 ]

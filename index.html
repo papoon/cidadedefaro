@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
-    <title data-i18n="pages.home_title">Faro Formoso - Viver, Descobrir e Participar na Cidade de Faro, Portugal</title>
+    <title data-i18n="pages.home_title">Faro Formoso - Viver, descobrir e participar na cidade de Faro, Portugal</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Faro Formoso — viver, descobrir e participar na cidade. Guia completo para viver e visitar Faro - informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilíngue." data-i18n="site.description" data-i18n-attr="content">
@@ -19,8 +19,8 @@
     <!-- Open Graph Meta Tags for Social Media -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/">
-    <meta property="og:title" content="Faro Formoso - Viver, Descobrir e Participar na Cidade de Faro, Portugal" data-i18n="meta.index.og_title" data-i18n-attr="content">
-    <meta property="og:description" content="Faro Formoso — viver, descobrir e participar na cidade. Guia completo com informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilíngue." data-i18n="meta.index.og_description" data-i18n-attr="content">
+    <meta property="og:title" content="Faro Formoso - Viver, descobrir e participar na cidade de Faro, Portugal" data-i18n="meta.index.og_title" data-i18n-attr="content">
+    <meta property="og:description" content="Faro Formoso — viver, descobrir e participar na cidade. Guia completo com informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilingue." data-i18n="meta.index.og_description" data-i18n-attr="content">
     <meta property="og:image" content="https://faroformoso.pt/assets/branding/pwa/icon-512x512.png">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
@@ -32,8 +32,8 @@
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://faroformoso.pt/">
-    <meta name="twitter:title" content="Faro Formoso - Viver, Descobrir e Participar na Cidade de Faro, Portugal" data-i18n="meta.index.og_title" data-i18n-attr="content">
-    <meta name="twitter:description" content="Faro Formoso — viver, descobrir e participar na cidade. Guia completo com informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilíngue." data-i18n="meta.index.og_description" data-i18n-attr="content">
+    <meta name="twitter:title" content="Faro Formoso - Viver, descobrir e participar na cidade de Faro, Portugal" data-i18n="meta.index.og_title" data-i18n-attr="content">
+    <meta name="twitter:description" content="Faro Formoso — viver, descobrir e participar na cidade. Guia completo com informações sobre transportes, saúde, ambiente e lazer. PWA gratuita com mapas interativos e conteúdo bilingue." data-i18n="meta.index.og_description" data-i18n-attr="content">
     <meta name="twitter:image" content="https://faroformoso.pt/assets/branding/pwa/icon-512x512.png">
     <meta name="twitter:image:alt" content="Logo Faro Formoso">
     
@@ -69,6 +69,19 @@
     
 
     <main id="main-content" role="main">
+        <!-- Contactos urgentes logo a seguir à navegação: têm de estar no primeiro ecrã em
+             qualquer tamanho (antes ficavam abaixo do herói, fora do ecrã em desktop). -->
+        <aside class="urgent-line" data-i18n="home.urgent_aria" data-i18n-attr="aria-label" aria-label="Contactos urgentes">
+            <span class="kicker" data-i18n="home.urgent_label">Urgente</span>
+            <a href="tel:112"><span data-i18n="home.urgent_emergency">Emergência</span> <span class="num">112</span></a>
+            <a href="tel:808242424"><span data-i18n="home.urgent_sns">SNS 24</span> <span class="num">808 24 24 24</span></a>
+            <a href="saude.html#farmacias-section"><span data-i18n="home.urgent_pharmacies">Farmácias</span></a>
+            <a href="saude-onde-ir-agora.html" class="urgent-more">
+                <span data-i18n="home.urgent_where">Onde ir agora</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+        </aside>
+
         <section class="home-hero no-number" aria-labelledby="hero-title">
             <div class="home-hero-text">
                 <p class="kicker" data-i18n="home.hero_kicker">Edição digital · gratuita · bilingue</p>
@@ -127,22 +140,11 @@
             </figure>
         </section>
 
-        <aside class="urgent-line" data-i18n="home.urgent_aria" data-i18n-attr="aria-label" aria-label="Contactos urgentes">
-            <span class="kicker" data-i18n="home.urgent_label">Urgente</span>
-            <a href="tel:112"><span data-i18n="home.urgent_emergency">Emergência</span> <span class="num">112</span></a>
-            <a href="tel:808242424"><span data-i18n="home.urgent_sns">SNS 24</span> <span class="num">808 24 24 24</span></a>
-            <a href="saude.html#farmacias-section"><span data-i18n="home.urgent_pharmacies">Farmácias</span></a>
-            <a href="saude-onde-ir-agora.html" class="urgent-more">
-                <span data-i18n="home.urgent_where">Onde ir agora</span>
-                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-            </a>
-        </aside>
-
         <!-- Faro Agora: o essencial para hoje. Os cartões com dados vivos são preenchidos por
              src/ui/faro-agora.js (avisos, praias, hoje) e src/data/tempo.js (tempo). -->
         <section id="faro-agora" class="faro-agora no-number" aria-labelledby="faro-agora-title">
             <div class="faro-agora-head">
-                <h2 id="faro-agora-title" data-i18n="faro_now.title">Faro Agora</h2>
+                <h2 id="faro-agora-title" data-i18n="faro_now.title">Faro agora</h2>
                 <p id="faro-agora-date" class="faro-agora-date"></p>
                 <p class="faro-agora-intro" data-i18n="faro_now.intro">O essencial para hoje: tempo, avisos, praias, farmácias e transportes. Cada cartão leva à informação completa.</p>
             </div>
@@ -183,7 +185,7 @@
                     <div class="agora-body">
                         <p data-i18n="faro_now.pharmacy_text">A farmácia de serviço muda todos os dias. Para saber qual está aberta agora:</p>
                         <ul class="agora-list">
-                            <li><a href="tel:1400"><span data-i18n="faro_now.pharmacy_call">Ligar para a Linha 1400</span></a></li>
+                            <li><a href="tel:1400"><span data-i18n="faro_now.pharmacy_call">Ligar para a linha 1400</span></a></li>
                             <li><a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" translate="no">farmaciasdeservico.net</a></li>
                         </ul>
                     </div>
@@ -217,13 +219,13 @@
             <ol class="section-index">
                 <li><a href="saude.html"><span class="si-title" data-i18n="home.card_health_title">Saúde</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_health_desc">Centros de saúde, hospitais e serviços médicos</span></a></li>
                 <li><a href="transportes.html"><span class="si-title" data-i18n="home.card_transport_title">Transportes</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_transport_desc">Informações sobre autocarros, comboios e mobilidade na cidade</span></a></li>
-                <li><a href="restaurantes.html"><span class="si-title" data-i18n="home.card_restaurants_title">Onde Comer</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_restaurants_desc">Descubra cafés, pastelarias e restaurantes em Faro</span></a></li>
-                <li><a href="hoteis.html"><span class="si-title" data-i18n="home.card_hotels_title">Onde Ficar</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_hotels_desc">Hotéis, hostels e alojamentos em Faro</span></a></li>
+                <li><a href="restaurantes.html"><span class="si-title" data-i18n="home.card_restaurants_title">Onde comer</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_restaurants_desc">Descubra cafés, pastelarias e restaurantes em Faro</span></a></li>
+                <li><a href="hoteis.html"><span class="si-title" data-i18n="home.card_hotels_title">Onde ficar</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_hotels_desc">Hotéis, hostels e alojamentos em Faro</span></a></li>
                 <li><a href="oque-fazer-hoje.html"><span class="si-title" data-i18n="home.card_today_title">O que fazer hoje</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_today_desc">Sugestões para hoje, com sol ou com chuva</span></a></li>
                 <li><a href="lazer.html"><span class="si-title" data-i18n="home.card_leisure_title">Lazer</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_leisure_desc">Cultura, turismo e atividades de lazer</span></a></li>
                 <li><a href="viver-em-faro.html"><span class="si-title" data-i18n="home.card_living_title">Viver em Faro</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_living_desc">Guia essencial para novos residentes na cidade</span></a></li>
-                <li><a href="idosos.html"><span class="si-title" data-i18n="home.card_seniors_title">Faro para Idosos</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_seniors_desc">Apoios sociais, centros de dia, transporte e atividades para seniores</span></a></li>
-                <li><a href="problemas-frequentes.html"><span class="si-title" data-i18n="home.card_faq_title">Problemas Frequentes</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_faq_desc">Saiba como resolver problemas urbanos comuns na cidade</span></a></li>
+                <li><a href="idosos.html"><span class="si-title" data-i18n="home.card_seniors_title">Faro para idosos</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_seniors_desc">Apoios sociais, centros de dia, transporte e atividades para seniores</span></a></li>
+                <li><a href="problemas-frequentes.html"><span class="si-title" data-i18n="home.card_faq_title">Problemas frequentes</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_faq_desc">Saiba como resolver problemas urbanos comuns na cidade</span></a></li>
                 <li><a href="mobilidade.html"><span class="si-title" data-i18n="home.card_mobility_title">Mobilidade</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_mobility_desc">Simulador de percursos, estacionamento e bicicletas</span></a></li>
                 <li><a href="ambiente.html"><span class="si-title" data-i18n="home.card_environment_title">Ambiente</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_environment_desc">Sustentabilidade, reciclagem e espaços verdes</span></a></li>
                 <li><a href="historia-faro.html"><span class="si-title" data-i18n="home.card_history_title">História</span><svg class="icon si-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="si-desc" data-i18n="home.card_history_desc">Da Ossonoba romana à capital do Algarve</span></a></li>
@@ -234,7 +236,7 @@
             <h2 id="closing-title" data-i18n="home.closing_title">Um projeto comunitário e independente</h2>
             <div>
                 <p data-i18n="home.closing_description">Gratuito, sem tracking e mantido de forma independente. Conheça a missão do projeto e como pode contribuir.</p>
-                <a href="sobre-projeto.html" class="btn" data-i18n="home.closing_cta">Sobre o Projeto</a>
+                <a href="sobre-projeto.html" class="btn" data-i18n="home.closing_cta">Sobre o projeto</a>
             </div>
         </section>
     </main>

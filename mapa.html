@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.map_title">Mapa Interativo de Faro - Explore a Cidade | Faro Formoso</title>
+    <title data-i18n="pages.map_title">Mapa interativo de Faro - Explore a cidade | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Mapa interativo de Faro: veja multibancos, bancos, mercearias, jardins, chafarizes e farmácias perto de si, com distância e bússola para lá chegar." data-i18n="meta.mapa.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/mapa.html">
-    <meta property="og:title" content="Mapa Interativo de Faro - Explore a Cidade" data-i18n="meta.mapa.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="Mapa interativo de Faro - Explore a cidade" data-i18n="meta.mapa.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Mapa interativo de Faro com pontos de interesse, serviços, transportes e atrações turísticas." data-i18n="meta.mapa.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Mapa Interativo de Faro - Explore a Cidade" data-i18n="meta.mapa.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="Mapa interativo de Faro - Explore a cidade" data-i18n="meta.mapa.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Mapa interativo de Faro com pontos de interesse, serviços, transportes e atrações turísticas." data-i18n="meta.mapa.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -42,9 +42,13 @@
     
 
     <main id="main-content" role="main">
+        <!-- Mapa primeiro: no telemóvel só o título, os botões e uma linha de categorias vêm antes
+             do mapa; o estado, a pesquisa, a lista e as camadas ficam por baixo. Em ecrãs largos
+             os controlos e a lista ficam à esquerda e o mapa fixo à direita (#mapa-section em
+             style.css). Os ids são usados por src/data/mapa.js e tests/mapa-perto.test.js. -->
         <section id="mapa-section">
             <h1 data-i18n="map.page_title">Mapa de Faro: o que há perto de si</h1>
-            <p class="info-text" data-i18n="map.nearby_intro">Veja no mapa farmácias, multibancos, mercearias, jardins, chafarizes e outros serviços de Faro, sem partilhar a localização. Toque em «Serviços perto de mim» para os ordenar pela distância a si e seguir a seta da bússola.</p>
+            <p class="info-text mapa-intro" data-i18n="map.nearby_intro">Farmácias, multibancos, jardins e outros serviços de Faro no mapa, sem partilhar a localização.</p>
 
             <!-- Perto de mim: posição ao vivo, lista e bússola (src/data/mapa.js → SERVICOS_PERTO) -->
             <div id="servicos-controls">
@@ -55,65 +59,59 @@
                         <button id="btn-parar" type="button" class="btn btn-secondary" data-i18n="map.stop" hidden>Parar localização</button>
                     </span>
                 </div>
-                <p id="perto-status" class="perto-status" role="status" aria-live="polite" aria-atomic="true"></p>
-
-                <div class="mapa-pesquisa">
-                    <label for="pesquisa-locais" data-i18n="map.search_label">Pesquisar locais</label>
-                    <input type="search" id="pesquisa-locais" autocomplete="off" aria-describedby="pesquisa-locais-ajuda"
-                        placeholder="Nome, categoria ou rua" data-i18n="map.search_placeholder" data-i18n-attr="placeholder">
-                    <p id="pesquisa-locais-ajuda" class="form-hint" data-i18n="map.search_hint">Procura em todos os locais carregados no mapa (os serviços da zona e as camadas ligadas), mesmo nas categorias desmarcadas.</p>
-                </div>
 
                 <fieldset id="filtros-servicos">
                     <legend data-i18n="ui.filter_services_label">Filtrar serviços:</legend>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-farmacias" checked>
-                        <span data-i18n="map.filter_pharmacies">Farmácias</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-hospitais" checked>
-                        <span data-i18n="map.filter_hospitals">Hospitais</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-multibancos" checked>
-                        <span data-i18n="map.filter_atms">Multibancos</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-bancos">
-                        <span data-i18n="map.filter_banks">Bancos</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-supermercados" checked>
-                        <span data-i18n="map.filter_supermarkets">Supermercados</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-mercearias">
-                        <span data-i18n="map.filter_groceries">Mercearias</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-jardins">
-                        <span data-i18n="map.filter_gardens">Jardins e parques</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-parques_infantis">
-                        <span data-i18n="map.filter_playgrounds">Parques infantis</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-agua">
-                        <span data-i18n="map.filter_water">Água potável e chafarizes</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-wc">
-                        <span data-i18n="map.filter_toilets">Casas de banho</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-correios">
-                        <span data-i18n="map.filter_post">Correios</span>
-                    </label>
-                    <label class="filtro-checkbox">
-                        <input type="checkbox" id="filtro-paragens">
-                        <span data-i18n="map.filter_bus_stops">Paragens de autocarro</span>
-                    </label>
+                    <div class="filtros-chips">
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-farmacias" checked>
+                            <span data-i18n="map.filter_pharmacies">Farmácias</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-hospitais" checked>
+                            <span data-i18n="map.filter_hospitals">Hospitais</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-multibancos" checked>
+                            <span data-i18n="map.filter_atms">Multibancos</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-bancos">
+                            <span data-i18n="map.filter_banks">Bancos</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-supermercados" checked>
+                            <span data-i18n="map.filter_supermarkets">Supermercados</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-mercearias">
+                            <span data-i18n="map.filter_groceries">Mercearias</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-jardins">
+                            <span data-i18n="map.filter_gardens">Jardins e parques</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-parques_infantis">
+                            <span data-i18n="map.filter_playgrounds">Parques infantis</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-agua">
+                            <span data-i18n="map.filter_water">Água potável e chafarizes</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-wc">
+                            <span data-i18n="map.filter_toilets">Casas de banho</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-correios">
+                            <span data-i18n="map.filter_post">Correios</span>
+                        </label>
+                        <label class="filtro-checkbox">
+                            <input type="checkbox" id="filtro-paragens">
+                            <span data-i18n="map.filter_bus_stops">Paragens de autocarro</span>
+                        </label>
+                    </div>
                 </fieldset>
                 <p id="servicos-count-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
             </div>
@@ -136,8 +134,19 @@
                 <p id="destino-status" class="sr-only" aria-live="assertive" aria-atomic="true"></p>
             </section>
 
-            <p id="mapa-erro" class="mapa-erro" role="alert" hidden></p>
-            <div id="mapa"></div>
+            <div class="mapa-area">
+                <p id="mapa-erro" class="mapa-erro" role="alert" hidden></p>
+                <div id="mapa"></div>
+            </div>
+
+            <p id="perto-status" class="perto-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+            <div id="mapa-pesquisa" class="mapa-pesquisa">
+                <label for="pesquisa-locais" data-i18n="map.search_label">Pesquisar locais</label>
+                <input type="search" id="pesquisa-locais" autocomplete="off" aria-describedby="pesquisa-locais-ajuda"
+                    placeholder="Nome, categoria ou rua" data-i18n="map.search_placeholder" data-i18n-attr="placeholder">
+                <p id="pesquisa-locais-ajuda" class="form-hint" data-i18n="map.search_hint">Procura em todos os locais carregados no mapa (os serviços da zona e as camadas ligadas), mesmo nas categorias desmarcadas.</p>
+            </div>
 
             <section id="perto-lista-secao" class="perto-lista" hidden aria-labelledby="perto-lista-titulo">
                 <h2 id="perto-lista-titulo" data-i18n="map.nearest_title_centre">Perto do centro de Faro</h2>

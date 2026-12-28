@@ -4,6 +4,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { readFileSync } from 'fs'
 import ejs from 'ejs'
 import { htmlPages } from './scripts/pages.mjs'
+import { displayPrefsAfterStylesheetsPlugin } from './scripts/head-order.mjs'
 
 // Read partials
 const metaCommon = readFileSync(resolve(import.meta.dirname, 'src/partials/meta-common.html'), 'utf-8')
@@ -63,6 +64,8 @@ export default defineConfig({
   },
   plugins: [
     customHtmlTransform(),
+    // assets/js/display-prefs.js after the stylesheets Vite injects (see scripts/head-order.mjs)
+    displayPrefsAfterStylesheetsPlugin(),
     viteStaticCopy({
       targets: [
         { src: 'assets', dest: '' },

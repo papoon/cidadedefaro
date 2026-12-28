@@ -1,10 +1,11 @@
+<a href="#main-content" class="skip-link" data-i18n="ui.skip_link">Saltar para o conteúdo</a>
 <%- icons %>
     <header role="banner" class="masthead">
         <div class="masthead-top">
             <p class="masthead-kicker" data-i18n="masthead.kicker">Guia gratuito e independente · Faro, Algarve</p>
             <div class="masthead-tools" id="masthead-tools">
                 <div id="lang-switcher" role="group" data-i18n="ui.lang_group" data-i18n-attr="aria-label" aria-label="Idioma">
-                    <a data-lang="pt" hreflang="pt" href="?lang=pt" data-i18n="ui.lang_switch_pt" data-i18n-attr="aria-label" aria-label="Mudar para Português">PT</a>
+                    <a data-lang="pt" hreflang="pt" href="?lang=pt" data-i18n="ui.lang_switch_pt" data-i18n-attr="aria-label" aria-label="Mudar para português">PT</a>
                     <a data-lang="en" hreflang="en" href="?lang=en" data-i18n="ui.lang_switch_en" data-i18n-attr="aria-label" aria-label="Switch to English">EN</a>
                 </div>
                 <button id="dark-mode-toggle" class="tool-btn" data-i18n="ui.dark_mode_toggle" data-i18n-attr="aria-label" aria-label="Alternar modo escuro" aria-pressed="false">
@@ -14,6 +15,10 @@
                 <button id="notifications-toggle" class="tool-btn" data-i18n="ui.notifications_toggle_off" data-i18n-attr="aria-label" aria-label="Ativar notificações de alertas" aria-pressed="false">
                     <svg class="icon notifications-icon" aria-hidden="true"><use href="#i-bell-off"></use></svg>
                 </button>
+                <!-- Room for the two buttons the JS adds here (accessibility menu, voice navigation),
+                     kept from the first paint: see "Room for the controls the JS adds" in style.css -->
+                <span class="tool-slot" id="accessibility-slot"></span>
+                <span class="tool-slot" id="voice-nav-slot"></span>
             </div>
         </div>
         <div class="masthead-brand">
@@ -22,5 +27,7 @@
             </a>
             <p class="wordmark-tagline" data-i18n="masthead.tagline">Viver, descobrir e participar na cidade</p>
         </div>
+        <!-- Replaced by the global search box (src/utils/search.js) -->
+        <div class="search-slot" id="search-slot"></div>
         <%- navigation %>
     </header>

@@ -17,6 +17,17 @@
         important: 'i-siren'
     };
 
+    // Only these interrupt a screen reader (role="alert"). The others are read
+    // when it is quiet (role="status"), like the container (aria-live="polite").
+    const URGENT_TYPES = new Set(['warning', 'important']);
+
+    // Translated text, or the Portuguese fallback while the language file is loading.
+    // The data-i18n attributes kept on the elements cover the other order: i18n.js
+    // translates whatever is already in the page when the file arrives.
+    function tr(key, fallback) {
+        return window.i18n?.t?.(key) || fallback;
+    }
+
     // Store for active alerts
     let alertsContainer = null;
     let dismissedAlerts = new Set();
@@ -62,16 +73,16 @@
         alertsContainer = document.createElement('div');
         alertsContainer.id = 'alerts-container';
         alertsContainer.setAttribute('role', 'region');
-        alertsContainer.setAttribute('aria-label', 'Alertas informativos');
+        alertsContainer.setAttribute('aria-label', tr('alerts.region_label', 'Alertas informativos'));
         alertsContainer.setAttribute('data-i18n', 'alerts.region_label');
         alertsContainer.setAttribute('data-i18n-attr', 'aria-label');
         alertsContainer.setAttribute('aria-live', 'polite');
 
-        document.body.insertBefore(alertsContainer, document.body.firstChild);
-
-        if (window.i18n && window.i18n.applyTranslations) {
-            window.i18n.applyTranslations();
-        }
+        // After the skip link (src/partials/header.html), which must stay the first
+        // thing Tab reaches; the alerts are fixed at the top, so this is only DOM order.
+        const skipLink = document.querySelector('.skip-link');
+        if (skipLink) skipLink.after(alertsContainer);
+        else document.body.prepend(alertsContainer);
     }
 
     /**
@@ -112,7 +123,7 @@
         // Create alert element
         const alertElement = document.createElement('div');
         alertElement.className = `local-alert alert-${type}`;
-        alertElement.setAttribute('role', 'alert');
+        alertElement.setAttribute('role', URGENT_TYPES.has(type) ? 'alert' : 'status');
         alertElement.setAttribute('data-alert-id', options.id);
         
         // Build alert content via DOM APIs so title/message are always
@@ -150,8 +161,9 @@
         if (dismissible) {
             const closeBtn = document.createElement('button');
             closeBtn.className = 'alert-close';
-            closeBtn.setAttribute('aria-label', 'Fechar alerta');
-            closeBtn.setAttribute('title', 'Fechar alerta');
+            const closeLabel = tr('alerts.close_button', 'Fechar alerta');
+            closeBtn.setAttribute('aria-label', closeLabel);
+            closeBtn.setAttribute('title', closeLabel);
             closeBtn.setAttribute('data-i18n', 'alerts.close_button');
             closeBtn.setAttribute('data-i18n-attr', 'aria-label,title');
             closeBtn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>';
@@ -164,11 +176,6 @@
         // Add to container
         alertsContainer.appendChild(alertElement);
         activeAlerts.set(options.id, alertElement);
-
-        // Apply i18n if available
-        if (window.i18n && window.i18n.applyTranslations) {
-            window.i18n.applyTranslations();
-        }
 
         // Auto-dismiss if configured
         if (options.autoDismiss && options.autoDismiss > 0) {

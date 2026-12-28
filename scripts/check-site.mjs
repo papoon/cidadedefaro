@@ -4,16 +4,20 @@
 // Erros (falham o CI):
 //   - chaves presentes só em pt.json ou só em en.json
 //   - chaves data-i18n / data-i18n2 usadas em HTML que não existem nos JSON
-//   - páginas em htmlPages (scripts/pages.mjs) sem entrada em sitemap.xml, sem link na
-//     navegação/rodapé, ou fora do precache de sw.js
+//   - páginas em htmlPages (scripts/pages.mjs) sem entrada em sitemap.xml ou sem link na
+//     navegação/rodapé
+//   - sw.js: as páginas essenciais (SW_CORE) no precache nas duas línguas, e nenhuma página
+//     listada que já não exista (as outras ficam na cache quando são visitadas)
 //   - versões inglesas (/en/, geradas por scripts/build-en.mjs): URL /en/ no sitemap com
-//     alternates recíprocos, hreflang pt/en/x-default no <head>, metadados traduzíveis
-//     (data-i18n) e a versão ./en/ em sw.js
+//     alternates recíprocos, hreflang pt/en/x-default no <head> e metadados traduzíveis
+//     (data-i18n)
 //   - links tel:/sms: mal formados em HTML, traduções, dados ou src/
+//   - telefones de 9 dígitos sem link tel: no HTML ou nas traduções que entram como conteúdo
+//     (fora de um link tel:); <span data-i18n> sem data-i18n-html="true" com marcação na tradução
 //   - data-verified com uma data inválida
 //   - segurança (scripts/check-content.mjs): a CSP de cada página só pode ter script-src 'self';
 //     nada de <script> inline, atributos on*= nem URLs javascript: em HTML ou em modelos HTML em
-//     src/; nas traduções (entram com innerHTML) só <strong>, <em> e <a href> https:/mailto:/páginas
+//     src/; nas traduções (entram com innerHTML) só <strong>, <em> e <a href> https:/mailto:/tel:/páginas
 // Avisos (não falham):
 //   - data-verified (HTML) ou "verified" (assets/data/*.json) com mais de 180 dias (listados sempre)
 //   - valores idênticos em PT e EN (possível tradução esquecida)
@@ -24,7 +28,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { htmlPages, NO_EN, SITE_URL } from './pages.mjs';
-import { badPhoneLinks, checkVerifiedDates, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from './check-content.mjs';
+import { badPhoneLinks, phonesWithoutLink, translatedContent, checkVerifiedDates, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from './check-content.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
@@ -34,11 +38,13 @@ const warnings = [];
 const dateWarnings = []; // sempre listados: pedem uma ação
 
 // Páginas que, de propósito, não aparecem em todos os sítios.
-// favoritos.html é pessoal (localStorage) e não tem valor para indexação.
-const NOT_IN_SITEMAP = new Set(['offline.html', 'demo-alertas.html', 'favoritos.html']);
-const NOT_IN_NAV = new Set(['offline.html', 'demo-alertas.html']);
-// index.html e offline.html estão em PRECACHE_URLS; páginas legais não precisam de offline.
-const NOT_IN_SW = new Set(['politica-privacidade.html', 'termos-condicoes.html', 'declaracao-acessibilidade.html']);
+// favoritos.html é pessoal (localStorage) e não tem valor para indexação; 404.html é a página
+// que o GitHub Pages mostra para endereços que não existem.
+const NOT_IN_SITEMAP = new Set(['offline.html', 'demo-alertas.html', 'favoritos.html', '404.html']);
+const NOT_IN_NAV = new Set(['offline.html', 'demo-alertas.html', '404.html']);
+// O service worker só guarda na instalação estas páginas, em PT e em ./en/ (as de saúde têm os
+// números de emergência); as outras ficam na cache quando são abertas.
+const SW_CORE = ['index.html', 'offline.html', 'saude.html', 'saude-onde-ir-agora.html'];
 
 // Valores que são legitimamente iguais em PT e EN (nomes próprios, siglas, números, etc.).
 const SAME_VALUE_OK = /^[\d\s+()€.,:%/–-]*$|^(Faro Formoso|Email|E-mail|SNS 24|112|OK|Wi-Fi|PWA|GitHub|OpenStreetMap|Leaflet)$/i;
@@ -98,6 +104,34 @@ for (const file of htmlFiles) {
     const html = read(file);
     checkPhones(file, html);
     checkDates(file, html);
+}
+
+// Telefones sem link: num telemóvel, tocar no número tem de abrir a chamada. Vale para o HTML e
+// para as traduções que entram como conteúdo de um elemento fora de um link tel:.
+const contentUses = new Map(); // chave -> [{ file, line, markup }]
+for (const file of htmlFiles) {
+    const html = read(file);
+    for (const { number, line } of phonesWithoutLink(html)) {
+        errors.push(`${file}:${line}: telefone "${number}" sem link (usar <a href="tel:…" class="phone-link" translate="no">)`);
+    }
+    for (const use of translatedContent(html)) {
+        if (use.inTelLink) continue;
+        if (!contentUses.has(use.key)) contentUses.set(use.key, []);
+        contentUses.get(use.key).push({ ...use, file });
+    }
+}
+for (const [key, uses] of contentUses) {
+    for (const [file, values] of [['assets/lang/pt.json', pt], ['assets/lang/en.json', en]]) {
+        const value = values.get(key);
+        if (typeof value !== 'string') continue;
+        for (const { number } of phonesWithoutLink(value)) {
+            errors.push(`${file} (${key}): telefone "${number}" sem link (<a href="tel:…">), usado em ${uses[0].file}:${uses[0].line}`);
+        }
+        if (!/<[a-z]/i.test(value)) continue;
+        for (const use of uses.filter((u) => !u.markup)) {
+            errors.push(`${use.file}:${use.line}: <span data-i18n="${key}"> mostra como texto a marcação de ${file}: juntar data-i18n-html="true"`);
+        }
+    }
 }
 
 const dataFiles = readdirSync(resolve(ROOT, 'assets/data')).filter((f) => f.endsWith('.json')).map((f) => `assets/data/${f}`);
@@ -171,8 +205,18 @@ for (const page of pages) {
     if (!NOT_IN_NAV.has(page) && !chrome.includes(`href="${page}"`)) {
         errors.push(`navegação: ${page} não tem link em src/partials/navigation.html nem footer.html`);
     }
-    if (!NOT_IN_SW.has(page) && !sw.includes(`'./${page}'`)) {
-        errors.push(`sw.js: ${page} não está em PRECACHE_URLS/HTML_PAGES (não funciona offline)`);
+}
+
+// ---------- sw.js ----------
+for (const page of SW_CORE) {
+    for (const url of [`./${page}`, `./en/${page}`]) {
+        if (!sw.includes(`'${url}'`)) errors.push(`sw.js: falta '${url}' em PRECACHE_URLS`);
+    }
+}
+for (const m of sw.matchAll(/'\.\/(en\/)?([\w-]+\.html)'/g)) {
+    const [, en, page] = m;
+    if (!pages.includes(page) || (en && NO_EN.has(page))) {
+        errors.push(`sw.js: ${m[0]} não é uma página do site (a instalação do service worker falharia)`);
     }
 }
 
@@ -216,13 +260,6 @@ for (const page of pages) {
         if (!m[0].includes('data-i18n=')) errors.push(`${page}: metadado sem data-i18n (fica em PT em /en/): ${m[0].slice(0, 80)}`);
     }
     if (!/<title data-i18n="/.test(html)) errors.push(`${page}: <title> sem data-i18n`);
-
-    if (!NOT_IN_SW.has(page) && page !== 'index.html' && page !== 'offline.html' && !sw.includes(`'./en/${page}'`)) {
-        errors.push(`sw.js: falta './en/${page}' em HTML_PAGES`);
-    }
-}
-for (const p of ['./en/index.html', './en/offline.html']) {
-    if (!sw.includes(`'${p}'`)) errors.push(`sw.js: falta '${p}' em PRECACHE_URLS`);
 }
 
 // ---------- resultado ----------

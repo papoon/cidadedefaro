@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { rewriteAssetUrl, rewriteSrcset, pageUrls, switcherHrefs } from '../scripts/build-en.mjs'
+import { rewriteAssetUrl, rewriteSrcset, pageUrls, switcherHrefs, absoluteUrl, ROOT_RELATIVE_PAGES } from '../scripts/build-en.mjs'
 
 describe('rewriteAssetUrl', () => {
   it('prefixa recursos relativos com ../', () => {
@@ -39,5 +39,27 @@ describe('pageUrls / switcherHrefs', () => {
     expect(pageUrls('praias.html')).toEqual({ pt: 'https://faroformoso.pt/praias.html', en: 'https://faroformoso.pt/en/praias.html' })
     expect(switcherHrefs('praias.html', 'pt')).toEqual({ pt: 'praias.html', en: 'en/praias.html' })
     expect(switcherHrefs('praias.html', 'en')).toEqual({ pt: '../praias.html', en: 'praias.html' })
+  })
+})
+
+describe('absoluteUrl (404.html, servida em qualquer endereço)', () => {
+  it('a 404 é a página com endereços a partir da raiz', () => {
+    expect(ROOT_RELATIVE_PAGES.has('404.html')).toBe(true)
+  })
+
+  it('recursos e páginas ficam a partir da raiz, cada língua com as suas páginas', () => {
+    expect(absoluteUrl('./assets/main-abc.js', '/404.html')).toBe('/assets/main-abc.js')
+    expect(absoluteUrl('../assets/main-abc.js', '/en/404.html')).toBe('/assets/main-abc.js')
+    expect(absoluteUrl('saude.html#farmacias', '/404.html')).toBe('/saude.html#farmacias')
+    expect(absoluteUrl('saude.html', '/en/404.html')).toBe('/en/saude.html')
+    expect(absoluteUrl('./', '/en/404.html')).toBe('/en/')
+    expect(absoluteUrl('../', '/en/404.html')).toBe('/')
+    expect(absoluteUrl('en/404.html', '/404.html')).toBe('/en/404.html')
+  })
+
+  it('deixa iguais âncoras, endereços absolutos e esquemas', () => {
+    for (const url of ['#main-content', '/manifest.json', 'https://example.org/a', 'tel:112', 'mailto:a@b.pt', '?q=1', '']) {
+      expect(absoluteUrl(url, '/404.html')).toBe(url)
+    }
   })
 })

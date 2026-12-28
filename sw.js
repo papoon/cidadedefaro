@@ -1,6 +1,6 @@
 // Service Worker para Faro Formoso
 // Versão do cache - incrementar quando atualizar recursos
-const CACHE_VERSION = 'v26';
+const CACHE_VERSION = 'v29';
 const CACHE_NAME = `faro-formoso-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 const OFFLINE_URL_EN = './en/offline.html';
@@ -11,71 +11,32 @@ const OFFLINE_URL_EN = './en/offline.html';
 const NOTIFIED_CACHE = 'faro-formoso-notified-alerts';
 const ALERTS_URL = './assets/data/alertas.json';
 
-// Recursos essenciais para cache inicial (precache)
-// Nota: o build de produção (Vite) faz bundling e hashing de todo o CSS/JS
-// referenciado a partir das páginas HTML (ex.: `assets/main-<hash>.css`,
-// `assets/mapa-<hash>.js`); `src/` não é publicado, e os ficheiros não
-// processados em `assets/styles/` vão para `dist/` com a cópia de `assets/`
-// mas não são pedidos por nenhuma página em produção. Por isso não faz
-// sentido precachear esses caminhos estáticos - os nomes com hash não são
-// previsíveis aqui. Em vez disso, a estratégia "Cache First" no fetch
-// handler abaixo (para .css/.js/.json) cacheia os bundles reais assim que
-// cada página é visitada.
+// Precache: só o que tem de funcionar offline logo depois da primeira visita - a página
+// inicial, a página offline e as duas de saúde (números de emergência, farmácias de serviço),
+// nas duas línguas. As outras páginas ficam na cache quando são abertas (Network First, no
+// fetch handler abaixo): descarregar as ~50 páginas na instalação custava ~0,5 MB a quem só
+// abre uma. scripts/check-site.mjs confirma que estas oito estão aqui e que nada sobra.
+//
+// O build de produção (Vite) faz bundling e hashing de todo o CSS/JS referenciado a partir das
+// páginas HTML (ex.: `assets/main-<hash>.css`, `assets/mapa-<hash>.js`): esses nomes não são
+// previsíveis aqui, e `src/` não é publicado. A estratégia "Cache First" no fetch handler (para
+// .css/.js/.json) guarda os bundles reais assim que cada página é visitada. A exceção é
+// assets/js/display-prefs.js, copiado sem hash e pedido por todas as páginas no <head>, e os
+// dicionários <língua>.runtime.json que o build escreve em assets/lang/.
 // As versões inglesas (build-en.mjs) vivem em ./en/ com o mesmo nome de ficheiro.
 const PRECACHE_URLS = [
     './index.html',
     './offline.html',
-    './en/index.html',
-    './en/offline.html'
-];
-
-// Páginas HTML para cache
-const HTML_PAGES = [
-    './transportes.html',
-    './chegar-a-faro.html',
     './saude.html',
     './saude-onde-ir-agora.html',
-    './ambiente.html',
-    './lazer.html',
-    './praias.html',
-    './restaurantes.html',
-    './hoteis.html',
-    './oque-fazer-hoje.html',
-    './planeador.html',
-    './mapa.html',
-    './problemas-frequentes.html',
-    './viver-em-faro.html',
-    './mobilidade.html',
-    './historia-faro.html',
-    './favoritos.html',
-    './estudantes.html',
-    './idosos.html',
-    './frases-uteis.html',
-    './sobre-projeto.html',
-    './sugestoes.html',
-    './demo-alertas.html',
-    './en/transportes.html',
-    './en/chegar-a-faro.html',
+    './en/index.html',
+    './en/offline.html',
     './en/saude.html',
     './en/saude-onde-ir-agora.html',
-    './en/ambiente.html',
-    './en/lazer.html',
-    './en/praias.html',
-    './en/restaurantes.html',
-    './en/hoteis.html',
-    './en/oque-fazer-hoje.html',
-    './en/planeador.html',
-    './en/mapa.html',
-    './en/problemas-frequentes.html',
-    './en/viver-em-faro.html',
-    './en/mobilidade.html',
-    './en/historia-faro.html',
-    './en/favoritos.html',
-    './en/estudantes.html',
-    './en/idosos.html',
-    './en/frases-uteis.html',
-    './en/sobre-projeto.html',
-    './en/sugestoes.html'
+    './assets/js/display-prefs.js',
+    // Traduções que as páginas ainda aplicam no browser (scripts/runtime-dictionary.mjs)
+    './assets/lang/pt.runtime.json',
+    './assets/lang/en.runtime.json'
 ];
 
 // Dados JSON
@@ -91,14 +52,13 @@ const DATA_FILES = [
 
 // Instalação do Service Worker
 self.addEventListener('install', (event) => {
-    console.log('[Service Worker] Instalando...');
+    console.log('[Service Worker] A instalar...');
     
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('[Service Worker] Fazendo precache de recursos essenciais');
+            console.log('[Service Worker] A guardar os recursos essenciais');
             return cache.addAll([
                 ...PRECACHE_URLS,
-                ...HTML_PAGES,
                 ...DATA_FILES
             ]);
         }).then(() => {
@@ -114,21 +74,21 @@ self.addEventListener('install', (event) => {
 
 // Ativação do Service Worker
 self.addEventListener('activate', (event) => {
-    console.log('[Service Worker] Ativando...');
+    console.log('[Service Worker] A ativar...');
     
     event.waitUntil(
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
                     if (cacheName !== CACHE_NAME && cacheName !== NOTIFIED_CACHE) {
-                        console.log('[Service Worker] Removendo cache antigo:', cacheName);
+                        console.log('[Service Worker] A remover a cache antiga:', cacheName);
                         return caches.delete(cacheName);
                     }
                 })
             );
         }).then(() => {
             console.log('[Service Worker] Ativado e pronto');
-            // Assumir controle de todas as páginas imediatamente
+            // Passar a controlar já todas as páginas abertas
             return self.clients.claim();
         })
     );
@@ -139,7 +99,7 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
     
-    // Ignorar requisições não-HTTP/HTTPS
+    // Ignorar pedidos que não são HTTP/HTTPS
     if (!request.url.startsWith('http')) {
         return;
     }

@@ -55,8 +55,16 @@ export function parseAir(data) {
 
 const num = (value) => Math.round(value).toLocaleString(currentLang() === 'en' ? 'en-GB' : 'pt-PT');
 
+// Each key written out from its group: the build keeps in the runtime dictionary only the keys
+// it finds in the source, and a template that starts with a variable (`${group}.level_…`) names
+// none (scripts/runtime-dictionary.mjs)
+const LEVEL_KEY = {
+    uv: (level) => `uv.level_${level}`,
+    air: (level) => `air.level_${level}`
+};
+
 function levelBadge(group, level) {
-    const badge = el('span', `level-badge level-${TONE[level]}`, t(`${group}.level_${level}`, level));
+    const badge = el('span', `level-badge level-${TONE[level]}`, t(LEVEL_KEY[group](level), level));
     return badge;
 }
 

@@ -24,6 +24,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Faro Formoso">
     
+    <!-- Dark mode, high contrast and font size saved by the visitor, and the room for the masthead
+         controls the JS adds, applied before the first paint (classic script on purpose, see the
+         file). The build moves it to the end of <head>, after the stylesheets (scripts/head-order.mjs).
+         The fonts are not preloaded on purpose: on a slow connection they took bandwidth from the
+         CSS and delayed the first paint. -->
+    <script src="assets/js/display-prefs.js" vite-ignore></script>
+
     <!-- Stylesheets -->
     <link rel="stylesheet" href="assets/styles/style.css">
     <link rel="stylesheet" href="assets/styles/components.css">
@@ -31,5 +38,5 @@
     <link rel="stylesheet" href="assets/styles/ux.css">
     <link rel="stylesheet" href="assets/styles/voice-navigation.css">
     <link rel="stylesheet" href="assets/styles/alerts.css">
-    <link rel="stylesheet" href="assets/styles/pwa-install-modal.css">
+    <link rel="stylesheet" href="assets/styles/pwa-install.css">
     <link rel="stylesheet" href="assets/styles/print.css" media="print">

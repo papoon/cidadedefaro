@@ -544,7 +544,7 @@ function renderFavoritesList(container, filterType = null, options = {}) {
         const empty = el('div', 'empty-favorites');
         empty.append(
             el('p', '', options.emptyTitle || t('favorites.empty_title', 'Ainda não tem favoritos guardados.')),
-            el('p', '', options.emptyDescription || t('favorites.empty_description', 'Adicione páginas, serviços e locais aos seus favoritos para acesso rápido!'))
+            el('p', '', options.emptyDescription || t('favorites.empty_description', 'Toque na estrela de páginas, serviços, eventos, restaurantes, alojamentos e locais do mapa para os guardar aqui.'))
         );
         container.appendChild(empty);
         return;

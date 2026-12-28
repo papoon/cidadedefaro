@@ -7,8 +7,21 @@
 
 /* --------------------------------------------------------------------------
    1. Sub-headings inside article sections
+   The section title is the h2; the sub-headings under it are h3 (h4 below those), in the body
+   font like a minor heading, not the serif of entry titles (.zone-card, .api-card… below).
    -------------------------------------------------------------------------- */
+:where(main section :is(.service-info, .info-content, .problem-description, .premium-content, .arrival-option, .live-data-grid > *)) > h3,
+:where(main section) > h3:not(:first-child),
+:where(.callout, .info-box, .highlight-box, .tips-box, .warning-box, .contact-box, .schedule-box, .safe-routes-box, .transparency-notice, .voluntary-support, .disclaimer, .license-box, .useful-links) > h3:not(:first-child) {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-wrap: wrap;
+}
 main section :is(.service-info, .info-content, .problem-description, .premium-content) > :is(h3, h4),
+main section > :is(h3, h4):not(:first-child),
 main section > h4 {
     margin-top: var(--space-5);
     margin-bottom: var(--space-2);
@@ -79,17 +92,17 @@ main section > h4 {
 .beach-name,
 .event-name,
 .bin-name,
-.zone-card h4,
-.parking-zone h4,
-.feature-card h4,
-.evolution-card h4,
-.api-card h4,
-.contact-card h4,
-.quick-link-card h4,
+.zone-card :is(h3, h4),
+.parking-zone :is(h3, h4),
+.feature-card :is(h3, h4),
+.evolution-card :is(h3, h4),
+.api-card :is(h3, h4),
+.contact-card :is(h3, h4),
+.quick-link-card :is(h3, h4),
 .activity-title,
 .hotel-nome,
 .restaurante-nome,
-.result-card h4 {
+.result-card :is(h3, h4) {
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 600;
@@ -97,8 +110,8 @@ main section > h4 {
     color: var(--ink);
     letter-spacing: -0.01em;
 }
-a.quick-link-card:hover h4,
-a.contact-card:hover h4 { color: var(--ria); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+a.quick-link-card:hover :is(h3, h4),
+a.contact-card:hover :is(h3, h4) { color: var(--ria); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 
 /* Entry body */
 .beach-description,
@@ -109,9 +122,7 @@ a.contact-card:hover h4 { color: var(--ria); text-decoration: underline; text-de
 .api-card p,
 .contact-card p,
 .zone-card p,
-.quick-link-card p,
-.hotel-descricao p,
-.restaurante-descricao p {
+.quick-link-card p {
     font-size: var(--font-size-sm);
     color: var(--ink-3);
     margin-top: var(--space-1);
@@ -235,6 +246,10 @@ a.contact-card:hover h4 { color: var(--ria); text-decoration: underline; text-de
 }
 a.phone-link { text-decoration: none; color: var(--ria); }
 a.phone-link:hover { text-decoration: underline; }
+/* A bare number inside a sentence (the plain <a href="tel:…">808 24 24 24</a> of the
+   translations) never splits across two lines. Not the buttons and items whose link
+   also holds a label ("Ligar para a Linha 1400"): those must be able to wrap. */
+a[href^="tel:"]:not([class]):not(:has(*)) { white-space: nowrap; }
 .contact-info { margin-top: var(--space-3); font-size: var(--font-size-sm); }
 .contact-box .label { display: block; font-size: var(--font-size-sm); color: var(--ink-2); }
 
@@ -295,17 +310,38 @@ a.phone-link:hover { text-decoration: underline; }
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
 }
+/* The whole item is the tel: link (bigger target than the number alone) */
+a.emergency-item:hover .number { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .quick-access-hero { padding: var(--space-7) 0 var(--space-6); border-bottom: 2px solid var(--rule-strong); }
 .quick-access-hero > :is(h1, h2) { font-size: var(--font-size-3xl); letter-spacing: -0.03em; line-height: 1.02; max-width: 18ch; }
 .quick-access-hero > p { margin-top: var(--space-4); max-width: 58ch; font-family: var(--font-display); font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem); line-height: 1.45; }
 
 main > section.emergency-card { padding: var(--space-6) 0; }
-.emergency-card > h3 { font-size: var(--font-size-2xl); margin-bottom: var(--space-3); }
-.emergency-card.priority > h3 { color: var(--danger); }
+.emergency-card > :is(h2, h3):first-child { font-size: var(--font-size-2xl); }
 .emergency-card .info-text { max-width: var(--measure); margin-bottom: var(--space-4); }
 .emergency-card .btn-call-large + .btn-secondary-large,
 .emergency-card .btn-secondary-large + .btn-secondary-large { margin-left: var(--space-2); }
+/* "Onde ir agora" opens with the triage (saude-onde-ir-agora.html): risk to life → 112 first,
+   then SNS 24. The 112 button must stay inside the first phone screen. */
+main > section.triage-now { padding: var(--space-5) 0 var(--space-6); }
+main > section.triage-now > h2:first-child { margin-bottom: var(--space-2); }
+.triage-now-steps { list-style: none; padding: 0; margin: 0; }
+main li.triage-now-step { margin-top: 0; }
+.triage-now-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--rule);
+}
+.triage-now-step h3 { font-size: var(--font-size-xl); margin-bottom: var(--space-1); }
+.triage-now-critical h3 { color: var(--danger); }
+.triage-now-step p { max-width: var(--measure); }
+.triage-now-step :is(.btn-call-large, .btn-secondary-large) { width: 100%; }
+.triage-now-step .btn-secondary-large { min-height: 3.5rem; font-size: var(--font-size-base); flex-wrap: wrap; column-gap: var(--space-2); }
+.btn-number { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .service-hours { margin-top: var(--space-4); font-size: var(--font-size-sm); color: var(--ink-3); display: flex; flex-direction: column; gap: var(--space-1); }
 .service-hours strong { color: var(--ok); }
 .info-text-spaced { margin-top: var(--space-4); }
@@ -370,13 +406,26 @@ main > section.emergency-card { padding: var(--space-6) 0; }
 }
 .hotel-icon, .restaurante-icon { display: none; }
 .hotel-nome, .restaurante-nome { margin-top: var(--space-1); }
-.hotel-info, .restaurante-info { margin-top: var(--space-2); font-size: var(--font-size-sm); }
-.hotel-info .info-row,
-.restaurante-info .info-row { border-bottom: 1px dotted var(--rule); padding: var(--space-1) 0; justify-content: space-between; }
-.hotel-info .info-label,
-.restaurante-info .info-label { font-size: var(--font-size-xs); }
-.info-value.preco { color: var(--ok); }
-.info-value.classificacao { color: var(--terra); }
+/* Short card (src/utils/listing-card.js): meta line, name, description first — the most useful
+   part, in body ink — then address/hours/phone with icons. The price is plain ink, never green. */
+.listing-meta {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+.listing-description { color: var(--ink-2); max-width: var(--measure); }
+.listing-details { list-style: none; margin: var(--space-1) 0 0; padding: 0; font-size: var(--font-size-sm); color: var(--ink-3); }
+.listing-details li { display: flex; align-items: baseline; gap: var(--space-2); }
+main .listing-details li + li { margin-top: var(--space-1); }
+.listing-details .icon { flex: none; width: 1rem; height: 1rem; align-self: center; }
+.listing-details .phone-link { font-size: var(--font-size-base); }
+.hotel-servicos { list-style: none; padding: 0; }
+main .hotel-servicos li + li { margin-top: 0; }
 .hotel-actions, .restaurante-actions {
     display: flex;
     flex-wrap: wrap;
@@ -390,6 +439,7 @@ main > section.emergency-card { padding: var(--space-6) 0; }
 /* --------------------------------------------------------------------------
    8. Mobility simulator & parking (mobilidade) / day simulator (oque-fazer-hoje)
    -------------------------------------------------------------------------- */
+.simulator-box > h2 { font-size: 1.375rem; }
 .simulator-container,
 .simulator-box {
     margin-top: var(--space-5);
@@ -405,8 +455,8 @@ main > section.simulator-container { padding: var(--space-6) var(--space-5); mar
 .results-container.active { display: block; }
 .result-card { padding-top: var(--space-4); border-top: 2px solid var(--rule-strong); }
 .result-card + .result-card { margin-top: var(--space-5); }
-.parking-zone.paid h4 { color: var(--warn); }
-.parking-zone.free h4 { color: var(--ok); }
+.parking-zone.paid :is(h3, h4) { color: var(--warn); }
+.parking-zone.free :is(h3, h4) { color: var(--ok); }
 .day-selector { width: auto; min-width: 12rem; }
 
 /* --------------------------------------------------------------------------
@@ -443,7 +493,7 @@ main > section.simulator-container { padding: var(--space-6) var(--space-5); mar
 .source-list li { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); }
 .source-list a { font-weight: 700; margin-right: var(--space-2); }
 .source-list span { color: var(--ink-3); }
-.about-section .source-list + h4 { margin-top: var(--space-5); }
+.about-section .source-list + :is(h3, h4) { margin-top: var(--space-5); }
 
 /* Sugestões (sugestoes.html): formulário do Tally embebido (src/ui/sugestoes.js). O Tally desenha
    o formulário em tema claro, por isso o cartão fica sempre claro, também no modo escuro. */
@@ -481,14 +531,14 @@ main > section.simulator-container { padding: var(--space-6) var(--space-5); mar
     overflow-x: auto;
     white-space: pre;
 }
-body.dark-mode .code-block { background: #0d1112; color: var(--ink-2); }
+html.dark-mode .code-block { background: #0d1112; color: var(--ink-2); }
 
 /* --------------------------------------------------------------------------
    11. Demo (demo-alertas)
    -------------------------------------------------------------------------- */
 .demo-container { padding-top: var(--space-5); }
 .demo-section { padding: var(--space-5) 0; border-top: 1px solid var(--rule); }
-.demo-section h3 { margin-bottom: var(--space-3); }
+.demo-section h3, .demo-section h1 ~ h2 { margin-bottom: var(--space-3); }
 .demo-btn.info { border-color: var(--ria); color: var(--ria); }
 .demo-btn.warning { border-color: var(--warn); color: var(--warn); }
 .demo-btn.important, .demo-btn.dismiss-all { border-color: var(--danger); color: var(--danger); }
@@ -504,11 +554,14 @@ body.dark-mode .code-block { background: #0d1112; color: var(--ink-2); }
 }
 .offline-container > :is(h1, h2) { font-size: var(--font-size-3xl); letter-spacing: -0.03em; line-height: 1.02; }
 .offline-container > p { margin-top: var(--space-4); font-family: var(--font-display); font-size: var(--font-size-lg); }
+/* A list of page links in two columns: the pages saved offline, and the 404 page's suggestions */
+:is(.cached-pages, .page-links) > h2 { font-size: 1.375rem; }
 .cached-pages { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 2px solid var(--rule-strong); }
-.cached-pages ul { list-style: none; padding: 0 !important; columns: 2 12rem; }
-.cached-pages li { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); margin: 0 !important; break-inside: avoid; }
-.cached-pages a { font-family: var(--font-display); font-size: 1.125rem; text-decoration: none; }
-.cached-pages a:hover { text-decoration: underline; }
+:is(.cached-pages, .page-links) ul { list-style: none; padding: 0 !important; columns: 2 12rem; }
+:is(.cached-pages, .page-links) li { padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); margin: 0 !important; break-inside: avoid; }
+:is(.cached-pages, .page-links) a { font-family: var(--font-display); font-size: 1.125rem; text-decoration: none; }
+:is(.cached-pages, .page-links) a:hover { text-decoration: underline; }
+.cached-pages > h2 + p { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--font-size-sm); }
 .retry-button { margin-top: var(--space-6); }
 
 /* --------------------------------------------------------------------------
@@ -520,6 +573,8 @@ body.dark-mode .code-block { background: #0d1112; color: var(--ink-2); }
     .timeline-date { font-size: var(--font-size-lg); }
     .emergency-card .btn-call-large + .btn-secondary-large,
     .emergency-card .btn-secondary-large + .btn-secondary-large { margin-left: 0; margin-top: var(--space-2); }
+    .triage-now-step { grid-template-columns: minmax(0, 1fr); }
+    .quick-access-hero { padding: var(--space-6) 0 var(--space-5); }
     .simulator-container, .simulator-box { padding: var(--space-4); }
     main > section.simulator-container { padding: var(--space-5) var(--space-4); }
 }
@@ -530,7 +585,7 @@ body.dark-mode .code-block { background: #0d1112; color: var(--ink-2); }
    -------------------------------------------------------------------------- */
 body.page-large-text main { font-size: 1.1875rem; line-height: 1.8; }
 body.page-large-text main :is(p, li) { font-size: inherit; }
-body.page-large-text main > section > :is(h2, h3):first-child { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
+body.page-large-text main > section:not(.disclaimer) > :is(h2, h3):first-child { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
 body.page-large-text .btn,
 body.page-large-text .btn-maps { font-size: 1.0625rem; }
 
@@ -559,7 +614,7 @@ body.page-large-text .btn-maps { font-size: 1.0625rem; }
 
 /* ---------- Dados em tempo real: mar, UV, qualidade do ar (src/data/mar.js, src/data/ar-uv.js) ---------- */
 .live-data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-5); margin-top: var(--space-3); }
-.live-data-grid h4 { margin-bottom: var(--space-2); }
+.live-data-grid :is(h3, h4) { margin-bottom: var(--space-2); }
 .live-data-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-3); }
 .live-data-list dt { color: var(--ink-3); }
 .live-data-list dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -574,7 +629,7 @@ body.page-large-text .btn-maps { font-size: 1.0625rem; }
 /* ---------- Chegar a Faro (chegar-a-faro.html) ---------- */
 .arrival-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); margin: var(--space-5) 0; }
 .arrival-option { border-top: 2px solid var(--rule-strong); padding-top: var(--space-3); }
-.arrival-option h4 { margin-bottom: var(--space-2); }
+.arrival-option :is(h3, h4) { margin-bottom: var(--space-2); }
 .arrival-option p { margin: 0 0 var(--space-2); color: var(--ink-2); }
 
 /* ---------- Checklist novo residente (viver-em-faro.html, src/ui/checklist.js) ---------- */
@@ -587,7 +642,6 @@ body.page-large-text .btn-maps { font-size: 1.0625rem; }
 .checklist-progress { font-weight: 600; color: var(--ok); }
 .checklist-list { list-style: none; padding: 0; margin: 0; }
 .checklist-item { display: flex; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
-.checklist-item[hidden] { display: none; }
 .checklist-item > input[type="checkbox"] { flex: 0 0 auto; width: 1.4rem; height: 1.4rem; margin-top: 0.15rem; accent-color: var(--ok); cursor: pointer; }
 .checklist-body { max-width: var(--measure); }
 .checklist-body label { font-weight: 600; font-size: var(--font-size-lg); cursor: pointer; display: block; margin-bottom: var(--space-1); }
@@ -643,12 +697,10 @@ body.page-large-text .btn-maps { font-size: 1.0625rem; }
 .planeador-form .btn-primary { justify-self: start; }
 
 .planeador-tempo { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--paper-2); border-radius: var(--radius-sm); }
-.planeador-tempo[hidden] { display: none; }
 .planeador-tempo p { margin: 0 0 var(--space-1); }
 .planeador-tempo.is-bad { background: var(--warn-tint); }
 .planeador-tempo-alerta { font-weight: 700; color: var(--warn); }
 
-.planeador-resultado[hidden] { display: none; }
 .planeador-resultado h2:focus { outline: none; }
 .planeador-resumo { color: var(--ink-3); }
 .planeador-vazio { font-weight: 700; }

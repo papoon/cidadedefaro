@@ -8,7 +8,8 @@ import { escapeHtml } from '../utils/sanitize.js';
 
     // Estado da acessibilidade
     const accessibilityState = {
-        fontSize: parseInt(localStorage.getItem('accessibility-fontSize')) || 100,
+        // Same limits as assets/js/display-prefs.js, which applies both before the first paint
+        fontSize: Math.max(80, Math.min(150, parseInt(localStorage.getItem('accessibility-fontSize'), 10) || 100)),
         highContrast: localStorage.getItem('accessibility-highContrast') === 'true'
     };
 
@@ -17,7 +18,7 @@ import { escapeHtml } from '../utils/sanitize.js';
         createAccessibilityToolbar();
         applyAccessibilitySettings();
         setupKeyboardNavigation();
-        addSkipLink();
+        setupSkipLink();
     }
 
     // Criar barra de ferramentas de acessibilidade
@@ -29,14 +30,14 @@ import { escapeHtml } from '../utils/sanitize.js';
         // Get translations with fallbacks
         const toolbarLabel = window.i18n?.t('accessibility.toolbar_label') || 'Ferramentas de acessibilidade';
         const openMenu = window.i18n?.t('accessibility.open_menu') || 'Abrir menu de acessibilidade';
-        const menuTitle = window.i18n?.t('accessibility.menu_title') || 'Opções de Acessibilidade';
-        const fontSizeLabel = window.i18n?.t('accessibility.font_size_label') || 'Tamanho da Letra';
+        const menuTitle = window.i18n?.t('accessibility.menu_title') || 'Opções de acessibilidade';
+        const fontSizeLabel = window.i18n?.t('accessibility.font_size_label') || 'Tamanho da letra';
         const decreaseFont = window.i18n?.t('accessibility.decrease_font') || 'Diminuir tamanho da letra';
         const resetFont = window.i18n?.t('accessibility.reset_font') || 'Redefinir tamanho da letra';
         const increaseFont = window.i18n?.t('accessibility.increase_font') || 'Aumentar tamanho da letra';
         const contrastLabel = window.i18n?.t('accessibility.contrast_label') || 'Contraste';
         const toggleContrast = window.i18n?.t('accessibility.toggle_contrast') || 'Alternar modo de alto contraste';
-        const highContrast = window.i18n?.t('accessibility.high_contrast') || 'Alto Contraste';
+        const highContrast = window.i18n?.t('accessibility.high_contrast') || 'Alto contraste';
         const keyboardShortcuts = window.i18n?.t('accessibility.keyboard_shortcuts') || 'Atalhos de teclado:';
         const shortcutOpenMenu = window.i18n?.t('accessibility.shortcut_open_menu') || 'Abrir menu';
         const shortcutIncrease = window.i18n?.t('accessibility.shortcut_increase') || 'Aumentar letra';
@@ -107,12 +108,15 @@ import { escapeHtml } from '../utils/sanitize.js';
             </div>
         `;
         
-        // Live in the masthead tool row when present (src/partials/header.html);
-        // fall back to a floating toolbar on pages without the shared header.
+        // Live in the masthead tool row when present (src/partials/header.html), in the slot
+        // that kept its room from the first paint; fall back to a floating toolbar on pages
+        // without the shared header.
         const tools = document.getElementById('masthead-tools');
+        const slot = document.getElementById('accessibility-slot');
         if (tools) {
             toolbar.classList.add('in-masthead');
-            tools.appendChild(toolbar);
+            if (slot) slot.replaceWith(toolbar);
+            else tools.appendChild(toolbar);
         } else {
             document.body.appendChild(toolbar);
         }
@@ -168,7 +172,8 @@ import { escapeHtml } from '../utils/sanitize.js';
         localStorage.setItem('accessibility-fontSize', accessibilityState.fontSize);
         applyFontSize();
         updateFontSizeDisplay();
-        announceChange(`Tamanho da letra: ${accessibilityState.fontSize}%`);
+        announceChange((window.i18n?.t('accessibility.announce_font_size') || 'Tamanho da letra: {size}%')
+            .replace('{size}', accessibilityState.fontSize));
     }
 
     // Resetar tamanho da fonte
@@ -177,7 +182,7 @@ import { escapeHtml } from '../utils/sanitize.js';
         localStorage.setItem('accessibility-fontSize', '100');
         applyFontSize();
         updateFontSizeDisplay();
-        announceChange('Tamanho da letra redefinido para 100%');
+        announceChange(window.i18n?.t('accessibility.announce_font_reset') || 'Tamanho da letra reposto a 100%');
     }
 
     // Aplicar tamanho da fonte
@@ -202,16 +207,14 @@ import { escapeHtml } from '../utils/sanitize.js';
         const btn = document.getElementById('toggle-contrast');
         btn.setAttribute('aria-checked', accessibilityState.highContrast);
         
-        announceChange(`Alto contraste ${accessibilityState.highContrast ? 'ativado' : 'desativado'}`);
+        announceChange(accessibilityState.highContrast
+            ? window.i18n?.t('accessibility.announce_contrast_on') || 'Alto contraste ativado'
+            : window.i18n?.t('accessibility.announce_contrast_off') || 'Alto contraste desativado');
     }
 
     // Aplicar alto contraste
     function applyHighContrast() {
-        if (accessibilityState.highContrast) {
-            document.body.classList.add('high-contrast');
-        } else {
-            document.body.classList.remove('high-contrast');
-        }
+        document.documentElement.classList.toggle('high-contrast', accessibilityState.highContrast);
     }
 
     // Aplicar todas as configurações de acessibilidade
@@ -220,23 +223,20 @@ import { escapeHtml } from '../utils/sanitize.js';
         applyHighContrast();
     }
 
-    // Adicionar link "Pular para conteúdo"
-    function addSkipLink() {
-        const skipLink = document.createElement('a');
-        skipLink.href = '#main-content';
-        skipLink.className = 'skip-link';
-        skipLink.textContent = 'Pular para o conteúdo principal';
+    // O link "Saltar para o conteúdo" é estático (src/partials/header.html), para existir e
+    // estar traduzido antes de este script correr. Aqui só se põe o foco no <main>: sem isto,
+    // alguns leitores de ecrã continuam a ler a partir do link depois de saltar.
+    function setupSkipLink() {
+        const skipLink = document.querySelector('.skip-link');
+        if (!skipLink) return;
         skipLink.addEventListener('click', (e) => {
+            const main = document.getElementById('main-content');
+            if (!main) return;
             e.preventDefault();
-            const main = document.querySelector('main');
-            if (main) {
-                main.setAttribute('tabindex', '-1');
-                main.focus();
-                main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
-            }
+            main.setAttribute('tabindex', '-1');
+            main.focus();
+            main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
         });
-        
-        document.body.insertBefore(skipLink, document.body.firstChild);
     }
 
     // Configurar navegação por teclado
@@ -318,7 +318,7 @@ import { escapeHtml } from '../utils/sanitize.js';
         }
     }
 
-    // Anunciar mudanças para leitores de tela
+    // Anunciar mudanças aos leitores de ecrã
     function announceChange(message) {
         const announcement = document.getElementById('accessibility-announcement');
         if (announcement) {
@@ -326,7 +326,7 @@ import { escapeHtml } from '../utils/sanitize.js';
         }
     }
 
-    // Adicionar região de anúncios para leitores de tela
+    // Adicionar região de anúncios para os leitores de ecrã
     function addAnnouncementRegion() {
         const region = document.createElement('div');
         region.id = 'accessibility-announcement';

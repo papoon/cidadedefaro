@@ -54,12 +54,10 @@
         const darkModeToggle = document.getElementById('dark-mode-toggle');
         if (!darkModeToggle) return;
 
-        // Check for saved preference or system preference
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-            document.body.classList.add('dark-mode');
+        // The theme is already on <html>: assets/js/display-prefs.js applies the saved choice (or
+        // the system's) in the <head>, before the first paint. Here only the button follows it.
+        const root = document.documentElement;
+        if (root.classList.contains('dark-mode')) {
             darkModeToggle.setAttribute('aria-pressed', 'true');
             updateDarkModeIcon(darkModeToggle, true);
             updateLogoForTheme(true);
@@ -67,7 +65,7 @@
 
         // Toggle dark mode
         darkModeToggle.addEventListener('click', function() {
-            const isDark = document.body.classList.toggle('dark-mode');
+            const isDark = root.classList.toggle('dark-mode');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             this.setAttribute('aria-pressed', isDark);
             updateDarkModeIcon(this, isDark);
@@ -76,7 +74,7 @@
     }
 
     // The sun/moon icons are both in the markup (src/partials/header.html);
-    // CSS shows the right one based on body.dark-mode. Kept as a hook.
+    // CSS shows the right one based on html.dark-mode. Kept as a hook.
     function updateDarkModeIcon(button, isDark) {
         button.setAttribute('aria-pressed', String(isDark));
     }
@@ -180,15 +178,14 @@
             });
         });
 
-        // Note: Escape-to-close and focus trapping for the PWA install modal
-        // and voice-navigation modal are handled directly in
-        // src/utils/pwa-install-prompt.js and src/ui/voice-navigation.js
-        // respectively, since each needs its own cleanup (stopping speech
-        // recognition, restoring focus, saving dismissal state) beyond just
-        // toggling a "show" class. A previous generic handler here matched
-        // `.modal.show, .overlay.show`, which never matched either modal's
-        // actual compound class names (`pwa-install-overlay`,
-        // `voice-nav-overlay`) and was therefore dead code.
+        // Note: Escape-to-close and focus trapping for the voice-navigation
+        // modal are handled directly in src/ui/voice-navigation.js, since it
+        // needs its own cleanup (stopping speech recognition, restoring focus)
+        // beyond just toggling a "show" class. A previous generic handler here
+        // matched `.modal.show, .overlay.show`, which never matched the
+        // modal's actual class name (`voice-nav-overlay`) and was therefore
+        // dead code. The install invitation (src/utils/pwa-install-prompt.js)
+        // is not a modal: a bar that closes with its own buttons or Escape.
     }
 
     // ===================================

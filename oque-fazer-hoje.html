@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.what_to_do_title">O que fazer hoje em Faro - Eventos e Atividades | Faro Formoso</title>
+    <title data-i18n="pages.what_to_do_title">O que fazer hoje em Faro - Eventos e atividades | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade e no Algarve." data-i18n="meta.oque_fazer_hoje.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/oque-fazer-hoje.html">
-    <meta property="og:title" content="O que fazer hoje em Faro - Eventos e Atividades" data-i18n="meta.oque_fazer_hoje.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="O que fazer hoje em Faro - Eventos e atividades" data-i18n="meta.oque_fazer_hoje.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade." data-i18n="meta.oque_fazer_hoje.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="O que fazer hoje em Faro - Eventos e Atividades" data-i18n="meta.oque_fazer_hoje.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="O que fazer hoje em Faro - Eventos e atividades" data-i18n="meta.oque_fazer_hoje.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Descubra o que fazer hoje em Faro: eventos, atividades, exposições, concertos e programação cultural diária na cidade." data-i18n="meta.oque_fazer_hoje.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -43,7 +43,7 @@
 
     <main id="main-content" role="main">
         <section class="hero">
-            <h1 data-i18n="activities.simulator_title">Simulador de Dia em Faro</h1>
+            <h1 data-i18n="activities.hero_title">O que fazer hoje em Faro</h1>
             <p data-i18n="activities.simulator_description">Escolha o dia da semana e tipo de atividade para receber sugestões personalizadas do que fazer, onde ir e como chegar!</p>
             <p><a href="planeador.html" class="btn btn-secondary" data-i18n="activities.planner_link">Planear um roteiro à medida do seu tempo</a></p>
         </section>
@@ -51,7 +51,7 @@
         <!-- Simulador: Seleção de dia e atividade -->
         <section class="simulator-container">
             <div class="simulator-box">
-                <h3 id="day-selector-label" data-i18n="oque_fazer_hoje.escolha_o_dia_da_semana">Escolha o Dia da Semana</h3>
+                <h2 id="day-selector-label" data-i18n="oque_fazer_hoje.escolha_o_dia_da_semana">Escolha o dia da semana</h2>
                 <select id="day-selector" class="day-selector" aria-labelledby="day-selector-label">
                     <option value="todos" data-i18n="oque_fazer_hoje.day_any">Qualquer dia</option>
                     <option value="segunda" data-i18n="oque_fazer_hoje.day_mon">Segunda-feira</option>
@@ -84,20 +84,22 @@
             </button>
         </section>
 
-        <!-- Domingo e fora de época (src/ui/fora-de-epoca.js destaca o painel de hoje) -->
+        <!-- Domingo e fora de época (src/ui/fora-de-epoca.js destaca o painel de hoje). O título de
+             cada painel fica num <span>: o badge «Aplica-se hoje» entra no <h3>, e traduzir o
+             <h3> inteiro apagava-o. -->
         <section class="off-season" aria-labelledby="off-season-title">
-            <h2 id="off-season-title" data-i18n="off_season.title">Domingo e Fora de Época</h2>
+            <h2 id="off-season-title" data-i18n="off_season.title">Domingo e fora de época</h2>
             <p data-i18n="off_season.intro">Faro não fecha, mas alguns horários mudam ao domingo e entre novembro e abril. O painel que se aplica hoje aparece destacado.</p>
             <div class="off-season-grid">
                 <div class="off-season-panel" id="painel-domingo">
-                    <h3 data-i18n="off_season.sunday_title">Ao Domingo</h3>
+                    <h3><span data-i18n="off_season.sunday_title">Ao domingo</span></h3>
                     <h4 data-i18n="off_season.open_label">Aberto</h4>
                     <ul class="off-season-open">
                         <li data-i18n="off_season.sunday_open_museum">Museu Municipal de Faro (fecha à segunda-feira).</li>
                         <li data-i18n="off_season.sunday_open_science">Centro Ciência Viva do Algarve (terça a domingo).</li>
                         <li data-i18n="off_season.sunday_open_forum">Fórum Algarve: lojas, restauração e cinema, todos os dias.</li>
                         <li data-i18n="off_season.sunday_open_pharmacy">Farmácia de serviço: há sempre uma aberta.</li>
-                        <li data-i18n="off_season.sunday_open_outdoor">Jardins, ciclovias, a Doca e a zona ribeirinha.</li>
+                        <li data-i18n="off_season.sunday_open_outdoor">Jardins, ciclovias, a doca e a zona ribeirinha.</li>
                     </ul>
                     <h4 data-i18n="off_season.watch_label">Atenção</h4>
                     <ul class="off-season-watch">
@@ -108,10 +110,10 @@
                     <p><a href="saude-onde-ir-agora.html" data-i18n="off_season.link_health">Farmácias de serviço</a></p>
                 </div>
                 <div class="off-season-panel" id="painel-fora-epoca">
-                    <h3 data-i18n="off_season.offseason_title">Fora de Época (novembro a abril)</h3>
+                    <h3><span data-i18n="off_season.offseason_title">Fora de época (novembro a abril)</span></h3>
                     <h4 data-i18n="off_season.open_label">Aberto</h4>
                     <ul class="off-season-open">
-                        <li data-i18n="off_season.offseason_open_museums">Museus, Ciência Viva e o Centro Histórico, sem filas.</li>
+                        <li data-i18n="off_season.offseason_open_museums">Museus, Ciência Viva e o centro histórico, sem filas.</li>
                         <li data-i18n="off_season.offseason_open_birds">Observação de aves na Ria Formosa, incluindo flamingos.</li>
                         <li data-i18n="off_season.offseason_open_deserta">Ilha Deserta: o operador privado mantém ligações todo o ano.</li>
                     </ul>
@@ -128,10 +130,11 @@
         </section>
 
         <!-- Atividades -->
-        <section class="activities-container" id="activities">
+        <section class="activities-container no-number" id="activities" aria-labelledby="activities-title">
+            <h2 id="activities-title" class="sr-only" data-i18n="activities.list_title">Atividades</h2>
             <!-- Atividades de sol -->
             <div class="activity-card" id="atividade-visitar-as-praias-da-ria-formosa" data-favorite="event" data-categories="sol,familia" data-days="sabado,domingo">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.visitar_as_praias_da_ria_formosa">Visitar as Praias da Ria Formosa</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.visitar_as_praias_da_ria_formosa">Visitar as praias da Ria Formosa</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.apanhe_o_barco_no_cais_e_descubra_as_ilh">Apanhe o barco no cais e descubra as ilhas paradisíacas de Faro. Praia de Faro, Ilha Deserta ou Culatra são opções perfeitas para um dia de sol.</p>
                 <div class="activity-location">
                     <h4 data-i18n="oque_fazer_hoje.onde_ir">Onde ir</h4>
@@ -140,7 +143,7 @@
                 </div>
                 <div class="activity-transport">
                     <h4 data-i18n="oque_fazer_hoje.como_chegar">Como chegar</h4>
-                    <p><strong data-i18n="oque_fazer_hoje.barco">Barco:</strong> <span data-i18n="oque_fazer_hoje.how_boat_porta_nova">Carreiras regulares a partir do Cais da Porta Nova</span></p>
+                    <p><strong data-i18n="oque_fazer_hoje.barco">Barco:</strong> <span data-i18n="oque_fazer_hoje.how_boat_porta_nova">Carreiras regulares a partir do cais da Porta Nova</span></p>
                     <p><strong data-i18n="oque_fazer_hoje.autocarro">Autocarro:</strong> <span data-i18n="oque_fazer_hoje.how_bus_16">Linha 16 para Praia de Faro</span></p>
                     <p><a href="praias.html" data-i18n="beaches.more_link">Barcos, horários e como chegar às praias</a></p>
                     <p><strong data-i18n="oque_fazer_hoje.carro">Carro:</strong> <span data-i18n="oque_fazer_hoje.how_car_praia_faro">Estacionamento disponível na Praia de Faro</span></p>
@@ -152,7 +155,7 @@
             </div>
 
             <div class="activity-card" id="atividade-ciclovias-e-parques" data-favorite="event" data-categories="sol,familia" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.ciclovias_e_parques">Ciclovias e Parques</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.ciclovias_e_parques">Ciclovias e parques</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.explore_o_parque_ribeirinho_de_faro_de_b">Explore o Parque Ribeirinho de Faro de bicicleta ou a pé. Vista deslumbrante sobre a Ria Formosa e a marina.</p>
                 <div class="activity-location">
                     <h4 data-i18n="oque_fazer_hoje.onde_ir_1">Onde ir</h4>
@@ -190,7 +193,7 @@
             </div>
 
             <div class="activity-card" id="atividade-passeio-de-barco-pela-ria" data-favorite="event" data-categories="sol,familia" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.passeio_de_barco_pela_ria">Passeio de Barco pela Ria</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.passeio_de_barco_pela_ria">Passeio de barco pela Ria</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.tours_pela_ria_formosa_com_observao_da_f">Tours pela Ria Formosa com observação da fauna e flora. Passeios ao pôr do sol são especialmente bonitos.</p>
                 <div class="activity-location">
                     <h4 data-i18n="oque_fazer_hoje.onde_ir_3">Onde ir</h4>
@@ -209,7 +212,7 @@
             </div>
 
             <div class="activity-card" id="atividade-centro-historico" data-favorite="event" data-categories="sol,familia" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.centro_histrico">Centro Histórico</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.centro_histrico">Centro histórico</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.passeie_pelas_ruas_calcetadas_do_centro">Passeie pelas ruas calcetadas da Cidade Velha, entre pelo Arco da Vila e suba à torre da Sé para uma vista panorâmica sobre a Ria Formosa.</p>
                 <div class="activity-location">
                     <h4 data-i18n="oque_fazer_hoje.onde_ir_4">Onde ir</h4>
@@ -277,7 +280,7 @@
                 <div class="activity-transport">
                     <h4 data-i18n="oque_fazer_hoje.como_chegar_7">Como chegar</h4>
                     <p><strong data-i18n="oque_fazer_hoje.carro_3">Carro:</strong> <span data-i18n="oque_fazer_hoje.how_car_parking">Estacionamento disponível</span></p>
-                    <p><strong data-i18n="oque_fazer_hoje.autocarro_6">Autocarro:</strong> <span data-i18n="oque_fazer_hoje.how_bus_proximo_doca">Autocarros urbanos Próximo (centro / Doca)</span></p>
+                    <p><strong data-i18n="oque_fazer_hoje.autocarro_6">Autocarro:</strong> <span data-i18n="oque_fazer_hoje.how_bus_proximo_doca">Autocarros urbanos Próximo (centro / doca)</span></p>
                 </div>
                 <div class="activity-tags">
                     <span class="activity-tag chuva" data-i18n="oque_fazer_hoje.dia_de_chuva_2">Dia de chuva</span>
@@ -388,7 +391,7 @@
             </div>
 
             <div class="activity-card" id="atividade-parque-infantil" data-favorite="event" data-categories="familia,sol" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.parque_infantil">Parque Infantil</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.parque_infantil">Parque infantil</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.parques_infantis_bem_equipados_no_parque">Parques infantis bem equipados no Parque Ribeirinho e em vários jardins da cidade.</p>
                 <div class="activity-tags">
                     <span class="activity-tag familia" data-i18n="oque_fazer_hoje.famlia_10">Família</span>
@@ -397,7 +400,7 @@
             </div>
 
             <div class="activity-card" id="atividade-passear-pelo-porto" data-favorite="event" data-categories="familia" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.passear_pelo_porto">Passear pelo Porto</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.passear_pelo_porto">Passear pelo porto</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.caminhe_pela_zona_ribeirinha_aprecie_a_v">Caminhe pela zona ribeirinha, aprecie a vista para a Ria Formosa e pare para um gelado numa esplanada.</p>
                 <div class="activity-tags">
                     <span class="activity-tag familia" data-i18n="oque_fazer_hoje.famlia_11">Família</span>
@@ -406,7 +409,7 @@
 
             <!-- Atividades para estudantes -->
             <div class="activity-card" id="atividade-cafes-e-espacos-de-estudo" data-favorite="event" data-categories="estudantes" data-days="segunda,terca,quarta,quinta,sexta">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.cafs_e_espaos_de_estudo">Cafés e Espaços de Estudo</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.cafs_e_espaos_de_estudo">Cafés e espaços de estudo</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.cafs_com_wifi_e_ambiente_tranquilo_para">Cafés com Wi-Fi e ambiente tranquilo para estudar. Zona da Baixa e próximo à Universidade do Algarve.</p>
                 <div class="activity-tags">
                     <span class="activity-tag estudantes" data-i18n="oque_fazer_hoje.estudantes_2">Estudantes</span>
@@ -414,7 +417,7 @@
             </div>
 
             <div class="activity-card" id="atividade-vida-noturna" data-favorite="event" data-categories="estudantes" data-days="quinta,sexta,sabado">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.vida_noturna">Vida Noturna</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.vida_noturna">Vida noturna</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.bares_e_discotecas_na_zona_da_marina_e_c">Bares e discotecas na zona da Marina e Centro Histórico. Ambiente jovem e animado, especialmente ao fim de semana.</p>
                 <div class="activity-tags">
                     <span class="activity-tag estudantes" data-i18n="oque_fazer_hoje.estudantes_3">Estudantes</span>
@@ -422,7 +425,7 @@
             </div>
 
             <div class="activity-card" id="atividade-desporto-ao-ar-livre" data-favorite="event" data-categories="estudantes,sol" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.desporto_ao_ar_livre">Desporto ao Ar Livre</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.desporto_ao_ar_livre">Desporto ao ar livre</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.campos_de_futebol_basquetebol_e_instalae">Campos de futebol, basquetebol e instalações desportivas públicas. Zona desportiva de Montenegro e outros complexos.</p>
                 <div class="activity-tags">
                     <span class="activity-tag estudantes" data-i18n="oque_fazer_hoje.estudantes_4">Estudantes</span>
@@ -431,7 +434,7 @@
             </div>
 
             <div class="activity-card" id="atividade-restaurantes-economicos" data-favorite="event" data-categories="estudantes" data-days="segunda,terca,quarta,quinta,sexta,sabado,domingo">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.restaurantes_econmicos">Restaurantes Económicos</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.restaurantes_econmicos">Restaurantes económicos</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.restaurantes_com_menus_econmicos_para_es">Restaurantes com menus económicos para estudantes. Várias opções perto da Universidade e no centro da cidade.</p>
                 <div class="activity-tags">
                     <span class="activity-tag estudantes" data-i18n="oque_fazer_hoje.estudantes_5">Estudantes</span>
@@ -439,7 +442,7 @@
             </div>
 
             <div class="activity-card" id="atividade-espacos-de-gaming" data-favorite="event" data-categories="estudantes,chuva" data-days="todos">
-                <h3 class="activity-title" data-i18n="oque_fazer_hoje.espaos_de_gaming">Espaços de Gaming</h3>
+                <h3 class="activity-title" data-i18n="oque_fazer_hoje.espaos_de_gaming">Espaços de gaming</h3>
                 <p class="activity-description" data-i18n="oque_fazer_hoje.cafs_e_espaos_com_consolas_e_jogos_de_ta">Cafés e espaços com consolas e jogos de tabuleiro. Ambiente descontraído para conviver com amigos.</p>
                 <div class="activity-tags">
                     <span class="activity-tag estudantes" data-i18n="oque_fazer_hoje.estudantes_6">Estudantes</span>

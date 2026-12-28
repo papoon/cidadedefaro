@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.faq_title">Problemas Frequentes em Faro - FAQ e Soluções | Faro Formoso</title>
+    <title data-i18n="pages.faq_title">Problemas frequentes em Faro - FAQ e soluções | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Perguntas frequentes e soluções para problemas urbanos em Faro. Saiba como resolver questões comuns relacionadas com serviços municipais e vida na cidade." data-i18n="meta.problemas_frequentes.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/problemas-frequentes.html">
-    <meta property="og:title" content="Problemas Frequentes em Faro - FAQ e Soluções" data-i18n="meta.problemas_frequentes.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="Problemas frequentes em Faro - FAQ e soluções" data-i18n="meta.problemas_frequentes.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Perguntas frequentes e soluções para problemas urbanos em Faro." data-i18n="meta.problemas_frequentes.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Problemas Frequentes em Faro - FAQ e Soluções" data-i18n="meta.problemas_frequentes.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="Problemas frequentes em Faro - FAQ e soluções" data-i18n="meta.problemas_frequentes.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Perguntas frequentes e soluções para problemas urbanos em Faro." data-i18n="meta.problemas_frequentes.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -41,15 +41,15 @@
     <%- header %>
     
 
-    <main id="main-content" role="main">
+    <main id="main-content" role="main" data-page-toc>
         <section class="hero">
-            <h1 data-i18n="faq.hero_title">FAQ da Cidade - Perguntas Frequentes</h1>
+            <h1 data-i18n="faq.hero_title">FAQ da cidade - Perguntas frequentes</h1>
             <p data-i18n="faq.hero_description">Respostas rápidas para as perguntas mais comuns sobre serviços e problemas urbanos em Faro. Saiba onde tratar, onde reclamar e onde pedir ajuda.</p>
         </section>
 
         <!-- FAQ Rápido -->
-        <section class="problem-card">
-            <h3><span data-i18n="faq.quick_guide_title">Perguntas Frequentes - Guia Rápido</span></h3>
+        <section class="problem-card" id="guia-rapido">
+            <h2><span data-i18n="faq.quick_guide_title">Perguntas frequentes - Guia rápido</span></h2>
             
             <div class="problem-description">
                 <p><strong data-i18n="problemas_frequentes.encontre_rapidamente_a_resposta_que_proc">Encontre rapidamente a resposta que procura:</strong></p>
@@ -58,23 +58,23 @@
             <div class="info-box">
                 <p><strong data-i18n="problemas_frequentes.onde_tratar_documentos_e_servios_oficia">Onde tratar documentos e serviços oficiais?</strong></p>
                 <ul>
-                    <li><strong data-i18n="problemas_frequentes.carto_de_cidado">Cartão de Cidadão:</strong> <span data-i18n="faq.contact_citizen_card">Loja de Cidadão de Faro (Mercado Municipal, Largo Dr. Francisco Sá Carneiro, piso 1) | 300 003 990</span></li>
-                    <li><strong data-i18n="problemas_frequentes.carta_de_conduo">Carta de Condução:</strong> <span data-i18n="faq.contact_driving_licence">IMT – balcão na Loja de Cidadão; delegação na Rua Aboim Ascensão, 10/14 | 210 488 488</span></li>
-                    <li><strong data-i18n="problemas_frequentes.segurana_social">Segurança Social:</strong> <span data-i18n="faq.contact_social_security">Rua Pintor Carlos Porfírio, 35 e balcão na Loja de Cidadão | 300 502 502</span></li>
-                    <li><strong data-i18n="problemas_frequentes.finanas">Finanças:</strong> <span data-i18n="faq.contact_tax">Serviço de Finanças de Faro (Mercado Municipal, piso 1) | 289 895 100</span></li>
-                    <li><strong data-i18n="problemas_frequentes.servios_municipais">Serviços Municipais:</strong> <span data-i18n="faq.contact_council">Câmara Municipal de Faro | 289 870 870</span></li>
+                    <li><strong data-i18n="problemas_frequentes.carto_de_cidado">Cartão de Cidadão:</strong> <span data-i18n="faq.contact_citizen_card" data-i18n-html="true">Loja de Cidadão de Faro (Mercado Municipal, Largo Dr. Francisco Sá Carneiro, piso 1) | <a href="tel:300003990">300 003 990</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.carta_de_conduo">Carta de condução:</strong> <span data-i18n="faq.contact_driving_licence" data-i18n-html="true">IMT – balcão na Loja de Cidadão; delegação na Rua Aboim Ascensão, 10/14 | <a href="tel:210488488">210 488 488</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.segurana_social">Segurança Social:</strong> <span data-i18n="faq.contact_social_security" data-i18n-html="true">Rua Pintor Carlos Porfírio, 35 e balcão na Loja de Cidadão | <a href="tel:300502502">300 502 502</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.finanas">Finanças:</strong> <span data-i18n="faq.contact_tax" data-i18n-html="true">Serviço de Finanças de Faro (Mercado Municipal, piso 1) | <a href="tel:289895100">289 895 100</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.servios_municipais">Serviços municipais:</strong> <span data-i18n="faq.contact_council" data-i18n-html="true">Câmara Municipal de Faro | <a href="tel:289870870">289 870 870</a></span></li>
                 </ul>
             </div>
             
             <div class="info-box">
                 <p><strong data-i18n="problemas_frequentes.onde_reclamar_e_fazer_queixas">Onde reclamar e fazer queixas?</strong></p>
                 <ul>
-                    <li><strong data-i18n="problemas_frequentes.livro_de_reclamaes_online">Livro de Reclamações Online:</strong> <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.wwwlivroreclamacoespt">www.livroreclamacoes.pt</a> - <span data-i18n="faq.complaints_any_business">Para qualquer estabelecimento comercial</span></li>
-                    <li><strong data-i18n="problemas_frequentes.problemas_urbanos_buracos_lixo_iluminao">Problemas Urbanos (buracos, lixo, iluminação):</strong> <span data-i18n="faq.contact_urban_problems">Câmara Municipal | 289 870 870 | geral@cm-faro.pt · Iluminação pública: E-REDES 800 506 506</span></li>
-                    <li><strong data-i18n="problemas_frequentes.estacionamento_irregular">Estacionamento Irregular:</strong> <span data-i18n="faq.contact_parking">Polícia Municipal (via Câmara Municipal) | 289 870 870</span></li>
-                    <li><strong data-i18n="problemas_frequentes.barulho_e_perturbao_da_ordem_pblica">Barulho e Perturbação da Ordem Pública:</strong> <span data-i18n="faq.contact_noise">PSP | 289 078 100 ou 112</span></li>
-                    <li><strong data-i18n="problemas_frequentes.servios_de_gua_e_saneamento">Serviços de Água e Saneamento:</strong> <span data-i18n="faq.contact_water">FAGAR | 289 860 900 (dias úteis, 9h–18h) · falta de água ou rotura à noite e ao fim de semana: 962 800 111</span></li>
-                    <li><strong data-i18n="problemas_frequentes.eletricidade">Eletricidade:</strong> <span data-i18n="faq.contact_electricity">E-REDES (avarias) | 800 506 506</span></li>
+                    <li><strong data-i18n="problemas_frequentes.livro_de_reclamaes_online">Livro de Reclamações online:</strong> <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.wwwlivroreclamacoespt">www.livroreclamacoes.pt</a> - <span data-i18n="faq.complaints_any_business">Para qualquer estabelecimento comercial</span></li>
+                    <li><strong data-i18n="problemas_frequentes.problemas_urbanos_buracos_lixo_iluminao">Problemas urbanos (buracos, lixo, iluminação):</strong> <span data-i18n="faq.contact_urban_problems" data-i18n-html="true">Câmara Municipal | <a href="tel:289870870">289 870 870</a> | geral@cm-faro.pt · Iluminação pública: E-REDES <a href="tel:800506506">800 506 506</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.estacionamento_irregular">Estacionamento irregular:</strong> <span data-i18n="faq.contact_parking" data-i18n-html="true">Polícia Municipal (via Câmara Municipal) | <a href="tel:289870870">289 870 870</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.barulho_e_perturbao_da_ordem_pblica">Barulho e perturbação da ordem pública:</strong> <span data-i18n="faq.contact_noise" data-i18n-html="true">PSP | <a href="tel:289078100">289 078 100</a> ou <a href="tel:112">112</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.servios_de_gua_e_saneamento">Serviços de água e saneamento:</strong> <span data-i18n="faq.contact_water" data-i18n-html="true">FAGAR | <a href="tel:289860900">289 860 900</a> (dias úteis, 9h–18h) · falta de água ou rotura à noite e ao fim de semana: <a href="tel:962800111">962 800 111</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.eletricidade">Eletricidade:</strong> <span data-i18n="faq.contact_electricity" data-i18n-html="true">E-REDES (avarias) | <a href="tel:800506506">800 506 506</a></span></li>
                     <li><strong data-i18n="problemas_frequentes.gs">Gás:</strong> <span data-i18n="faq.contact_gas">Operador respetivo (consultar contrato)</span></li>
                 </ul>
             </div>
@@ -82,16 +82,16 @@
             <div class="info-box">
                 <p><strong data-i18n="problemas_frequentes.onde_pedir_ajuda_e_apoio">Onde pedir ajuda e apoio?</strong></p>
                 <ul>
-                    <li><strong data-i18n="problemas_frequentes.emergncias_sade_polcia_bombeiros">Emergências (Saúde, Polícia, Bombeiros):</strong> 112</li>
-                    <li><strong data-i18n="problemas_frequentes.sade_24_linha_de_aconselhamento">SNS 24 (Linha de Aconselhamento):</strong> 808 24 24 24</li>
+                    <li><strong data-i18n="problemas_frequentes.emergncias_sade_polcia_bombeiros">Emergências (saúde, polícia, bombeiros):</strong> <a href="tel:112" class="phone-link" translate="no">112</a></li>
+                    <li><strong data-i18n="problemas_frequentes.sade_24_linha_de_aconselhamento">SNS 24 (linha de aconselhamento):</strong> <a href="tel:808242424" class="phone-link" translate="no">808 24 24 24</a></li>
                     <li><strong data-i18n="problemas_frequentes.centro_de_sade_de_faro">Centro de Saúde de Faro:</strong> <span data-i18n="faq.contact_health_centre">contacte a sua USF (ver página Saúde)</span></li>
-                    <li><strong data-i18n="problemas_frequentes.hospital_de_faro">Hospital de Faro:</strong> 289 891 100</li>
-                    <li><strong data-i18n="problemas_frequentes.apoio_social_segurana_social">Apoio Social (Segurança Social):</strong> 300 502 502</li>
-                    <li><strong data-i18n="problemas_frequentes.linha_nacional_de_emergncia_social">Linha Nacional de Emergência Social:</strong> 144</li>
-                    <li><strong data-i18n="problemas_frequentes.linha_de_apoio_vtima">Linha de Apoio à Vítima:</strong> 116 006</li>
-                    <li><strong data-i18n="problemas_frequentes.sos_voz_amiga">SOS Voz Amiga:</strong> <span data-i18n="faq.contact_sos_voz_amiga">213 544 545 (apoio emocional)</span></li>
+                    <li><strong data-i18n="problemas_frequentes.hospital_de_faro">Hospital de Faro:</strong> <a href="tel:289891100" class="phone-link" translate="no">289 891 100</a></li>
+                    <li><strong data-i18n="problemas_frequentes.apoio_social_segurana_social">Apoio social (Segurança Social):</strong> <a href="tel:300502502" class="phone-link" translate="no">300 502 502</a></li>
+                    <li><strong data-i18n="problemas_frequentes.linha_nacional_de_emergncia_social">Linha Nacional de Emergência Social:</strong> <a href="tel:144" class="phone-link" translate="no">144</a></li>
+                    <li><strong data-i18n="problemas_frequentes.linha_de_apoio_vtima">Linha de Apoio à Vítima:</strong> <a href="tel:116006" class="phone-link" translate="no">116 006</a></li>
+                    <li><strong data-i18n="problemas_frequentes.sos_voz_amiga">SOS Voz Amiga:</strong> <span data-i18n="faq.contact_sos_voz_amiga" data-i18n-html="true"><a href="tel:213544545">213 544 545</a> (apoio emocional)</span></li>
                     <li><strong data-i18n="problemas_frequentes.cpcj_comisso_de_proteo_de_crianas_e_jov">CPCJ - Comissão de Proteção de Crianças e Jovens:</strong> <span data-i18n="faq.contacts_at">contactos em</span> <a href="https://www.cnpdpcj.gov.pt" target="_blank" rel="noopener noreferrer" translate="no">cnpdpcj.gov.pt</a></li>
-                    <li><strong data-i18n="problemas_frequentes.violncia_domstica">Violência Doméstica:</strong> 800 202 148</li>
+                    <li><strong data-i18n="problemas_frequentes.violncia_domstica">Violência doméstica:</strong> <a href="tel:800202148" class="phone-link" translate="no">800 202 148</a></li>
                 </ul>
             </div>
             
@@ -99,52 +99,52 @@
                 <p><strong data-i18n="problemas_frequentes.onde_obter_cuidados_de_sade">Onde obter cuidados de saúde?</strong></p>
                 <ul>
                     <li><strong data-i18n="problemas_frequentes.centro_de_sade_de_faro_1">Centro de Saúde de Faro:</strong> <span data-i18n="faq.contact_health_centre_appointments">Consultas programadas – contacte a sua USF (ver página Saúde)</span></li>
-                    <li><strong data-i18n="problemas_frequentes.hospital_de_faro_urgncias">Hospital de Faro - Urgências:</strong> <span data-i18n="faq.contact_hospital">Serviço de Urgência 24h | 289 891 100</span></li>
-                    <li><strong data-i18n="problemas_frequentes.farmcias_de_servio">Farmácias de Serviço:</strong> <span data-i18n="faq.check_at">Consultar em</span> <a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.farmaciaportugalpt">farmaciasdeservico.net (ou Linha 1400)</a></li>
-                    <li><strong data-i18n="problemas_frequentes.inem_emergncia_mdica">INEM - Emergência Médica:</strong> 112</li>
+                    <li><strong data-i18n="problemas_frequentes.hospital_de_faro_urgncias">Hospital de Faro - Urgências:</strong> <span data-i18n="faq.contact_hospital" data-i18n-html="true">Serviço de urgência 24h | <a href="tel:289891100">289 891 100</a></span></li>
+                    <li><strong data-i18n="problemas_frequentes.farmcias_de_servio">Farmácias de serviço:</strong> <span data-i18n="faq.check_at">Consultar em</span> <a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.farmaciaportugalpt">farmaciasdeservico.net (ou linha 1400)</a></li>
+                    <li><strong data-i18n="problemas_frequentes.inem_emergncia_mdica">INEM - Emergência médica:</strong> <a href="tel:112" class="phone-link" translate="no">112</a></li>
                 </ul>
             </div>
             
             <div class="info-box">
                 <p><strong data-i18n="problemas_frequentes.onde_obter_informaes_sobre_transportes">Onde obter informações sobre transportes?</strong></p>
                 <ul>
-                    <li><strong data-i18n="problemas_frequentes.transportes_urbanos_prximo">Transportes Urbanos (Próximo):</strong> 289 899 760</li>
-                    <li><strong data-i18n="problemas_frequentes.cp_comboios_de_portugal">CP - Comboios de Portugal:</strong> 210 900 032</li>
+                    <li><strong data-i18n="problemas_frequentes.transportes_urbanos_prximo">Transportes urbanos (Próximo):</strong> <a href="tel:289899760" class="phone-link" translate="no">289 899 760</a></li>
+                    <li><strong data-i18n="problemas_frequentes.cp_comboios_de_portugal">CP - Comboios de Portugal:</strong> <a href="tel:210900032" class="phone-link" translate="no">210 900 032</a></li>
                     <li><strong data-i18n="problemas_frequentes.rede_expressos">Rede Expressos:</strong> <a href="https://www.rede-expressos.pt/" target="_blank" rel="noopener noreferrer" translate="no">rede-expressos.pt</a></li>
-                    <li><strong data-i18n="problemas_frequentes.aeroporto_de_faro">Aeroporto de Faro:</strong> 289 800 800</li>
-                    <li><strong data-i18n="problemas_frequentes.txis_de_faro">Táxis de Faro:</strong> 289 895 795</li>
+                    <li><strong data-i18n="problemas_frequentes.aeroporto_de_faro">Aeroporto de Faro:</strong> <a href="tel:289800800" class="phone-link" translate="no">289 800 800</a></li>
+                    <li><strong data-i18n="problemas_frequentes.txis_de_faro">Táxis de Faro:</strong> <a href="tel:289895795" class="phone-link" translate="no">289 895 795</a></li>
                 </ul>
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.links_teis_para_servios_online">Links Úteis para Serviços Online</h4>
+                <h3 data-i18n="problemas_frequentes.links_teis_para_servios_online">Links úteis para serviços online</h3>
                 <ul>
                     <li><a href="https://www.cm-faro.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.cmara_municipal_de_faro_balco_virtual">Câmara Municipal de Faro - Balcão Virtual</a></li>
-                    <li><a href="https://eportugal.gov.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.eportugal_servios_pblicos_digitais">ePortugal - Serviços Públicos Digitais</a></li>
+                    <li><a href="https://eportugal.gov.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.eportugal_servios_pblicos_digitais">ePortugal - Serviços públicos digitais</a></li>
                     <li><a href="https://www.seg-social.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.segurana_social_direta">Segurança Social Direta</a></li>
                     <li><a href="https://www.portaldasfinancas.gov.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_das_finanas">Portal das Finanças</a></li>
                 </ul>
             </div>
         </section>
 
-    <h2 data-i18n="faq.urban_problems_title">Problemas Urbanos Específicos</h2>
+    <h2 data-i18n="faq.urban_problems_title">Problemas urbanos específicos</h2>
 
         <!-- Buracos nas Estradas -->
-        <section class="problem-card">
-            <h3 data-i18n="faq.potholes_title">Buracos nas Estradas</h3>
+        <section class="problem-card" id="buracos">
+            <h3 data-i18n="faq.potholes_title">Buracos nas estradas</h3>
             
             <div class="problem-description">
-                <p><strong data-i18n="problemas_frequentes.descrio_do_problema">Descrição do Problema:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.descrio_do_problema">Descrição do problema:</strong></p>
                 <p data-i18n="problemas_frequentes.buracos_e_irregularidades_no_pavimento_p">Buracos e irregularidades no pavimento podem causar acidentes e danos em veículos. É importante reportar estas situações para que sejam reparadas rapidamente.</p>
             </div>
             
             <div class="contact-box">
-                <h4 data-i18n="problemas_frequentes.entidade_responsvel">Entidade Responsável</h4>
+                <h4 data-i18n="problemas_frequentes.entidade_responsvel">Entidade responsável</h4>
                 <p><strong data-i18n="problemas_frequentes.cmara_municipal_de_faro_diviso_de_infra">Câmara Municipal de Faro - Divisão de Infraestruturas e Obras Municipais</strong></p>
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.telefone">Telefone:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_870">289 870 870</span>
+                    <a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>
                 </div>
                 
                 <div class="contact-item">
@@ -154,7 +154,7 @@
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.horrio">Horário:</strong>
-                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00">Segunda a Sexta, das 9h00 às 17h00</span>
+                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00">Segunda a sexta, das 9h00 às 17h00</span>
                 </div>
                 
                 <div class="contact-item">
@@ -164,7 +164,7 @@
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.links_teis">Links Úteis</h4>
+                <h4 data-i18n="problemas_frequentes.links_teis">Links úteis</h4>
                 <ul>
                     <li><a href="https://www.cm-faro.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_da_cmara_municipal_de_faro">Portal da Câmara Municipal de Faro</a></li>
                     <li><a href="https://eportugal.gov.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_do_cidado">ePortugal</a></li>
@@ -172,7 +172,7 @@
             </div>
             
             <div class="tips-box">
-                <h4 data-i18n="problemas_frequentes.como_reportar">Como Reportar</h4>
+                <h4 data-i18n="problemas_frequentes.como_reportar">Como reportar</h4>
                 <ul>
                     <li data-i18n="problemas_frequentes.indique_a_localizao_exata_rua_e_nmero_se">Indique a localização exata (rua e número, se possível)</li>
                     <li data-i18n="problemas_frequentes.tire_fotografias_do_buraco_para_anexar">Tire fotografias do buraco para anexar à reclamação</li>
@@ -183,30 +183,30 @@
         </section>
 
         <!-- Lixo Fora do Horário -->
-        <section class="problem-card">
-            <h3 data-i18n="faq.rubbish_title">Lixo Fora do Horário</h3>
+        <section class="problem-card" id="lixo">
+            <h3 data-i18n="faq.rubbish_title">Lixo fora do horário</h3>
             
             <div class="problem-description">
-                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_1">Descrição do Problema:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_1">Descrição do problema:</strong></p>
                 <p data-i18n="problemas_frequentes.lixo_depositado_fora_dos_horrios_de_reco">Lixo depositado fora dos horários de recolha pode causar mau cheiro, atrair animais e insetos, e prejudicar a higiene pública. É fundamental respeitar os horários de recolha.</p>
             </div>
             
             <div class="info-box">
-                <p><strong data-i18n="problemas_frequentes.horrios_de_recolha_em_faro">Horários de Recolha em Faro:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.horrios_de_recolha_em_faro">Horários de recolha em Faro:</strong></p>
                 <ul>
-                    <li><strong data-i18n="problemas_frequentes.lixo_domstico_contentores_pretos">Lixo Doméstico (Contentores Pretos):</strong> <span data-i18n="faq.rubbish_household">Recolha pela FAGAR – consulte os horários de deposição em fagar.pt</span></li>
-                    <li><strong data-i18n="problemas_frequentes.reciclagem_ecopontos">Reciclagem (Ecopontos):</strong> <span data-i18n="faq.rubbish_recycling">Disponível 24h, pode depositar a qualquer hora</span></li>
-                    <li><strong data-i18n="problemas_frequentes.monstros_objetos_volumosos">Monstros (Objetos Volumosos):</strong> <span data-i18n="faq.rubbish_bulky">Apenas com marcação prévia</span></li>
+                    <li><strong data-i18n="problemas_frequentes.lixo_domstico_contentores_pretos">Lixo doméstico (contentores pretos):</strong> <span data-i18n="faq.rubbish_household">Recolha pela FAGAR – consulte os horários de deposição em fagar.pt</span></li>
+                    <li><strong data-i18n="problemas_frequentes.reciclagem_ecopontos">Reciclagem (ecopontos):</strong> <span data-i18n="faq.rubbish_recycling">Disponível 24h, pode depositar a qualquer hora</span></li>
+                    <li><strong data-i18n="problemas_frequentes.monstros_objetos_volumosos">Monstros (objetos volumosos):</strong> <span data-i18n="faq.rubbish_bulky">Apenas com marcação prévia</span></li>
                 </ul>
             </div>
             
             <div class="contact-box">
-                <h4 data-i18n="problemas_frequentes.entidade_responsvel_1">Entidade Responsável</h4>
+                <h4 data-i18n="problemas_frequentes.entidade_responsvel_1">Entidade responsável</h4>
                 <p><strong data-i18n="problemas_frequentes.cmara_municipal_de_faro_diviso_de_ambie">FAGAR – Faro, Gestão de Águas e Resíduos, E.M.</strong></p>
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.telefone_1">Telefone:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_870_1">289 860 900</span>
+                    <a href="tel:289860900" class="phone-link" translate="no">289 860 900</a>
                 </div>
                 
                 <div class="contact-item">
@@ -216,20 +216,20 @@
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.horrio_1">Horário:</strong>
-                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00_1">Segunda a Sexta, das 9h00 às 18h00 (linha de informações 24h: 808 289 808)</span>
+                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00_1" data-i18n-html="true">Segunda a sexta, das 9h00 às 18h00 (linha de informações 24h: <a href="tel:808289808">808 289 808</a>)</span>
                 </div>
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.links_teis_1">Links Úteis</h4>
+                <h4 data-i18n="problemas_frequentes.links_teis_1">Links úteis</h4>
                 <ul>
                     <li><a href="https://www.cm-faro.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_da_cmara_municipal_de_faro_1">Portal da Câmara Municipal de Faro</a></li>
-                    <li><a href="ambiente.html" data-i18n="problemas_frequentes.pgina_de_ambiente_e_reciclagem">Página de Ambiente e Reciclagem</a></li>
+                    <li><a href="ambiente.html" data-i18n="problemas_frequentes.pgina_de_ambiente_e_reciclagem">Página de ambiente e reciclagem</a></li>
                 </ul>
             </div>
             
             <div class="tips-box">
-                <h4 data-i18n="problemas_frequentes.como_reportar_1">Como Reportar</h4>
+                <h4 data-i18n="problemas_frequentes.como_reportar_1">Como reportar</h4>
                 <ul>
                     <li data-i18n="problemas_frequentes.indique_o_local_exato_onde_o_lixo_foi_de">Indique o local exato onde o lixo foi depositado irregularmente</li>
                     <li data-i18n="problemas_frequentes.tire_fotografias_como_comprovativo">Tire fotografias como comprovativo</li>
@@ -240,21 +240,21 @@
         </section>
 
         <!-- Iluminação Pública -->
-        <section class="problem-card">
-            <h3 data-i18n="faq.street_lighting_title">Iluminação Pública</h3>
+        <section class="problem-card" id="iluminacao">
+            <h3 data-i18n="faq.street_lighting_title">Iluminação pública</h3>
             
             <div class="problem-description">
-                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_2">Descrição do Problema:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_2">Descrição do problema:</strong></p>
                 <p data-i18n="problemas_frequentes.falhas_na_iluminao_pblica_comprometem_a">Falhas na iluminação pública comprometem a segurança dos cidadãos e podem aumentar a criminalidade. Lâmpadas fundidas, postes danificados ou áreas escuras devem ser reportadas.</p>
             </div>
             
             <div class="contact-box">
-                <h4 data-i18n="problemas_frequentes.entidade_responsvel_2">Entidade Responsável</h4>
+                <h4 data-i18n="problemas_frequentes.entidade_responsvel_2">Entidade responsável</h4>
                 <p><strong data-i18n="problemas_frequentes.cmara_municipal_de_faro_diviso_de_infra_1">Câmara Municipal de Faro - Divisão de Infraestruturas e Obras Municipais</strong></p>
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.telefone_2">Telefone:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_870_2">289 870 870</span>
+                    <a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>
                 </div>
                 
                 <div class="contact-item">
@@ -264,17 +264,17 @@
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.linha_de_emergncia_avarias_graves">Avarias na iluminação pública (E-REDES, 24h, gratuita):</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_899">800 506 506</span>
+                    <a href="tel:800506506" class="phone-link" translate="no">800 506 506</a>
                 </div>
                 
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.horrio_2">Horário:</strong>
-                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00_linha_d">Câmara: Segunda a Sexta, 9h00-18h00 · E-REDES: 24 horas</span>
+                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_17h00_linha_d">Câmara: Segunda a sexta, 9h00-18h00 · E-REDES: 24 horas</span>
                 </div>
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.links_teis_2">Links Úteis</h4>
+                <h4 data-i18n="problemas_frequentes.links_teis_2">Links úteis</h4>
                 <ul>
                     <li><a href="https://www.cm-faro.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_da_cmara_municipal_de_faro_2">Portal da Câmara Municipal de Faro</a></li>
                     <li><a href="https://eportugal.gov.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_do_cidado_1">ePortugal</a></li>
@@ -282,7 +282,7 @@
             </div>
             
             <div class="tips-box">
-                <h4 data-i18n="problemas_frequentes.como_reportar_2">Como Reportar</h4>
+                <h4 data-i18n="problemas_frequentes.como_reportar_2">Como reportar</h4>
                 <ul>
                     <li data-i18n="problemas_frequentes.indique_a_rua_e_o_nmero_do_poste_se_visv">Indique a rua e o número do poste (se visível)</li>
                     <li data-i18n="problemas_frequentes.descreva_o_problema_lmpada_fundida_poste">Descreva o problema: lâmpada fundida, poste inclinado, fios expostos, etc.</li>
@@ -295,7 +295,7 @@
 
         <!-- Estacionamento -->
         <section class="problem-card" id="pragas" data-verified="2026-12-21">
-            <h3><span data-i18n="pests.title">Pragas e Maus Cheiros</span></h3>
+            <h3><span data-i18n="pests.title">Pragas e maus cheiros</span></h3>
 
             <div class="problem-description">
                 <p><span data-i18n="pests.desc">Ratos, baratas ou mosquitos na rua, ou cheiro a esgoto que sai das sarjetas e das caixas de saneamento.</span></p>
@@ -329,16 +329,16 @@
             <p class="data-sources"><span data-i18n="pests.verified">Informação verificada nos sites da Câmara de Faro e da FAGAR em 21 de dezembro de 2026.</span></p>
         </section>
 
-        <section class="problem-card">
+        <section class="problem-card" id="estacionamento">
             <h3 data-i18n="faq.parking_title">Estacionamento</h3>
             
             <div class="problem-description">
-                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_3">Descrição do Problema:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.descrio_do_problema_3">Descrição do problema:</strong></p>
                 <p data-i18n="problemas_frequentes.problemas_relacionados_com_estacionament">Problemas relacionados com estacionamento irregular, veículos abandonados, ocupação indevida de lugares reservados ou parquímetros avariados são situações comuns que podem ser reportadas.</p>
             </div>
             
             <div class="info-box">
-                <p><strong data-i18n="problemas_frequentes.situaes_irregulares_mais_comuns">Situações Irregulares Mais Comuns:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.situaes_irregulares_mais_comuns">Situações irregulares mais comuns:</strong></p>
                 <ul>
                     <li data-i18n="problemas_frequentes.estacionamento_em_lugar_de_deficiente_se">Estacionamento em lugar de deficiente sem dístico</li>
                     <li data-i18n="problemas_frequentes.estacionamento_em_passadeiras_ou_passeio">Estacionamento em passadeiras ou passeios</li>
@@ -349,24 +349,24 @@
             </div>
             
             <div class="contact-box">
-                <h4 data-i18n="problemas_frequentes.entidades_responsveis">Entidades Responsáveis</h4>
+                <h4 data-i18n="problemas_frequentes.entidades_responsveis">Entidades responsáveis</h4>
                 
                 <p><strong data-i18n="problemas_frequentes.polcia_municipal_de_faro_fiscalizao_e_mu">Polícia Municipal de Faro (sede na Praça da Liberdade) – contacto através da Câmara Municipal</strong></p>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.telefone_3">Telefone:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_880">289 870 870</span>
+                    <a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>
                 </div>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.horrio_3">Horário:</strong>
-                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_19h00">Segunda a Sexta, das 9h00 às 18h00 (fora de horas: PSP)</span>
+                    <span data-i18n="problemas_frequentes.segunda_a_sexta_das_9h00_s_19h00">Segunda a sexta, das 9h00 às 18h00 (fora de horas: PSP)</span>
                 </div>
                 
                 <br>
                 
-                <p><strong data-i18n="problemas_frequentes.cmara_municipal_de_faro_parqumetros_e_zo">Câmara Municipal de Faro (Parquímetros e Zonas de Estacionamento)</strong></p>
+                <p><strong data-i18n="problemas_frequentes.cmara_municipal_de_faro_parqumetros_e_zo">Câmara Municipal de Faro (parquímetros e zonas de estacionamento)</strong></p>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.telefone_4">Telefone:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_870_870_3">289 870 870</span>
+                    <a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>
                 </div>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.email_3">E-mail:</strong>
@@ -375,17 +375,17 @@
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.links_teis_3">Links Úteis</h4>
+                <h4 data-i18n="problemas_frequentes.links_teis_3">Links úteis</h4>
                 <ul>
                     <li><a href="https://www.cm-faro.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.portal_da_cmara_municipal_de_faro_3">Portal da Câmara Municipal de Faro</a></li>
                     <li><a href="https://www.gnr.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.gnr_guarda_nacional_republicana">GNR - Guarda Nacional Republicana</a></li>
                     <li><a href="https://www.psp.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.psp_polcia_de_segurana_pblica">PSP - Polícia de Segurança Pública</a></li>
-                    <li><a href="transportes.html" data-i18n="problemas_frequentes.pgina_de_transportes">Página de Transportes</a></li>
+                    <li><a href="transportes.html" data-i18n="problemas_frequentes.pgina_de_transportes">Página de transportes</a></li>
                 </ul>
             </div>
             
             <div class="tips-box">
-                <h4 data-i18n="problemas_frequentes.como_reportar_3">Como Reportar</h4>
+                <h4 data-i18n="problemas_frequentes.como_reportar_3">Como reportar</h4>
                 <ul>
                     <li data-i18n="problemas_frequentes.anote_a_matrcula_do_veculo_infrator_se_a">Anote a matrícula do veículo infrator (se aplicável)</li>
                     <li data-i18n="problemas_frequentes.tire_fotografias_que_mostrem_claramente">Tire fotografias que mostrem claramente a infração</li>
@@ -397,11 +397,11 @@
         </section>
 
         <!-- Informações Gerais -->
-        <section class="problem-card">
-            <h3 data-i18n="faq.general_info_title">Informações Gerais</h3>
+        <section class="problem-card" id="informacoes-gerais">
+            <h2 data-i18n="faq.general_info_title">Informações gerais</h2>
             
             <div class="info-box">
-                <p><strong data-i18n="problemas_frequentes.procedimento_geral_de_reclamao">Procedimento Geral de Reclamação:</strong></p>
+                <p><strong data-i18n="problemas_frequentes.procedimento_geral_de_reclamao">Procedimento geral de reclamação:</strong></p>
                 <ul>
                     <li data-i18n="problemas_frequentes.recolha_toda_a_informao_relevante_local">Recolha toda a informação relevante (local, data, fotografias)</li>
                     <li data-i18n="problemas_frequentes.contacte_a_entidade_responsvel_por_telef">Contacte a entidade responsável por telefone, e-mail ou presencialmente</li>
@@ -412,32 +412,32 @@
             </div>
             
             <div class="contact-box">
-                <h4 data-i18n="problemas_frequentes.contactos_de_emergncia">Contactos de Emergência</h4>
+                <h3 data-i18n="problemas_frequentes.contactos_de_emergncia">Contactos de emergência</h3>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.emergncias">Emergências:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.112">112</span>
+                    <a href="tel:112" class="phone-link" translate="no">112</a>
                 </div>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.psp_polcia">PSP – Comando Distrital de Faro:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_899_899">289 078 100</span>
+                    <a href="tel:289078100" class="phone-link" translate="no">289 078 100</a>
                 </div>
                 <div class="contact-item">
                     <strong data-i18n="problemas_frequentes.bombeiros_de_faro">Sapadores Bombeiros de Faro:</strong>
-                    <span class="phone-number" data-i18n="problemas_frequentes.289_803_550">289 888 000</span>
+                    <a href="tel:289888000" class="phone-link" translate="no">289 888 000</a>
                 </div>
             </div>
             
             <div class="useful-links">
-                <h4 data-i18n="problemas_frequentes.outros_links_teis">Outros Links Úteis</h4>
+                <h3 data-i18n="problemas_frequentes.outros_links_teis">Outros links úteis</h3>
                 <ul>
-                    <li><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.livro_de_reclamaes_online_1">Livro de Reclamações Online</a></li>
+                    <li><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.livro_de_reclamaes_online_1">Livro de Reclamações online</a></li>
                     <li><a href="https://www.provedor-jus.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.provedor_de_justia">Provedor de Justiça</a></li>
                     <li><a href="https://www.dgaj.mj.pt" target="_blank" rel="noopener noreferrer" data-i18n="problemas_frequentes.direogeral_da_administrao_da_justia">Direção-Geral da Administração da Justiça</a></li>
                 </ul>
             </div>
             
             <div class="tips-box">
-                <h4 data-i18n="problemas_frequentes.dicas_para_melhorar_a_cidade">Dicas para Melhorar a Cidade</h4>
+                <h3 data-i18n="problemas_frequentes.dicas_para_melhorar_a_cidade">Dicas para melhorar a cidade</h3>
                 <ul>
                     <li data-i18n="problemas_frequentes.seja_um_cidado_ativo_reporte_problemas">Seja um cidadão ativo - reporte problemas quando os identificar</li>
                     <li data-i18n="problemas_frequentes.mantenha_sempre_um_tom_educado_e_constru">Mantenha sempre um tom educado e construtivo nas reclamações</li>
@@ -452,5 +452,6 @@
     <%- footer %>
 
     <%- scriptsCommon %>
+    <script type="module" src="src/ui/page-toc.js"></script>
 </body>
 </html>

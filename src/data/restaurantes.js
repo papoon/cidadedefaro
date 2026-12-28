@@ -1,6 +1,26 @@
 // restaurantes.js - Sistema de listagem e filtros de restaurantes
 import { siteUrl } from '../utils/site-root.js';
 import { followHash } from '../utils/hash-target.js';
+import { phoneLink } from '../utils/phone-link.js';
+import { isHttpUrl } from '../utils/sanitize.js';
+import { detailList, labelled, metaLine, showActiveFilters, translateValue } from '../utils/listing-card.js';
+
+// Valores dos dados → chave de tradução do filtro com o mesmo valor (restaurantes.html)
+const VALUE_KEYS = {
+    'Café': 'restaurantes.caf',
+    'Pastelaria': 'restaurantes.pastelaria',
+    'Restaurante': 'restaurantes.restaurante',
+    'Tradicional': 'restaurantes.tradicional',
+    'Vegetariano': 'restaurantes.vegetariano',
+    'Take-away': 'restaurantes.takeaway',
+    'Marisqueira': 'restaurantes.marisqueira',
+    'Fast-food': 'restaurantes.fastfood',
+    'Internacional': 'restaurantes.internacional',
+    'Centro': 'restaurantes.centro',
+    'Cidade Velha': 'restaurantes.cidade_velha',
+    'Universidade': 'restaurantes.universidade',
+    'Praia': 'restaurantes.praia'
+};
 
 /**
  * Classe para gerir restaurantes
@@ -136,20 +156,12 @@ function h(tag, className, text) {
 }
 
 function safeHref(url) {
-    const u = String(url || '');
-    return /^https?:\/\//i.test(u) ? u : null;
+    return isHttpUrl(url) ? String(url).trim() : null;
 }
 
 // Texto traduzido, com o português como reserva enquanto o JSON do idioma não chega
 function t(key, fallback) {
     return window.i18n?.t(key) || fallback;
-}
-
-function infoRow(label, value, valueClass) {
-    if (value === undefined || value === null || value === '') return null;
-    const row = h('div', 'info-row');
-    row.append(h('span', 'info-label', label), h('span', 'info-value' + (valueClass ? ' ' + valueClass : ''), value));
-    return row;
 }
 
 function renderEmpty(container, title, text) {
@@ -177,32 +189,26 @@ function renderRestaurantes(restaurantes, container) {
         card.id = rest.id;
         card.dataset.id = rest.id;
 
+        // Ficha curta: meta numa linha, nome, descrição e só os pormenores que servem para lá ir
         const header = h('div', 'restaurante-header');
-        header.appendChild(h('span', 'restaurante-tipo', rest.tipo));
+        header.appendChild(metaLine('listing-meta', [
+            translateValue(t, VALUE_KEYS, rest.tipo),
+            translateValue(t, VALUE_KEYS, rest.categoria),
+            translateValue(t, VALUE_KEYS, rest.zona),
+            rest.preco && labelled(t('restaurants.card_price', 'Preço'), rest.preco)
+        ]));
         if (rest.destaque) header.appendChild(h('span', 'destaque-badge', rest.destaque));
         card.appendChild(header);
 
         card.appendChild(h('h3', 'restaurante-nome', rest.nome));
+        if (rest.descricao) card.appendChild(h('p', 'listing-description', rest.descricao));
 
-        const info = h('div', 'restaurante-info');
-        [
-            infoRow(t('restaurants.card_address', 'Morada'), rest.morada),
-            infoRow(t('restaurants.card_category', 'Categoria'), rest.categoria),
-            infoRow(t('restaurants.card_zone', 'Zona'), rest.zona),
-            infoRow(t('restaurants.card_hours', 'Horário'), rest.horario),
-            infoRow(t('restaurants.card_price', 'Preço'), rest.preco, 'preco'),
-            infoRow(t('restaurants.card_phone', 'Telefone'), rest.telefone),
-            // Sem telefone fixo publicado: remeter para a ficha/site do estabelecimento (não publicamos telemóveis)
-            rest.telefone ? null : infoRow(t('listings.contact_label', 'Contacto'),
-                t('listings.contact_see_listing', 'Consulte a ficha no mapa ou o site do estabelecimento'))
-        ].forEach(row => row && info.appendChild(row));
-        card.appendChild(info);
-
-        if (rest.descricao) {
-            const desc = h('div', 'restaurante-descricao');
-            desc.appendChild(h('p', '', rest.descricao));
-            card.appendChild(desc);
-        }
+        const details = detailList('listing-details', [
+            { icon: 'i-pin', label: t('restaurants.card_address', 'Morada'), value: rest.morada },
+            { icon: 'i-clock', label: t('restaurants.card_hours', 'Horário'), value: rest.horario },
+            { icon: 'i-phone', label: t('restaurants.card_phone', 'Telefone'), value: rest.telefone && phoneLink(rest.telefone) }
+        ]);
+        if (details) card.appendChild(details);
 
         const maps = safeHref(rest.mapsLink);
         if (maps) {
@@ -229,7 +235,7 @@ function renderRestaurantes(restaurantes, container) {
 function updateResultsCount(count, total) {
     const counter = document.getElementById('results-count');
     if (counter) {
-        counter.textContent = t('restaurants.results_count_n', 'Mostrando {count} de {total} estabelecimentos')
+        counter.textContent = t('restaurants.results_count_n', 'A mostrar {count} de {total} estabelecimentos')
             .replace('{count}', count).replace('{total}', total);
     }
 }
@@ -276,6 +282,7 @@ async function initializeRestaurantesPage() {
         const results = restaurantesManager.filterRestaurantes();
         renderRestaurantes(results, container);
         updateResultsCount(results.length, restaurantesManager.restaurantes.length);
+        showActiveFilters(t, document.querySelectorAll('.filter-checkbox input[type="checkbox"]'));
     });
 
     // Event listener para pesquisa
@@ -286,7 +293,7 @@ async function initializeRestaurantesPage() {
             const query = this.value.trim();
             
             if (clearSearchBtn) {
-                clearSearchBtn.style.display = query ? 'block' : 'none';
+                clearSearchBtn.hidden = !query;
             }
 
             searchTimeout = setTimeout(() => {
@@ -303,7 +310,7 @@ async function initializeRestaurantesPage() {
         clearSearchBtn.addEventListener('click', function() {
             if (searchInput) {
                 searchInput.value = '';
-                this.style.display = 'none';
+                this.hidden = true;
                 restaurantesManager.setSearchTerm('');
                 const results = restaurantesManager.filterRestaurantes();
                 renderRestaurantes(results, container);
@@ -319,6 +326,7 @@ async function initializeRestaurantesPage() {
         checkbox.addEventListener('change', function() {
             const filterType = this.getAttribute('data-filter-type');
             const filterValue = this.value;
+            showActiveFilters(t, filterCheckboxes);
             
             restaurantesManager.toggleFilter(filterType, filterValue);
             const results = restaurantesManager.filterRestaurantes();
@@ -332,13 +340,14 @@ async function initializeRestaurantesPage() {
         clearFiltersBtn.addEventListener('click', function() {
             // Desmarcar todos os checkboxes
             filterCheckboxes.forEach(cb => cb.checked = false);
+            showActiveFilters(t, filterCheckboxes);
             
             // Limpar campo de pesquisa
             if (searchInput) {
                 searchInput.value = '';
             }
             if (clearSearchBtn) {
-                clearSearchBtn.style.display = 'none';
+                clearSearchBtn.hidden = true;
             }
             
             // Resetar filtros

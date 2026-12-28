@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { badPhoneLinks, checkVerifiedDates, translationHtmlProblems, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from '../scripts/check-content.mjs'
+import { badPhoneLinks, phonesWithoutLink, translatedContent, checkVerifiedDates, translationHtmlProblems, translationValueProblems, inlineScriptProblems, inlineHandlerProblems } from '../scripts/check-content.mjs'
 
 describe('badPhoneLinks', () => {
   it.each(['tel:112', 'tel:1400', 'tel:116111', 'tel:289870870', 'tel:+351289870870', 'tel:+442071234567',
@@ -26,6 +26,70 @@ describe('badPhoneLinks', () => {
   it('em JavaScript ignora números montados em execução, mas não os escritos', () => {
     expect(badPhoneLinks("a.href = `tel:${n}`; b = 'tel:' + n", { js: true })).toEqual([])
     expect(badPhoneLinks("a.href = 'tel:289 870 870'", { js: true })).toEqual(['tel:289 870 870'])
+  })
+})
+
+describe('phonesWithoutLink (no telemóvel, tocar no número liga)', () => {
+  const numbers = (html) => phonesWithoutLink(html).map((p) => p.number)
+
+  it.each([
+    '<p>Ligue 289 870 870</p>',
+    '<li>SNS 24: 808 24 24 24</li>',
+    '<span>+351 289 870 870</span>',
+    '<p>Tel. 289.870.870</p>',
+    '<p>289&nbsp;870&nbsp;870</p>',
+    'Câmara | 289 870 870',
+    '<p>FAGAR · <strong>289 860 900</strong></p>',
+    '<a href="https://www.fagar.pt">289 860 900</a>'
+  ])('apanha %s', (html) => {
+    expect(phonesWithoutLink(html)).toHaveLength(1)
+  })
+
+  it.each([
+    '<a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>',
+    "<a class='phone-link' href='tel:808242424'><span>SNS 24</span> <span class=\"num\">808 24 24 24</span></a>",
+    'Ligue <a href="tel:112">112</a> ou 112',
+    '<p>Código postal 8000-241 Faro, NIF 1 234 567 89</p>',
+    '<p>1 234 567 €, 0,289870870, 2026-12-21</p>',
+    '<!-- 289 870 870 --><script>const n = "289 870 870"</script><style>/* 289 870 870 */</style>',
+    '<meta name="description" content="Ligue 289 870 870">'
+  ])('não apanha %s', (html) => {
+    expect(phonesWithoutLink(html)).toEqual([])
+  })
+
+  it('o texto depois de um link tel: volta a contar', () => {
+    expect(numbers('<a href="tel:289870870">289 870 870</a> ou 289 870 871')).toEqual(['289 870 871'])
+  })
+
+  it('dá o número como está escrito e a linha', () => {
+    expect(phonesWithoutLink('<ul>\n<li>a</li>\n<li>Táxis: 289&nbsp;895 795</li>\n</ul>')).toEqual([{ number: '289 895 795', line: 3 }])
+  })
+
+  it('um "<" que não abre uma etiqueta não esconde o resto do texto', () => {
+    expect(numbers('<p>a < b, ligue 289 870 870</p>')).toEqual(['289 870 870'])
+    expect(numbers('<p>a <b, ligue 289 870 870</p>')).toEqual(['289 870 870'])
+  })
+})
+
+describe('translatedContent (traduções que entram como conteúdo)', () => {
+  it('ignora atributos traduzidos e diz se o elemento está num link tel:', () => {
+    const html = [
+      '<meta name="description" content="x" data-i18n="meta.x" data-i18n-attr="content">',
+      '<p data-i18n="a.p">x</p>',
+      '<span data-i18n="a.span">x</span>',
+      '<span data-i18n="a.html" data-i18n-html="true">x</span>',
+      '<a href="tel:112" data-i18n="a.call">Ligar</a>',
+      '<a href="tel:1400"><span data-i18n="a.inside">Linha 1400</span></a>',
+      '<a href="https://x.pt"><span data-i18n="a.web">x</span></a>'
+    ].join('\n')
+    expect(translatedContent(html)).toEqual([
+      { key: 'a.p', markup: true, inTelLink: false, line: 2 },
+      { key: 'a.span', markup: false, inTelLink: false, line: 3 },
+      { key: 'a.html', markup: true, inTelLink: false, line: 4 },
+      { key: 'a.call', markup: true, inTelLink: true, line: 5 },
+      { key: 'a.inside', markup: false, inTelLink: true, line: 6 },
+      { key: 'a.web', markup: false, inTelLink: false, line: 7 }
+    ])
   })
 })
 
@@ -57,7 +121,9 @@ describe('translationHtmlProblems (as traduções entram com innerHTML)', () => 
     '<strong>Importante:</strong> ligue <em>já</em>',
     'Escreva para <a href="mailto:info@faroformoso.pt">info@faroformoso.pt</a>',
     'Ver <a href="https://www.cnpd.pt" target="_blank" rel="noopener noreferrer">CNPD</a>',
-    'Leia a <a href="politica-privacidade.html#direitos">política</a>'
+    'Leia a <a href="politica-privacidade.html#direitos">política</a>',
+    'SNS 24 (<a href="tel:808242424">808 24 24 24</a>) ou <a href="tel:112">112</a>',
+    'Ligue <a href="tel:+351289870870">+351 289 870 870</a>'
   ])('aceita %s', (text) => {
     expect(translationHtmlProblems(text)).toEqual([])
   })
@@ -73,6 +139,10 @@ describe('translationHtmlProblems (as traduções entram com innerHTML)', () => 
     ['<a href="//faroformoso.example/">x</a>', /href .* não permitido/],
     ['<a href="http://exemplo.pt">x</a>', /href .* não permitido/],
     ['<a href="mailto:a@b.pt?bcc=c@d.pt">x</a>', /href .* não permitido/],
+    ['<a href="tel:289 870 870">x</a>', /href .* não permitido/],
+    ['<a href="tel:28987087">x</a>', /href .* não permitido/],
+    ['<a href="TEL:112">x</a>', /href .* não permitido/],
+    ['<a href="tel:112" class="phone-link">112</a>', /"class" não permitido/],
     ['<a href="x.html" target="_top">x</a>', /target "_top" não permitido/],
     ['<a href="x.html" rel="opener">x</a>', /rel "opener" não permitido/],
     ['a <!-- comentário --> b', /marcação inválida/]

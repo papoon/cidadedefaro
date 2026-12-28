@@ -19,7 +19,7 @@
     position: absolute;
     top: -100px;
     left: var(--space-4);
-    z-index: 10000;
+    z-index: var(--z-skip-link);
     padding: var(--space-3) var(--space-5);
     background: var(--ink);
     color: var(--paper);
@@ -37,9 +37,9 @@
     position: fixed;
     top: var(--space-4);
     right: var(--space-4);
-    z-index: 9999;
+    z-index: var(--z-menu);
 }
-.accessibility-toolbar.in-masthead { position: relative; top: auto; right: auto; z-index: 60; }
+.accessibility-toolbar.in-masthead { position: relative; top: auto; right: auto; z-index: var(--z-popover); }
 
 .accessibility-toggle {
     display: inline-flex;
@@ -127,7 +127,7 @@
 /* --------------------------------------------------------------------------
    High contrast — pure black/white/yellow, overrides the tokens
    -------------------------------------------------------------------------- */
-body.high-contrast {
+html.high-contrast {
     --paper: #000000;
     --paper-2: #000000;
     --surface: #000000;
@@ -152,18 +152,18 @@ body.high-contrast {
     --shadow-lg: none;
     color-scheme: dark;
 }
-body.high-contrast a { text-decoration: underline; }
-body.high-contrast :is(.callout, .info-box, .highlight-box, .tips-box, .warning-box, .contact-box, .schedule-box, .safe-routes-box, .transparency-notice, .voluntary-support, .disclaimer, .license-box, .useful-links, .premium-notice, .simulator-container, .simulator-box) {
+html.high-contrast a { text-decoration: underline; }
+html.high-contrast :is(.callout, .info-box, .highlight-box, .tips-box, .warning-box, .contact-box, .schedule-box, .safe-routes-box, .transparency-notice, .voluntary-support, .disclaimer, .license-box, .useful-links, .premium-notice, .simulator-container, .simulator-box) {
     border: 2px solid #ffffff;
 }
-body.high-contrast .colophon { background: #000; border-top: 2px solid #fff; color: #fff; }
-body.high-contrast .btn-call-large,
-body.high-contrast .btn-primary,
-body.high-contrast .download-button,
-body.high-contrast .calculate-btn { background: #ffff00; border-color: #ffff00; color: #000; }
-body.high-contrast .favorites-count { background: #ffff00; color: #000; }
-body.high-contrast .masthead-tools .icon,
-body.high-contrast .tool-btn { color: #fff; }
+html.high-contrast .colophon { background: #000; border-top: 2px solid #fff; color: #fff; }
+html.high-contrast .btn-call-large,
+html.high-contrast .btn-primary,
+html.high-contrast .download-button,
+html.high-contrast .calculate-btn { background: #ffff00; border-color: #ffff00; color: #000; }
+html.high-contrast .favorites-count { background: #ffff00; color: #000; }
+html.high-contrast .masthead-tools .icon,
+html.high-contrast .tool-btn { color: #fff; }
 
 /* Keyboard users (body.keyboard-navigation is set on Tab) */
 body.keyboard-navigation :is(a, button, input, select, textarea, [tabindex], [role="button"]):focus {

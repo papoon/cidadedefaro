@@ -17,7 +17,7 @@
     .favorites-count,
     #alerts-container,
     .donation-container,
-    .pwa-install-modal,
+    .pwa-install-bar,
     #accessibility-panel,
     #voice-nav-toggle,
     .scroll-to-top,
@@ -110,7 +110,9 @@
 
     /* Interactive-only sections that provide nothing useful on paper */
     #mapa-section .filtro-checkbox,
-    #servicos-controls {
+    #servicos-controls,
+    #mapa-pesquisa,
+    .page-toc {
         display: none !important;
     }
 }

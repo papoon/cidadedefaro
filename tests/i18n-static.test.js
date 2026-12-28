@@ -15,7 +15,7 @@ describe('i18n (página EN estática)', () => {
     localStorage.clear()
     const fetchMock = vi.fn(async (url) => {
       fetchedUrls.push(String(url))
-      const code = String(url).match(/lang\/(\w+)\.json/)[1]
+      const code = String(url).match(/lang\/(\w+)(?:\.runtime)?\.json/)[1]
       return { ok: true, json: async () => lang(code) }
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -29,9 +29,9 @@ describe('i18n (página EN estática)', () => {
     await loaded
   })
 
-  it('usa a língua da página e carrega o JSON a partir da raiz', () => {
+  it('usa a língua da página e carrega o dicionário reduzido a partir da raiz', () => {
     expect(window.i18n.getCurrentLanguage()).toBe('en')
-    expect(fetchedUrls[0]).toMatch(/^http:\/\/[^/]+\/assets\/lang\/en\.json$/)
+    expect(fetchedUrls[0]).toMatch(/^http:\/\/[^/]+\/assets\/lang\/en\.runtime\.json$/)
     expect(document.getElementById('t').textContent).toBe(lang('en').nav.home)
   })
 

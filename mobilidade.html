@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.mobility_title">Mobilidade em Faro - Tempos de Deslocação e Estacionamento | Faro Formoso</title>
+    <title data-i18n="pages.mobility_title">Mobilidade em Faro - Tempos de deslocação e estacionamento | Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Mobilidade em Faro: simulador de tempos de deslocação a pé, de bicicleta e de carro, e informação sobre estacionamento na cidade." data-i18n="meta.mobilidade.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/mobilidade.html">
-    <meta property="og:title" content="Mobilidade em Faro - Tempos de Deslocação e Estacionamento" data-i18n="meta.mobilidade.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="Mobilidade em Faro - Tempos de deslocação e estacionamento" data-i18n="meta.mobilidade.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Mobilidade em Faro: simulador de tempos de deslocação e informação sobre estacionamento na cidade." data-i18n="meta.mobilidade.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Mobilidade em Faro - Tempos de Deslocação e Estacionamento" data-i18n="meta.mobilidade.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="Mobilidade em Faro - Tempos de deslocação e estacionamento" data-i18n="meta.mobilidade.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Mobilidade em Faro: simulador de tempos de deslocação e informação sobre estacionamento na cidade." data-i18n="meta.mobilidade.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -43,21 +43,21 @@
 
     <main id="main-content" role="main">
         <section class="hero">
-            <h1 data-i18n="mobility.hero_title">Mobilidade & Cidade</h1>
+            <h1 data-i18n="mobility.hero_title">Mobilidade & cidade</h1>
             <p data-i18n="mobility.hero_description">Descubra quanto tempo demora entre pontos da cidade e encontre as melhores zonas de estacionamento em Faro.</p>
         </section>
 
         <!-- Simulador de Tempo -->
         <section class="simulator-container">
-            <h3 data-i18n="mobility.travel_time_title">Quanto tempo demoro até...</h3>
+            <h2 data-i18n="mobility.travel_time_title">Quanto tempo demoro até...</h2>
             
             <div class="location-selector">
                 <div class="location-group">
                     <label for="origem" data-i18n="mobilidade.de_onde">De onde:</label>
                     <select id="origem">
                         <option value="" data-i18n="mobility.select_origin">Selecione o ponto de partida</option>
-                        <option value="centro" data-i18n="mobility.place_centro">Centro Histórico (Arco da Vila)</option>
-                        <option value="estacao" data-i18n="mobility.place_estacao">Estação de Comboios</option>
+                        <option value="centro" data-i18n="mobility.place_centro">Centro histórico (Arco da Vila)</option>
+                        <option value="estacao" data-i18n="mobility.place_estacao">Estação de comboios</option>
                         <option value="forum" data-i18n="mobility.place_forum">Fórum Algarve</option>
                         <option value="aeroporto" data-i18n="mobility.place_aeroporto">Aeroporto de Faro</option>
                         <option value="hospital" data-i18n="mobility.place_hospital">Hospital de Faro</option>
@@ -72,8 +72,8 @@
                     <label for="destino" data-i18n="mobilidade.para_onde">Para onde:</label>
                     <select id="destino">
                         <option value="" data-i18n="mobility.select_destination">Selecione o destino</option>
-                        <option value="centro" data-i18n="mobility.place_centro">Centro Histórico (Arco da Vila)</option>
-                        <option value="estacao" data-i18n="mobility.place_estacao">Estação de Comboios</option>
+                        <option value="centro" data-i18n="mobility.place_centro">Centro histórico (Arco da Vila)</option>
+                        <option value="estacao" data-i18n="mobility.place_estacao">Estação de comboios</option>
                         <option value="forum" data-i18n="mobility.place_forum">Fórum Algarve</option>
                         <option value="aeroporto" data-i18n="mobility.place_aeroporto">Aeroporto de Faro</option>
                         <option value="hospital" data-i18n="mobility.place_hospital">Hospital de Faro</option>
@@ -84,12 +84,12 @@
                     </select>
                 </div>
 
-                <button class="calculate-btn" id="btn-calcular" data-i18n="mobilidade.calcular_tempo_de_viagem">Calcular Tempo de Viagem</button>
+                <button class="calculate-btn" id="btn-calcular" data-i18n="mobilidade.calcular_tempo_de_viagem">Calcular tempo de viagem</button>
             </div>
 
             <div id="results" class="results-container">
                 <div class="result-card">
-                    <h4 data-i18n="mobilidade.a_p">A pé</h4>
+                    <h3 data-i18n="mobilidade.a_p">A pé</h3>
                     <div class="result-info">
                         <div class="result-item">
                             <div class="result-label" data-i18n="mobility.estimated_time">Tempo estimado</div>
@@ -103,7 +103,7 @@
                 </div>
 
                 <div class="result-card">
-                    <h4 data-i18n="mobilidade.de_bicicleta">De bicicleta</h4>
+                    <h3 data-i18n="mobilidade.de_bicicleta">De bicicleta</h3>
                     <div class="result-info">
                         <div class="result-item">
                             <div class="result-label" data-i18n="mobility.estimated_time">Tempo estimado</div>
@@ -122,12 +122,12 @@
 
         <!-- Zonas de Estacionamento -->
         <section class="parking-section">
-            <h3 data-i18n="mobility.parking_title">Zonas de Estacionamento</h3>
+            <h2 data-i18n="mobility.parking_title">Zonas de estacionamento</h2>
 
             <div class="parking-grid">
                 <!-- Zonas Pagas -->
                 <div class="parking-zone paid">
-                    <h4 data-i18n="mobilidade.zonas_pagas">Zonas Pagas</h4>
+                    <h3 data-i18n="mobilidade.zonas_pagas">Zonas pagas</h3>
                     <ul>
                         <li data-i18n="mobility.paid_zone_center">Centro da cidade e Baixa: estacionamento tarifado com parquímetro</li>
                         <li data-i18n="mobility.paid_zone_operator">Gestão pela empresa municipal Ambifaro (atendimento na Loja de Cidadão)</li>
@@ -137,7 +137,7 @@
 
                 <!-- Zonas Gratuitas -->
                 <div class="parking-zone free">
-                    <h4 data-i18n="mobilidade.zonas_gratuitas">Zonas Gratuitas</h4>
+                    <h3 data-i18n="mobilidade.zonas_gratuitas">Zonas gratuitas</h3>
                     <ul>
                         <li data-i18n="mobilidade.ruas_residenciais_fora_do_centro">Ruas residenciais fora do centro</li>
                         <li data-i18n="mobility.free_zone_signs">Fora das zonas tarifadas, respeite sempre a sinalização (cargas e descargas, residentes, mobilidade reduzida)</li>
@@ -146,12 +146,12 @@
 
                 <!-- Parques Públicos -->
                 <div class="parking-zone">
-                    <h4 data-i18n="mobilidade.parques_pblicos">Parques de Estacionamento</h4>
+                    <h3 data-i18n="mobilidade.parques_pblicos">Parques de estacionamento</h3>
                     <ul>
-                        <li data-i18n="mobilidade.parque_de_estacionamento_da_cmara_munici">Parque de Estacionamento da Câmara Municipal</li>
+                        <li data-i18n="mobilidade.parque_de_estacionamento_da_cmara_munici">Parque de estacionamento da Câmara Municipal</li>
                         <li data-i18n="mobilidade.parque_forum_algarve_pago">Parque do Fórum Algarve</li>
                         <li data-i18n="mobilidade.parque_do_hospital_de_faro">Parque do Hospital de Faro</li>
-                        <li data-i18n="mobilidade.parque_da_estao_de_comboios">Parque da Estação de Comboios</li>
+                        <li data-i18n="mobilidade.parque_da_estao_de_comboios">Parque da estação de comboios</li>
                         <li data-i18n="mobilidade.parque_do_mercado_municipal">Parque do Mercado Municipal</li>
                         <li data-i18n="mobilidade.parque_da_marina_de_faro">Parque da Marina de Faro</li>
                     </ul>
@@ -160,15 +160,15 @@
 
             <!-- Horários e Preços -->
             <div class="info-box info-box--warning">
-                <h4 data-i18n="mobilidade.horrios_de_pagamento">Horários e Pagamento</h4>
+                <h3 data-i18n="mobilidade.horrios_de_pagamento">Horários e pagamento</h3>
                 <p data-i18n="mobility.parking_hours_info">Os dias, horários e preços de cada zona estão indicados nos parquímetros e na sinalização local.</p>
                 <p><strong data-i18n="mobilidade.pagamento">Pagamento:</strong> <span data-i18n="mobility.parking_payment">Parquímetros ou pagamento por telemóvel nas zonas abrangidas.</span></p>
-                <p><strong data-i18n="mobilidade.nota">Nota:</strong> <span data-i18n="mobility.parking_note_text">Para dúvidas, avenças de residente ou reclamações, contacte a Ambifaro ou a Câmara Municipal de Faro (289 870 870).</span></p>
+                <p><strong data-i18n="mobilidade.nota">Nota:</strong> <span data-i18n="mobility.parking_note_text" data-i18n-html="true">Para dúvidas, avenças de residente ou reclamações, contacte a Ambifaro ou a Câmara Municipal de Faro (<a href="tel:289870870">289 870 870</a>).</span></p>
             </div>
 
             <!-- Dicas de Estacionamento -->
             <div class="tips-box tips-box--success">
-                <h4 data-i18n="mobilidade.dicas_de_estacionamento">Dicas de Estacionamento</h4>
+                <h3 data-i18n="mobilidade.dicas_de_estacionamento">Dicas de estacionamento</h3>
                 <ul>
                     <li data-i18n="mobilidade.utilize_a_aplicao_mvel_para_pagamento">O pagamento por telemóvel evita ter de voltar ao parquímetro</li>
                     <li data-i18n="mobilidade.chegue_cedo_se_precisar_estacionar_no_ce">Chegue cedo se precisar de estacionar no centro (manhãs de segunda a sexta)</li>

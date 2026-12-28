@@ -142,7 +142,23 @@
     --transition-base: 0.2s ease;
     --transition-slow: 0.35s ease;
 
-    /* ---- Legacy aliases (alerts.css, voice-navigation.css, pwa-install-modal.css …) ---- */
+    /* Stacking order: always one of these names, never a bare number. Each layer covers the
+       ones before it. The maps are isolated (isolation: isolate), so Leaflet's own z-indexes
+       (400 for markers, 1000 for the zoom buttons) stay inside them. */
+    --z-raised: 1;       /* over its neighbours inside one component: sticky list titles, the destination panel over the map */
+    --z-popover: 10;     /* a small panel that opens over the content next to it: favourite lists, the accessibility menu in the masthead */
+    --z-dropdown: 20;    /* the search results, over the rest of the masthead */
+    --z-masthead: 100;   /* the masthead, and everything that opens from it */
+    --z-tab-bar: 200;    /* phones: the bottom tab bar */
+    --z-floating: 300;   /* the back-to-top button */
+    --z-bar: 400;        /* the install bar; the voice button where there is no masthead */
+    --z-menu: 500;       /* an open menu: the masthead with the index open, the accessibility toolbar where there is no masthead */
+    --z-modal: 600;      /* dialogs: voice navigation */
+    --z-toast: 700;      /* short messages: "Adicionado aos favoritos", voice feedback, offline */
+    --z-alert: 800;      /* the local alerts at the top of the page */
+    --z-skip-link: 900;  /* "Saltar para o conteúdo", over everything while it has focus */
+
+    /* ---- Legacy aliases (alerts.css, voice-navigation.css …) ---- */
     --color-ocean-900: var(--ria-deep);
     --color-ocean-700: var(--ria);
     --color-ocean-500: var(--ria);
@@ -180,8 +196,9 @@
     --gradient-ocean: var(--ria);
 }
 
-/* Dark: "night paper". Toggled via body.dark-mode (src/ui/ux.js) */
-body.dark-mode {
+/* Dark: "night paper". The class is on <html>: set before the first paint by
+   assets/js/display-prefs.js, then toggled by src/ui/ux.js */
+html.dark-mode {
     --paper: #151a1c;
     --paper-2: #1e2427;
     --surface: #1b2124;
@@ -222,6 +239,11 @@ body.dark-mode {
    Reset & base
    -------------------------------------------------------------------------- */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* The hidden attribute always wins. Without this, any rule that sets display
+   (.btn, .favorites-actions, .favorites-list-form…) shows what a script hid.
+   No need for per-component `X[hidden]` rules. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
 
 html {
     height: 100%;
@@ -338,7 +360,7 @@ kbd, code {
    -------------------------------------------------------------------------- */
 .masthead {
     position: relative;
-    z-index: 50;
+    z-index: var(--z-masthead);
     background: var(--paper);
     color: var(--ink);
     padding: 0 var(--gutter);
@@ -365,10 +387,16 @@ kbd, code {
 }
 .masthead-kicker { margin: 0; }
 
+/* Wraps onto a second line instead of running off the left edge when the text
+   is enlarged (150% in the accessibility menu on a phone). Without min-width: 0
+   the row would not shrink below the width of all its buttons. */
 .masthead-tools {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: var(--space-1);
+    min-width: 0;
 }
 
 .tool-btn,
@@ -396,9 +424,22 @@ kbd, code {
 .masthead-tools .icon { width: 1.25rem; height: 1.25rem; }
 .tool-btn.unsupported { display: none; }
 
+/* Room for the controls the JS adds to the masthead, kept from the first paint: without it the
+   tools row (at 130–150% text on a phone) and the search row arrive after the page is drawn and
+   push everything down. Each slot is replaced by its control (src/ui/accessibility.js,
+   src/ui/voice-navigation.js, src/utils/search.js); without JS there is no room to keep. The
+   html classes come from assets/js/display-prefs.js. */
+.tool-slot,
+.search-slot { display: none; }
+html.js .tool-slot { display: block; width: 2.75rem; height: 2.75rem; }
+html.js:not(.voice-nav-supported) #voice-nav-slot { display: none; }
+html.js .search-slot { display: block; min-height: 2.875rem; }
+/* push-notifications.js hides it too (.unsupported), but only after the first paint */
+html.notifications-unsupported #notifications-toggle { display: none; }
+
 #dark-mode-toggle .icon-when-dark { display: none; }
-body.dark-mode #dark-mode-toggle .icon-when-light { display: none; }
-body.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
+html.dark-mode #dark-mode-toggle .icon-when-light { display: none; }
+html.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
 
 #lang-switcher {
     display: inline-flex;
@@ -455,8 +496,9 @@ body.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
     font-variation-settings: "opsz" 24;
 }
 
-/* Global search (injected by src/utils/search.js before <nav>) */
-.masthead > .search-container {
+/* Global search (injected by src/utils/search.js in place of .search-slot) */
+.masthead > .search-container,
+.masthead > .search-slot {
     grid-area: search;
     align-self: end;
     margin: 0 0 var(--space-4);
@@ -519,7 +561,7 @@ body.dark-mode #dark-mode-toggle .icon-when-dark { display: inline; }
     line-height: 1.25rem;
     text-align: center;
 }
-body.dark-mode .favorites-count { color: #151a1c; }
+html.dark-mode .favorites-count { color: #151a1c; }
 
 .nav-index-toggle {
     background: none;
@@ -540,7 +582,6 @@ body.dark-mode .favorites-count { color: #151a1c; }
     box-shadow: var(--shadow-lg);
     padding: var(--space-6) 0 var(--space-7);
 }
-.nav-index[hidden] { display: none; }
 .nav-index-inner {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -582,6 +623,11 @@ main > section + section { border-top: 1px solid var(--rule); }
 
 main > section > h2:first-child,
 main > section > h3:first-child { margin-bottom: var(--space-4); }
+/* Section titles. The outline is h1 → h2 (section) → h3 (sub-heading): a section title keeps the
+   compact size of an article title. :where() keeps this weaker than any component rule, so a display
+   section only needs a plain class rule for a large h2 (.emergency-card, .home-closing…). */
+:where(main > section > :is(h2, h3):first-child):not(.kicker) { font-size: 1.375rem; }
+:is(.tempo-section, .planeador-nota, .off-season) > h2:first-child { font-size: var(--font-size-2xl); }
 
 main p + p { margin-top: var(--space-3); }
 main p + ul, main p + ol, main ul + p, main ol + p { margin-top: var(--space-3); }
@@ -668,6 +714,74 @@ main > .page-header + section { border-top: 0; }
         position: sticky;
         top: var(--space-5);
     }
+}
+
+/* "Nesta página" — index of a long page's sections (src/ui/page-toc.js, <main data-page-toc>).
+   Phones: a folded block under the page header. Wide screens: main becomes two columns, the index
+   sticks in the left one (where the article titles used to sit) and each section's title goes
+   back above its text. --toc-span (set by the script) = how many rows the index runs beside. */
+.page-toc { margin-top: var(--space-4); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.page-toc summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    cursor: pointer;
+    list-style: none;
+}
+.page-toc summary::-webkit-details-marker { display: none; }
+.page-toc summary::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: 0 var(--space-2) 0.2rem auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.page-toc details[open] > summary::after { margin-bottom: -0.2rem; transform: rotate(-135deg); }
+.page-toc ol { list-style: none; margin: 0; padding: 0 0 var(--space-3); }
+main .page-toc li + li { margin-top: 0; }
+.page-toc a {
+    display: block;
+    padding: var(--space-2) 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    color: var(--ink);
+    text-decoration: none;
+}
+.page-toc a:hover { color: var(--ria); text-decoration: underline; }
+.page-toc a[aria-current="location"] { color: var(--terra); font-weight: 600; }
+
+@media (min-width: 900px) {
+    main.has-page-toc {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        column-gap: var(--space-7);
+        align-items: start;
+    }
+    main.has-page-toc > * { grid-column: 2; min-width: 0; }
+    main.has-page-toc > :is(.hero, .page-header) { grid-column: 1 / -1; }
+    main.has-page-toc > .page-toc {
+        grid-column: 1;
+        grid-row: 2 / span var(--toc-span, 1);
+        position: sticky;
+        top: var(--space-5);
+        max-height: calc(100vh - 2 * var(--space-5));
+        overflow-y: auto;
+        margin-top: var(--space-6);
+        border-bottom: 0;
+    }
+    .page-toc a { padding: var(--space-1) 0; font-size: 1rem; }
+    main.has-page-toc > section:is(.is-article, .service-card, .transport-card, .environment-card, .culture-card, .problem-card, .info-section, .about-section, .privacy-section, .terms-section, .premium-content, .intro-section) { display: block; }
+    main.has-page-toc > section > :is(h2, h3):first-child { position: static; }
 }
 
 /* Section numbering — "01", "02"… above each section title */
@@ -786,7 +900,7 @@ main > section:not(.hero):not(.page-header):not(.no-number) > :is(h2, h3):first-
     padding: var(--space-3) var(--space-6);
 }
 .btn-call-large:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-body.dark-mode .btn-call-large { color: #151a1c; }
+html.dark-mode .btn-call-large { color: #151a1c; }
 
 /* --------------------------------------------------------------------------
    Forms
@@ -895,7 +1009,7 @@ tbody tr:hover { background-color: var(--paper-2); }
     border-radius: var(--radius-lg);
     color: var(--ink-2);
 }
-:is(.callout, .info-box, .highlight-box, .tips-box, .warning-box, .contact-box, .schedule-box, .safe-routes-box, .transparency-notice, .voluntary-support, .disclaimer, .license-box, .useful-links) > :is(h3, h4):first-child {
+:is(.callout, .info-box, .highlight-box, .tips-box, .warning-box, .contact-box, .schedule-box, .safe-routes-box, .transparency-notice, .voluntary-support, .disclaimer, .license-box, .useful-links) > :is(h2, h3, h4):first-child {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -903,6 +1017,7 @@ tbody tr:hover { background-color: var(--paper-2); }
     font-family: var(--font-body);
     font-size: var(--font-size-xs);
     font-weight: 700;
+    line-height: 1.35;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--ink);
@@ -995,8 +1110,6 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .servico-badge,
 .tech-badge,
 .app-badge,
-.hotel-tipo,
-.restaurante-tipo,
 .destaque-badge {
     display: inline-flex;
     align-items: center;
@@ -1020,7 +1133,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .filter-buttons,
 .filter-options,
 .demo-buttons,
-#filtros-servicos {
+.filtros-chips {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -1059,11 +1172,49 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     display: grid;
     gap: var(--space-5);
 }
-.search-box h3, .filters-section h3, .filter-group h4 { margin-bottom: var(--space-2); }
-.search-box h3, .filters-section h3 { font-size: var(--font-size-lg); }
+.search-box :is(h2, h3), .filter-group > legend { margin-bottom: var(--space-2); }
+.search-box :is(h2, h3) { font-size: var(--font-size-lg); }
+/* Filters folded into a <details> (restaurantes.html, hoteis.html): the summary reads like the
+   "Pesquisar" heading, with a chevron and how many filters are on */
+details.filters-section > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+}
+details.filters-section > summary::-webkit-details-marker { display: none; }
+details.filters-section > summary::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 var(--space-2) 0.2rem auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--transition-fast);
+}
+details.filters-section[open] > summary { margin-bottom: var(--space-3); }
+details.filters-section[open] > summary::after { margin-bottom: -0.2rem; transform: rotate(-135deg); }
+details.filters-section > summary:hover { color: var(--ria); }
+.filters-active-count {
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font: 700 var(--font-size-xs)/1.4 var(--font-body);
+}
+/* Each group of filters is a <fieldset>: the legend names the group for screen readers */
+fieldset.filter-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .filter-group + .filter-group { margin-top: var(--space-4); }
-.filter-group h4 {
-    font-size: var(--font-size-xs);
+.filter-group > legend {
+    padding: 0;
+    font: 700 var(--font-size-xs)/1.35 var(--font-body);
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--ink-3);
@@ -1071,9 +1222,15 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .search-input-container { position: relative; display: flex; align-items: center; }
 .search-input-container .search-icon { position: absolute; left: var(--space-3); color: var(--ink-3); pointer-events: none; }
 .search-input-container input[type="search"] { padding-left: 2.75rem; padding-right: 3rem; }
+/* One clear button per search box: ours (it works with the keyboard and in every browser, and
+   is translated), so the browser's own × is hidden. Our button starts [hidden] and the page
+   script shows it while there is text. */
+.search-input-container input[type="search"]::-webkit-search-cancel-button,
+.search-container .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 #clear-search {
     position: absolute;
     right: 0;
+    display: inline-flex; align-items: center; justify-content: center;
     width: 2.75rem; height: 2.75rem;
     border: 0; background: none; color: var(--ink-3);
     cursor: pointer; font-size: 1.125rem;
@@ -1145,7 +1302,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .search-clear-btn {
     position: absolute;
     right: var(--space-1);
-    display: none;
+    display: inline-flex; align-items: center; justify-content: center;
     width: 2.75rem; height: 2.75rem;
     border: 0; background: none;
     color: var(--ink-3);
@@ -1163,7 +1320,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     border: 1.5px solid var(--ink);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-lg);
-    z-index: 1000;
+    z-index: var(--z-dropdown);
     display: none;
 }
 .search-results.show { display: block; }
@@ -1228,7 +1385,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .search-group-title {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: var(--z-raised);
     padding: var(--space-2) var(--space-4);
     font-size: var(--font-size-xs);
     font-weight: 700;
@@ -1341,7 +1498,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .favorite-lists fieldset {
     position: absolute;
     right: 0;
-    z-index: 5;
+    z-index: var(--z-popover);
     display: grid;
     gap: var(--space-1);
     min-width: 14rem;
@@ -1386,6 +1543,8 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     bottom: var(--space-5);
     left: 50%;
     transform: translate(-50%, 150%);
+    /* Without a width, left: 50% leaves it half the screen and it wraps early */
+    width: max-content;
     max-width: min(92vw, 28rem);
     padding: var(--space-3) var(--space-5);
     background: var(--ink);
@@ -1394,12 +1553,13 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     box-shadow: var(--shadow-lg);
     font-size: var(--font-size-sm);
     font-weight: 700;
-    z-index: 10001;
+    z-index: var(--z-toast);
     transition: transform var(--transition-slow);
 }
 .notification.show { transform: translate(-50%, 0); }
 .notification-success { border-left: 0; }
-.notification-error { background: var(--danger); color: #fff; }
+/* --paper on --danger: light text in the light theme, dark text in the dark one (#fff on the light dark-theme red failed contrast) */
+.notification-error { background: var(--danger); color: var(--paper); }
 .notification-info { background: var(--ria); color: var(--paper); }
 
 /* --------------------------------------------------------------------------
@@ -1443,7 +1603,9 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .home-hero-art svg { display: block; width: 100%; height: auto; }
 .home-hero-art figcaption { margin-top: var(--space-2); font-size: var(--font-size-xs); color: var(--ink-3); text-align: right; }
 
-/* Urgent line — always one tap away from emergency numbers */
+/* Urgent line — always one tap away from emergency numbers. It is the first thing in the home
+   page's <main>, right under the nav, so it is on the first screen at every size. */
+main > .home-hero + section { border-top: 0; }
 .urgent-line {
     display: flex;
     flex-wrap: wrap;
@@ -1666,6 +1828,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
    Maps (Leaflet containers)
    -------------------------------------------------------------------------- */
 #mapa, #mapa-saude, .map-container {
+    isolation: isolate; /* Leaflet's z-indexes stay inside the map: the open search results go over it */
     width: 100%;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius-sm);
@@ -1675,7 +1838,8 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 #mapa { height: min(70vh, 560px); }
 #mapa-saude, .map-container { height: 400px; overflow: hidden; }
 #mapa-section { padding-top: var(--space-6); }
-#servicos-controls { margin-bottom: var(--space-4); }
+.mapa-intro { margin-top: var(--space-3); max-width: var(--measure); }
+#servicos-controls { margin-top: var(--space-4); }
 #servicos-controls h3 { font-size: var(--font-size-lg); margin: var(--space-4) 0 var(--space-2); }
 .leaflet-container { font-family: var(--font-body) !important; }
 .leaflet-popup-content-wrapper { border-radius: var(--radius-sm) !important; }
@@ -1686,19 +1850,19 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 
 /* "Perto de mim": botões, estado, lista por distância e painel com bússola (src/data/mapa.js) */
 .perto-botoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.perto-botoes[hidden] { display: none; }
 .perto-status { margin: var(--space-3) 0 0; color: var(--ink-3); font-size: var(--font-size-sm); }
 .perto-status:empty { display: none; }
-#filtros-servicos { border: 0; padding: 0; margin: var(--space-4) 0 0; }
-#filtros-servicos[hidden] { display: none; }
-#filtros-servicos legend { font-weight: 700; margin-bottom: var(--space-2); width: 100%; }
+/* min-width: 0 — a fieldset is min-content wide by default, which would stop the chip row
+   from scrolling and push the page sideways on phones */
+#filtros-servicos { border: 0; padding: 0; margin: var(--space-4) 0 0; min-width: 0; }
+#filtros-servicos legend { font-weight: 700; margin-bottom: var(--space-2); }
 .map-accuracy { stroke: var(--ria); fill: var(--ria); }
 .map-route-line { stroke: var(--terra); }
 
 .destino-painel {
     position: sticky;
     top: var(--space-2);
-    z-index: 500; /* acima dos controlos do Leaflet (400) */
+    z-index: var(--z-raised); /* over the map, which is isolated */
     display: flex;
     gap: var(--space-4);
     align-items: center;
@@ -1710,7 +1874,6 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-md);
 }
-.destino-painel[hidden] { display: none; }
 .destino-seta {
     flex: none;
     display: flex;
@@ -1723,7 +1886,6 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     background: var(--paper);
     color: var(--terra);
 }
-.destino-seta[hidden] { display: none; }
 .destino-seta .icon {
     width: 64px;
     height: 64px;
@@ -1738,10 +1900,8 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 .destino-distancia { margin: var(--space-1) 0 0; font-weight: 700; font-size: var(--font-size-lg); color: var(--ink); }
 .destino-nota { margin: var(--space-1) 0 0; font-size: var(--font-size-xs); color: var(--ink-3); }
 .destino-acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.destino-acoes .btn[hidden] { display: none; }
 
 .perto-lista { margin-top: var(--space-5); }
-.perto-lista[hidden] { display: none; }
 .perto-lista h2 { font-size: var(--font-size-xl); }
 #lista-perto { list-style: none; margin: var(--space-3) 0 0; padding: 0; border-top: 1px solid var(--rule); }
 #lista-perto li { border-bottom: 1px solid var(--rule); }
@@ -1778,7 +1938,6 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     font-weight: 700;
     border-radius: var(--radius-sm);
 }
-.mapa-erro[hidden] { display: none; }
 
 /* Ficha do local (popup de cada marcador, src/data/mapa.js → criarFicha) */
 .map-ficha { min-width: 13rem; max-width: 18rem; }
@@ -1809,6 +1968,56 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
 @media (max-width: 768px) {
     #mapa { height: 55vh; }
     .destino-painel { align-items: flex-start; padding: var(--space-3); gap: var(--space-3); }
+
+    /* Map first: the two buttons share one row and the categories are one row of chips that
+       scrolls sideways (running to the screen edges, so the cut-off chip shows there is more) */
+    .perto-botoes > .btn, #perto-acoes { flex: 1 1 auto; }
+    .perto-botoes .btn { width: auto; flex: 1 1 auto; padding-inline: var(--space-3); }
+    #filtros-servicos { margin-top: var(--space-3); }
+    .filtros-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--gutter);
+        margin-inline: calc(-1 * var(--gutter));
+        padding: 0 var(--gutter) var(--space-2);
+    }
+    .filtros-chips .filtro-checkbox { flex: none; white-space: nowrap; scroll-snap-align: start; }
+    #mapa { margin-top: var(--space-2); }
+
+    /* Before the map only the title, the buttons and the chips. The status, then the intro and
+       the rest come after it — visual order only: the intro has nothing to focus, and the
+       controls keep their place in the DOM. The chips name themselves; the legend stays for
+       screen readers. */
+    #mapa-section { display: flex; flex-direction: column; }
+    #mapa-section > #perto-status { order: 1; }
+    #mapa-section > .mapa-intro,
+    #mapa-section > .mapa-area ~ :not(#perto-status) { order: 2; }
+    #filtros-servicos legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Wide screens: controls and list on the left, the map fixed on the right. The left column's
+   items take one auto row each (h1, intro, controls, destination, status, search, list,
+   layers); the map spans them all plus a last 1fr row, so a short left column never stretches
+   its rows to the map's height. */
+@media (min-width: 1024px) {
+    #mapa-section {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: repeat(8, auto) 1fr;
+        column-gap: var(--space-6);
+        align-items: start;
+    }
+    #mapa-section > * { grid-column: 1; }
+    #mapa-section > h1 { font-size: clamp(2rem, 1.2rem + 1.6vw, 3rem); }
+    #mapa-section > .mapa-area {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        position: sticky;
+        top: var(--space-4);
+    }
+    #mapa-section #mapa { margin-top: 0; height: calc(100vh - 2 * var(--space-4)); max-height: 56rem; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1821,7 +2030,7 @@ a.entry:hover h3, a.card:hover h3 { color: var(--ria); text-decoration: underlin
     padding: var(--space-7) var(--gutter) var(--space-5);
     font-size: var(--font-size-sm);
 }
-body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top: 1px solid var(--rule); }
+html.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top: 1px solid var(--rule); }
 .colophon-inner {
     max-width: var(--page-max);
     margin: 0 auto;
@@ -1890,7 +2099,7 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 9996;
+        z-index: var(--z-tab-bar);
         background: var(--paper);
         border-top: 2px solid var(--rule-strong);
         padding-bottom: env(safe-area-inset-bottom, 0);
@@ -1902,7 +2111,8 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
         margin: 0;
         padding: 0;
     }
-    .tab-bar a {
+    .tab-bar a,
+    .tab-bar-index {
         position: relative;
         display: flex;
         flex-direction: column;
@@ -1918,7 +2128,9 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
         text-align: center;
         text-decoration: none;
     }
-    .tab-bar a::before {
+    .tab-bar-index { width: 100%; border: 0; background: none; font-family: inherit; cursor: pointer; }
+    .tab-bar a::before,
+    .tab-bar-index::before {
         content: "";
         position: absolute;
         top: -2px;
@@ -1927,15 +2139,13 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
         height: 3px;
         background: transparent;
     }
-    .tab-bar a:hover { color: var(--ria); }
+    .tab-bar a:hover,
+    .tab-bar-index:hover { color: var(--ria); }
     .tab-bar a[aria-current="page"] { color: var(--terra); }
     .tab-bar a[aria-current="page"]::before { background: var(--terra); }
+    .tab-bar-index[aria-expanded="true"] { color: var(--ink); }
+    .tab-bar-index[aria-expanded="true"]::before { background: var(--ink); }
     .tab-bar .icon { width: 1.5rem; height: 1.5rem; }
-    .tab-bar .favorites-count {
-        position: absolute;
-        top: 0.25rem;
-        left: calc(50% + 0.5rem);
-    }
 
     /* Keep page content and other fixed bits clear of the bar */
     body { padding-bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom, 0px)); }
@@ -1955,15 +2165,31 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
     }
     .masthead-kicker { display: none; }
     .masthead-top { justify-content: flex-end; }
-    .masthead-brand { padding: var(--space-4) 0 var(--space-3); }
-    .wordmark-tagline { font-size: var(--font-size-base); }
-    .masthead > .search-container { margin-bottom: var(--space-3); }
+    /* Compact masthead on phones: smaller wordmark, no tagline and no nav row — the tab bar
+       has the main areas and the Índice button (favourites are in the Índice panel) */
+    .masthead-brand { padding: var(--space-2) 0 var(--space-3); }
+    .wordmark-name { font-size: 1.75rem; }
+    .wordmark-tagline { display: none; }
+    .masthead > .search-container,
+    .masthead > .search-slot { margin-bottom: var(--space-3); }
 
-    .site-nav { gap: var(--space-3); }
-    .nav-primary { gap: var(--space-4); mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: var(--space-5); }
-    .nav-index-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .nav-index-toggle, .nav-aux > a { min-width: 2.75rem; justify-content: center; }
-    .nav-index { max-height: 75vh; overflow-y: auto; padding: var(--space-5) 0; }
+    .site-nav { border: 0; }
+    .nav-primary, .nav-aux { display: none; }
+    /* The Índice panel opens from the tab bar, so it sits right above it, wherever the page is
+       scrolled. The masthead's stacking context (--z-masthead) is raised while it is open, so the
+       panel also covers the tab bar, the install bar and the back-to-top button. */
+    .masthead:has(.nav-index:not([hidden])) { z-index: var(--z-menu); }
+    .nav-index {
+        position: fixed;
+        top: auto;
+        bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom, 0px));
+        max-height: calc(100dvh - 3.5rem - 2px - env(safe-area-inset-bottom, 0px) - var(--space-7));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--space-5) var(--gutter);
+        border-top: 2px solid var(--rule-strong);
+        border-bottom: 0;
+    }
     .nav-index-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
 
     main > section { padding: var(--space-6) 0; }
@@ -1981,24 +2207,28 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
     #mapa-saude, .map-container { height: 300px; }
     .search-filter-section { padding: var(--space-4) 0; }
 
-    /* Urgent line: label on its own row, then a tidy 2-column grid of calls */
+    /* Urgent line: label on its own row, then a compact 2×2 grid of calls (label and number on
+       one line while they fit). The first column takes its content's width so the SNS 24
+       number fits beside its label. */
     .urgent-line {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0;
-        padding: var(--space-2) 0;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 var(--space-5);
+        padding: var(--space-2) 0 0;
     }
-    .urgent-line .kicker { grid-column: 1 / -1; padding: var(--space-1) 0; }
+    .urgent-line .kicker { grid-column: 1 / -1; padding-bottom: var(--space-1); }
     .urgent-line a {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: 3.25rem;
-        padding: var(--space-2) 0;
+        flex-wrap: wrap;
+        align-items: baseline;
+        align-content: center;
+        column-gap: var(--space-2);
+        min-height: 2.75rem;
+        padding: var(--space-1) 0;
         border-top: 1px solid var(--rule);
         white-space: normal;
     }
-    .urgent-line .urgent-more { flex-direction: row; align-items: center; gap: var(--space-1); }
+    .urgent-line .urgent-more { align-items: center; gap: var(--space-1); }
 
     /* Index panel: roomier tap targets */
     .nav-index a { display: block; padding: var(--space-2) 0; }
@@ -2031,7 +2261,7 @@ body.dark-mode .colophon { background: #0d1112; color: var(--ink-2); border-top:
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 .map-pin .icon { width: 18px; height: 18px; stroke-width: 2; }
-body.dark-mode .map-pin { color: #151a1c; }
+html.dark-mode .map-pin { color: #151a1c; }
 .map-pin-user {
     display: block;
     width: 16px;

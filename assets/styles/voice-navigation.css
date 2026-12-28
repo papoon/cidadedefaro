@@ -22,7 +22,7 @@
     right: 1rem;
     /* Position below the accessibility toolbar (which is at top: ~5rem) */
     top: calc(1rem + 3rem + 0.5rem + 3rem + 0.5rem);
-    z-index: 9998;
+    z-index: var(--z-bar);
     background: var(--surface);
     color: var(--ink);
     border: 2px solid var(--rule);
@@ -82,7 +82,7 @@
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.7);
-    z-index: 9997;
+    z-index: var(--z-modal);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -273,38 +273,32 @@
     color: var(--ria-deep);
 }
 
-/* Voice Feedback Toast */
+/* Voice feedback: the site's toast (.notification in style.css), at the top. It stays in the
+   page as an empty live region: only opacity changes, so screen readers keep it and read each
+   new message. Errors use the danger colour; there are no coloured stripes. */
 .voice-toast {
     position: fixed;
     top: 6rem;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    padding: 1rem 1.5rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 10000;
+    /* Without a width, left: 50% leaves it half the screen and it wraps early */
+    width: max-content;
+    max-width: min(92vw, 28rem);
+    padding: var(--space-3) var(--space-5);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    z-index: var(--z-toast);
     opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
+    pointer-events: none;
+    transition: opacity var(--transition-base);
 }
-
-.voice-toast.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-.voice-toast.success {
-    border-left: 4px solid var(--ok);
-}
-
-.voice-toast.error {
-    border-left: 4px solid var(--danger);
-}
-
-.voice-toast.info {
-    border-left: 4px solid var(--ria);
-}
+.voice-toast:empty { padding: 0; box-shadow: none; }
+.voice-toast.show { opacity: 1; }
+.voice-toast.error { background: var(--danger); }
 
 /* High Contrast Mode Support */
 .high-contrast .voice-nav-toggle {

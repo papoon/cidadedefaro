@@ -33,10 +33,10 @@ const t = (key, fallback) => {
     return typeof value === 'string' && value !== key ? value : fallback;
 };
 
-/** Língua da página: fixa nas páginas geradas (data-static-lang), senão o lang do <html>. */
+/** Língua da página: fixa nas páginas geradas (data-static-lang), senão o lang do <html> ("en-GB"). */
 export function pageLang(doc = document) {
     const lang = doc.documentElement.dataset.staticLang || doc.documentElement.lang;
-    return lang === 'en' ? 'en' : 'pt';
+    return /^en(-|$)/i.test(lang) ? 'en' : 'pt';
 }
 
 /** Caminho (pathname) da página deste site de onde a pessoa veio; '' para outros sites ou sem referrer. */

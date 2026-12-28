@@ -1,7 +1,7 @@
 /* ==========================================================================
    UX helpers (src/ui/ux.js)
    Theme, filters and toggles are styled in style.css; dark mode is handled
-   entirely by the token overrides on body.dark-mode — no per-component
+   entirely by the token overrides on html.dark-mode — no per-component
    dark-mode rules belong here.
    ========================================================================== */
 
@@ -11,7 +11,7 @@
     position: fixed;
     bottom: var(--space-5);
     left: var(--space-5);
-    z-index: 9997;
+    z-index: var(--z-floating);
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Install invitation (src/utils/pwa-install-prompt.js) — a quiet bar at the
+   bottom of the screen, above the mobile tab bar. Not a dialog: no overlay,
+   the page stays usable and the bar never takes the focus.
+   Colours come from the tokens, so dark and high-contrast modes follow.
+   ========================================================================== */
+
+.pwa-install-bar {
+    position: fixed;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    /* Above the tab bar and the back-to-top button, below open menus and dialogs */
+    z-index: var(--z-bar);
+    max-width: 34rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-3) var(--space-4) var(--space-2);
+    background: var(--surface);
+    color: var(--ink-2);
+    border: 1.5px solid var(--ink);
+    border-top-width: 4px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    animation: pwa-install-in var(--transition-slow) both;
+}
+@keyframes pwa-install-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.pwa-install-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-md);
+}
+.pwa-install-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+}
+.pwa-install-desc {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+}
+
+.pwa-install-actions,
+.pwa-install-steps,
+.pwa-install-never { grid-column: 1 / -1; }
+
+.pwa-install-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+/* Side by side, not the full-width buttons phones get elsewhere (style.css) */
+.pwa-install-actions .btn { width: auto; flex: 1 1 auto; }
+/* The permanent "no": quieter than the two buttons, still a full-size target */
+.pwa-install-never {
+    justify-self: end;
+    min-height: 2.75rem;
+    margin-top: calc(-1 * var(--space-2));
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+}
+.pwa-install-never:hover { color: var(--ink); text-decoration-thickness: 2px; }
+
+.pwa-install-steps {
+    margin: 0;
+    padding-left: var(--space-5);
+    font-size: var(--font-size-sm);
+}
+.pwa-install-steps li + li { margin-top: var(--space-1); }
+
+@media (max-width: 768px) {
+    /* Clear of the tab bar (src/partials/footer.html, 3.5rem + 2px border) */
+    .pwa-install-bar { bottom: calc(3.5rem + 2px + var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+}

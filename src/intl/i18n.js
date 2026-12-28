@@ -7,12 +7,16 @@
 //   and a saved preference redirect to the right URL.
 // - Dynamic (npm run dev, or a page the build does not pre-render): one HTML file, translated
 //   in the browser from ?lang=, the saved preference, or Portuguese by default.
-// In both modes the language JSON is loaded, because t() is used by dynamic content.
+// In both modes the language JSON is loaded, because t() is used by dynamic content. Static
+// pages already have their text, so they load <lang>.runtime.json: only the keys the scripts
+// use (scripts/runtime-dictionary.mjs, written by the build). Dynamic mode loads the full file.
 
 import { applyTranslations as applyTo, getNested } from './apply-translations.js';
 import { siteUrl } from '../utils/site-root.js';
 
 const LANGS = ['pt', 'en'];
+// <html lang>: with the region, so screen readers pick a European Portuguese / British voice
+const HTML_LANG = { pt: 'pt-PT', en: 'en-GB' };
 const STORAGE_KEY = 'guiafaro-lang';
 const staticLang = LANGS.includes(document.documentElement.dataset.staticLang)
     ? document.documentElement.dataset.staticLang
@@ -47,10 +51,14 @@ function siblingUrl(lang) {
     return url.href;
 }
 
-// Where a static page should send the visitor, or null to stay
-function redirectTarget() {
+// Where a static page should send the visitor, or null to stay: ?lang=, then the saved choice.
+// GitHub Pages answers any missing address with /404.html, the Portuguese page, also under /en/;
+// there, without a saved choice, the visitor goes to the English one (/en/404.html).
+export function redirectTarget() {
     const urlLang = new URLSearchParams(location.search).get('lang');
-    const wanted = LANGS.includes(urlLang) ? urlLang : readPref();
+    const pref = readPref();
+    const pathLang = staticLang === 'pt' && location.pathname.startsWith('/en/') ? 'en' : null;
+    const wanted = LANGS.includes(urlLang) ? urlLang : (LANGS.includes(pref) ? pref : pathLang);
     if (!LANGS.includes(wanted) || wanted === staticLang) return null;
     return siblingUrl(wanted);
 }
@@ -96,7 +104,8 @@ function initI18n() {
 // Load language file and apply translations
 async function loadLanguage(lang, { save = true } = {}) {
     try {
-        const response = await fetch(siteUrl(`assets/lang/${lang}.json`));
+        const file = staticLang ? `${lang}.runtime.json` : `${lang}.json`;
+        const response = await fetch(siteUrl(`assets/lang/${file}`));
         if (!response.ok) {
             throw new Error(`Failed to load language file: ${lang}`);
         }
@@ -106,7 +115,7 @@ async function loadLanguage(lang, { save = true } = {}) {
 
         if (save) savePref(lang);
 
-        document.documentElement.setAttribute('lang', lang);
+        document.documentElement.setAttribute('lang', HTML_LANG[lang]);
         applyTranslations();
         updateLanguageSwitcher();
 

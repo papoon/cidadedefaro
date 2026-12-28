@@ -6,7 +6,8 @@ import { escapeHtml } from '../utils/sanitize.js';
 (function() {
     'use strict';
 
-    // Check browser support for Web Speech API
+    // Check browser support for Web Speech API (assets/js/display-prefs.js repeats this test,
+    // html.voice-nav-supported, to keep the button's room from the first paint: keep the two the same)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     
     if (!SpeechRecognition) {
@@ -143,6 +144,7 @@ import { escapeHtml } from '../utils/sanitize.js';
      */
     function initVoiceNavigation() {
         createVoiceNavigationUI();
+        getToastRegion();
         
         if (voiceNavState.enabled) {
             setupRecognition();
@@ -229,10 +231,13 @@ import { escapeHtml } from '../utils/sanitize.js';
         }
         
         toggleBtn.addEventListener('click', toggleVoiceNavigation);
+        // In the masthead slot that kept its room from the first paint (src/partials/header.html)
         const tools = document.getElementById('masthead-tools');
+        const slot = document.getElementById('voice-nav-slot');
         if (tools) {
             toggleBtn.classList.add('in-masthead');
-            tools.appendChild(toggleBtn);
+            if (slot) slot.replaceWith(toggleBtn);
+            else tools.appendChild(toggleBtn);
         } else {
             document.body.appendChild(toggleBtn);
         }
@@ -326,23 +331,23 @@ import { escapeHtml } from '../utils/sanitize.js';
         // Fallback translations (Portuguese)
         const fallbacks = {
             'voice_nav.toggle_label': 'Ativar/desativar navegação por voz',
-            'voice_nav.modal_title': 'Navegação por Voz',
+            'voice_nav.modal_title': 'Navegação por voz',
             'voice_nav.status_ready': 'Pronto para ouvir',
             'voice_nav.status_listening': 'A ouvir...',
             'voice_nav.status_processing': 'A processar...',
-            'voice_nav.start_listening': 'Começar a Ouvir',
-            'voice_nav.stop_listening': 'Parar de Ouvir',
+            'voice_nav.start_listening': 'Começar a ouvir',
+            'voice_nav.stop_listening': 'Parar de ouvir',
             'voice_nav.close': 'Fechar',
             'voice_nav.show_commands': 'Ver comandos disponíveis',
             'voice_nav.hide_commands': 'Ocultar comandos',
-            'voice_nav.example_commands': 'Exemplos de Comandos',
+            'voice_nav.example_commands': 'Exemplos de comandos',
             'voice_nav.enabled': 'Navegação por voz ativada',
             'voice_nav.disabled': 'Navegação por voz desativada',
             'voice_nav.command_recognized': 'Comando reconhecido',
             'voice_nav.command_not_recognized': 'Comando não reconhecido',
             'voice_nav.navigating': 'A navegar para',
             'voice_nav.not_supported': 'Navegação por voz não suportada neste navegador',
-            'voice_nav.no_speech_detected': 'Nenhuma fala detectada',
+            'voice_nav.no_speech_detected': 'Nenhuma fala detetada',
             'voice_nav.mic_permission_denied': 'Permissão de microfone negada',
             'voice_nav.filter_applied': 'Filtro aplicado'
         };
@@ -721,32 +726,33 @@ import { escapeHtml } from '../utils/sanitize.js';
         }));
     }
 
-    /**
-     * Show toast notification
-     */
-    function showToast(message, type = 'info') {
-        // Remove existing toast
-        const existingToast = document.querySelector('.voice-toast');
-        if (existingToast) {
-            existingToast.remove();
+    // Toast: one status region, created once and kept in the page. A message written into a
+    // region that already exists is read by screen readers; one inserted together with its text
+    // is not always. It empties itself after fading out.
+    let toastTimer;
+    let toastClearTimer;
+    function getToastRegion() {
+        let toast = document.querySelector('.voice-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.className = 'voice-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(toast);
         }
-        
-        // Create new toast
-        const toast = document.createElement('div');
-        toast.className = `voice-toast ${type}`;
+        return toast;
+    }
+    function showToast(message, type = 'info') {
+        const toast = getToastRegion();
+        clearTimeout(toastTimer);
+        clearTimeout(toastClearTimer);
+        toast.classList.toggle('error', type === 'error');
         toast.textContent = message;
-        toast.setAttribute('role', 'alert');
-        toast.setAttribute('aria-live', 'polite');
-        
-        document.body.appendChild(toast);
-        
-        // Show toast
-        setTimeout(() => toast.classList.add('show'), 10);
-        
-        // Hide and remove toast after 3 seconds
-        setTimeout(() => {
+        toast.classList.add('show');
+
+        toastTimer = setTimeout(() => {
             toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 300);
+            toastClearTimer = setTimeout(() => { toast.textContent = ''; }, 300);
         }, 3000);
     }
 

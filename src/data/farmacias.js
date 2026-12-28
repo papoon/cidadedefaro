@@ -1,6 +1,7 @@
 // farmacias.js - Sistema de carregamento dinâmico de farmácias
 import { siteUrl } from '../utils/site-root.js';
 import { followHash } from '../utils/hash-target.js';
+import { phoneLink } from '../utils/phone-link.js';
 
 /**
  * Classe para gerir farmácias
@@ -87,7 +88,7 @@ function renderFarmacias(farmacias, container, isExtra = false) {
 
         li.append(i18nEl('span', 'saude.morada', 'Morada:'), ` ${farmacia.morada}`, document.createElement('br'));
         if (farmacia.telefone) {
-            li.append(i18nEl('span', 'saude.telefone', 'Telefone:'), ` ${farmacia.telefone}`, document.createElement('br'));
+            li.append(i18nEl('span', 'saude.telefone', 'Telefone:'), ' ', phoneLink(farmacia.telefone), document.createElement('br'));
         }
 
         if (typeof farmacia.mapsLink === 'string' && farmacia.mapsLink.startsWith('https://')) {

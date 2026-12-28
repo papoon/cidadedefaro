@@ -29,6 +29,8 @@ describe('pageLang', () => {
   it('senão usa o lang do <html>, e português para qualquer outro valor', () => {
     document.documentElement.lang = 'en'
     expect(pageLang()).toBe('en')
+    document.documentElement.lang = 'en-GB'
+    expect(pageLang()).toBe('en')
     document.documentElement.lang = 'fr'
     expect(pageLang()).toBe('pt')
   })

@@ -1,329 +1,248 @@
-// PWA Install Prompt Module
-// Handles the display of PWA installation prompt on mobile devices
+// pwa-install-prompt.js - Convite discreto para instalar a app: uma barra no fundo do ecrã,
+// não uma janela modal. A página continua utilizável e a barra não tira o foco a ninguém.
+//
+// Quando aparece: num telemóvel ou tablet, com o site ainda não instalado, a partir da segunda
+// visita (sessão do navegador), no máximo uma vez por visita e nunca nas páginas de saúde (quem
+// lá chega pode estar com pressa). "Agora não" adia o convite 30 dias (também se recusar o pedido
+// do navegador); "Não mostrar novamente" é para sempre; Esc só a fecha nesta visita.
+// Android/Chrome: "Instalar" abre o pedido de instalação do navegador (beforeinstallprompt).
+// iOS: não há esse pedido; "Como instalar" mostra os passos.
+//
+// Fica no dispositivo (política de privacidade, privacy.local_data_item2): se o site já foi
+// visitado, e se o convite foi adiado (até quando) ou dispensado.
+
 import { siteUrl } from './site-root.js';
 
-let deferredPrompt = null;
+const DISMISSED_KEY = 'guiafaro-pwa-install-dismissed';         // 'true': não mostrar mais
+const SNOOZED_UNTIL_KEY = 'guiafaro-pwa-install-snoozed-until'; // data (ms) até à qual não aparece
+const SEEN_KEY = 'guiafaro-visited-before';                     // '1' a partir da primeira visita
+const VISIT_KEY = 'guiafaro-visit';                             // sessionStorage: 'first' | 'returning'
+const SHOWN_KEY = 'guiafaro-pwa-install-shown';                 // sessionStorage: já apareceu nesta visita
 
-// Detect if device is mobile
-function isMobileDevice() {
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+export const SNOOZE_DAYS = 30;
+export const NO_PROMPT_PAGES = new Set(['saude.html', 'saude-onde-ir-agora.html']);
+const SHOW_DELAY_MS = 2000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// ---------- regras (puras, testadas em tests/pwa-install-prompt.test.js) ----------
+
+/** Página atual a partir do caminho do URL ("/en/saude.html" → "saude.html"; "/" → "index.html"). */
+export function pageName(pathname) {
+    return String(pathname).split('/').pop() || 'index.html';
 }
 
-// Detect if device is iOS
-function isIOSDevice() {
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+/**
+ * Regista a visita na primeira página de cada sessão e diz se o site já tinha sido visitado antes.
+ * Guarda só isso (não conta visitas nem páginas).
+ * @param {Storage} local - localStorage
+ * @param {Storage} session - sessionStorage
+ */
+export function isReturningVisit(local, session) {
+    let visit = session.getItem(VISIT_KEY);
+    if (visit !== 'first' && visit !== 'returning') {
+        visit = local.getItem(SEEN_KEY) ? 'returning' : 'first';
+        session.setItem(VISIT_KEY, visit);
+        local.setItem(SEEN_KEY, '1');
+    }
+    return visit === 'returning';
 }
 
-// Check if user has already dismissed the prompt permanently
-function hasUserDismissedPermanently() {
-    return localStorage.getItem('guiafaro-pwa-install-dismissed') === 'true';
+/** Se o convite pode aparecer agora. */
+export function shouldOffer({ returning, dismissed, snoozedUntil = 0, shownThisVisit, page, now = Date.now() }) {
+    return Boolean(returning) && !dismissed && !shownThisVisit && !(snoozedUntil > now) && !NO_PROMPT_PAGES.has(page);
 }
 
-// Check if app is already installed
-function isAppInstalled() {
-    // Check if running in standalone mode
-    return window.matchMedia('(display-mode: standalone)').matches ||
-           window.navigator.standalone === true ||
-           document.referrer.includes('android-app://');
+/** Até quando (ms) "Agora não" adia o convite. */
+export function snoozeUntil(now = Date.now(), days = SNOOZE_DAYS) {
+    return now + days * DAY_MS;
 }
 
-// Create the PWA install modal HTML
-function createInstallModal() {
-    const overlay = document.createElement('div');
-    overlay.className = 'pwa-install-overlay';
-    overlay.id = 'pwa-install-overlay';
-    
-    // Check if iOS for different instructions
-    const isIOS = isIOSDevice();
-    
-    if (isIOS) {
-        // iOS-specific modal with manual installation instructions
-        overlay.innerHTML = `
-            <div class="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" aria-describedby="pwa-modal-desc">
-                <div class="pwa-install-header">
-                    <div class="pwa-install-icon">
-                        <img src="${siteUrl('assets/branding/pwa/icon-192x192.png')}" alt="Faro Formoso">
-                    </div>
-                    <div class="pwa-install-title-group">
-                        <h2 id="pwa-modal-title" data-i18n="pwa_install.modal_title">Instalar Faro Formoso</h2>
-                        <p>Faro Formoso</p>
-                    </div>
-                </div>
-                
-                <p class="pwa-install-description" id="pwa-modal-desc" data-i18n="pwa_install.modal_description_ios">
-                    Para instalar esta app no seu iPhone ou iPad:
-                </p>
-                
-                <div class="pwa-install-ios-steps">
-                    <ol>
-                        <li data-i18n="pwa_install.ios_step_1">Toque no botão <strong>Partilhar</strong> <span class="pwa-install-emoji">⎙</span> na barra inferior do Safari</li>
-                        <li data-i18n="pwa_install.ios_step_2">Deslize para baixo e toque em <strong>"Adicionar ao Ecrã Principal"</strong></li>
-                        <li data-i18n="pwa_install.ios_step_3">Toque em <strong>"Adicionar"</strong> no canto superior direito</li>
-                    </ol>
-                </div>
-                
-                <div class="pwa-install-benefits">
-                    <h3 data-i18n="pwa_install.modal_benefits_title">Benefícios:</h3>
-                    <ul>
-                        <li data-i18n="pwa_install.benefit_1">Acesso rápido a partir do ecrã inicial</li>
-                        <li data-i18n="pwa_install.benefit_2">Funciona offline</li>
-                        <li data-i18n="pwa_install.benefit_3">Notificações de atualizações</li>
-                        <li data-i18n="pwa_install.benefit_4">Experiência otimizada para dispositivos móveis</li>
-                    </ul>
-                </div>
-                
-                <div class="pwa-install-buttons">
-                    <button class="pwa-install-btn pwa-install-btn-primary" id="pwa-ok-btn" data-i18n="pwa_install.ok_button">
-                        Entendi
-                    </button>
-                    <button class="pwa-install-btn pwa-install-btn-text" id="pwa-dismiss-btn" data-i18n="pwa_install.dont_show_button">
-                        Não mostrar novamente
-                    </button>
-                </div>
-            </div>
-        `;
-    } else {
-        // Android/Other browsers modal with automatic installation
-        overlay.innerHTML = `
-            <div class="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" aria-describedby="pwa-modal-desc">
-                <div class="pwa-install-header">
-                    <div class="pwa-install-icon">
-                        <img src="${siteUrl('assets/branding/pwa/icon-192x192.png')}" alt="Faro Formoso">
-                    </div>
-                    <div class="pwa-install-title-group">
-                        <h2 id="pwa-modal-title" data-i18n="pwa_install.modal_title">Instalar Faro Formoso</h2>
-                        <p>Faro Formoso</p>
-                    </div>
-                </div>
-                
-                <p class="pwa-install-description" id="pwa-modal-desc" data-i18n="pwa_install.modal_description">
-                    Instale o Faro Formoso no seu dispositivo para acesso rápido e funcionalidades offline!
-                </p>
-                
-                <div class="pwa-install-benefits">
-                    <h3 data-i18n="pwa_install.modal_benefits_title">Benefícios:</h3>
-                    <ul>
-                        <li data-i18n="pwa_install.benefit_1">Acesso rápido a partir do ecrã inicial</li>
-                        <li data-i18n="pwa_install.benefit_2">Funciona offline</li>
-                        <li data-i18n="pwa_install.benefit_3">Notificações de atualizações</li>
-                        <li data-i18n="pwa_install.benefit_4">Experiência otimizada para dispositivos móveis</li>
-                    </ul>
-                </div>
-                
-                <div class="pwa-install-buttons">
-                    <button class="pwa-install-btn pwa-install-btn-primary" id="pwa-install-btn" data-i18n="pwa_install.install_button">
-                        Instalar Agora
-                    </button>
-                    <button class="pwa-install-btn pwa-install-btn-secondary" id="pwa-later-btn" data-i18n="pwa_install.later_button">
-                        Agora Não
-                    </button>
-                    <button class="pwa-install-btn pwa-install-btn-text" id="pwa-dismiss-btn" data-i18n="pwa_install.dont_show_button">
-                        Não mostrar novamente
-                    </button>
-                </div>
-            </div>
-        `;
-    }
-    
-    document.body.appendChild(overlay);
-    
-    // Add event listeners based on device type
-    if (isIOS) {
-        document.getElementById('pwa-ok-btn').addEventListener('click', handleLaterClick);
-        document.getElementById('pwa-dismiss-btn').addEventListener('click', handleDismissClick);
-    } else {
-        document.getElementById('pwa-install-btn').addEventListener('click', handleInstallClick);
-        document.getElementById('pwa-later-btn').addEventListener('click', handleLaterClick);
-        document.getElementById('pwa-dismiss-btn').addEventListener('click', handleDismissClick);
-    }
-    
-    // Close on overlay click
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-            handleLaterClick();
-        }
-    });
+// ---------- browser ----------
 
-    // Escape closes the modal; Tab is trapped inside it while open
-    overlay.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            handleLaterClick();
-            return;
-        }
-        if (e.key === 'Tab') {
-            const focusable = overlay.querySelectorAll(
-                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-            );
-            if (focusable.length === 0) return;
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    });
+const isIOSDevice = () => /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    // iPadOS identifica-se como Mac
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
-    // Apply current translations if i18n is already loaded
-    // The i18n system will automatically apply translations to elements with data-i18n attributes
-    if (typeof window.applyTranslations === 'function') {
-        window.applyTranslations();
-    }
-}
+const isMobileDevice = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || isIOSDevice();
 
-// Element that had focus before the modal opened, so it can be restored on close
-let elementFocusedBeforeModal = null;
+const isAppInstalled = () => Boolean(window.matchMedia?.('(display-mode: standalone)').matches)
+    || window.navigator.standalone === true
+    || document.referrer.includes('android-app://');
 
-// Show the install modal
-function showInstallModal() {
-    const overlay = document.getElementById('pwa-install-overlay');
-    if (overlay) {
-        elementFocusedBeforeModal = document.activeElement;
-        // Use setTimeout to ensure smooth animation
-        setTimeout(() => {
-            overlay.classList.add('show');
-            const firstButton = overlay.querySelector('.pwa-install-modal button');
-            if (firstButton) firstButton.focus();
-        }, 100);
-    }
-}
-
-// Hide the install modal
-function hideInstallModal() {
-    const overlay = document.getElementById('pwa-install-overlay');
-    if (overlay) {
-        overlay.classList.remove('show');
-        // Remove from DOM after animation
-        setTimeout(() => {
-            overlay.remove();
-        }, 300);
-    }
-    if (elementFocusedBeforeModal && typeof elementFocusedBeforeModal.focus === 'function') {
-        elementFocusedBeforeModal.focus();
-    }
-    elementFocusedBeforeModal = null;
-}
-
-// Handle install button click
-async function handleInstallClick() {
-    if (!deferredPrompt) {
-        console.log('No deferred prompt available');
-        hideInstallModal();
-        return;
-    }
-    
+// localStorage/sessionStorage, ou null se o navegador não os deixar usar (sem eles a escolha
+// "Agora não" não ficava guardada e o convite voltava sempre)
+function storage(name) {
     try {
-        // Show the browser's install prompt
-        deferredPrompt.prompt();
-        
-        // Wait for the user's response
-        const { outcome } = await deferredPrompt.userChoice;
-        
-        console.log(`User response to install prompt: ${outcome}`);
-        
-        if (outcome === 'accepted') {
-            console.log('PWA installation accepted by user');
+        const s = window[name];
+        s.setItem('guiafaro-test', '1');
+        s.removeItem('guiafaro-test');
+        return s;
+    } catch (e) {
+        return null;
+    }
+}
+
+// Texto traduzido, com o português como reserva enquanto o JSON do idioma não chega.
+// O data-i18n fica no elemento para o i18n.js o traduzir se o JSON chegar depois.
+function textEl(tag, className, key, fallback) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.setAttribute('data-i18n', key);
+    node.textContent = window.i18n?.t?.(key) || fallback;
+    return node;
+}
+
+let local = null;
+let session = null;
+let deferredPrompt = null;
+let bar = null;
+
+function canOffer() {
+    return shouldOffer({
+        returning: session.getItem(VISIT_KEY) === 'returning',
+        dismissed: local.getItem(DISMISSED_KEY) === 'true',
+        snoozedUntil: Number(local.getItem(SNOOZED_UNTIL_KEY)) || 0,
+        shownThisVisit: session.getItem(SHOWN_KEY) === '1',
+        page: pageName(location.pathname)
+    });
+}
+
+function snooze() {
+    local.setItem(SNOOZED_UNTIL_KEY, String(snoozeUntil()));
+}
+
+function hide() {
+    if (!bar) return;
+    const hadFocus = bar.contains(document.activeElement);
+    bar.remove();
+    bar = null;
+    // O botão que tinha o foco desapareceu: continuar no conteúdo, sem saltar na página
+    const main = document.getElementById('main-content');
+    if (hadFocus && main) {
+        main.setAttribute('tabindex', '-1');
+        main.focus({ preventScroll: true });
+        main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+    }
+}
+
+async function install() {
+    const prompt = deferredPrompt;
+    deferredPrompt = null;
+    if (prompt) {
+        try {
+            prompt.prompt();
+            const { outcome } = await prompt.userChoice;
+            if (outcome !== 'accepted') snooze();
+        } catch (error) {
+            console.error('Erro ao pedir a instalação:', error);
         }
-        
-        // Clear the deferred prompt
-        deferredPrompt = null;
-        
-        // Hide modal
-        hideInstallModal();
-    } catch (error) {
-        console.error('Error during PWA installation:', error);
-        hideInstallModal();
     }
+    hide();
 }
 
-// Handle "Not Now" button click
-function handleLaterClick() {
-    hideInstallModal();
+function buildBar(ios) {
+    const aside = document.createElement('aside');
+    aside.className = 'pwa-install-bar';
+    aside.id = 'pwa-install-bar';
+    aside.setAttribute('aria-labelledby', 'pwa-install-title');
+
+    const icon = document.createElement('img');
+    icon.className = 'pwa-install-icon';
+    icon.src = siteUrl('assets/branding/pwa/icon-192x192.png');
+    icon.alt = '';
+    icon.width = 40;
+    icon.height = 40;
+
+    const text = document.createElement('div');
+    const title = textEl('p', 'pwa-install-title', 'pwa_install.bar_title', 'Instalar o Faro Formoso');
+    title.id = 'pwa-install-title';
+    text.append(title, textEl('p', 'pwa-install-desc', 'pwa_install.bar_description',
+        'Abre como uma app no ecrã principal e funciona mesmo sem rede.'));
+
+    const main = ios
+        ? textEl('button', 'btn btn-primary', 'pwa_install.ios_how_button', 'Como instalar')
+        : textEl('button', 'btn btn-primary', 'pwa_install.install_button', 'Instalar');
+    const later = textEl('button', 'btn btn-secondary', 'pwa_install.later_button', 'Agora não');
+    const never = textEl('button', 'pwa-install-never', 'pwa_install.dont_show_button', 'Não mostrar novamente');
+    const actions = document.createElement('div');
+    actions.className = 'pwa-install-actions';
+    for (const button of [main, later, never]) button.type = 'button';
+    actions.append(main, later);
+
+    aside.append(icon, text, actions);
+
+    if (ios) {
+        const steps = document.createElement('ol');
+        steps.className = 'pwa-install-steps';
+        steps.id = 'pwa-install-steps';
+        steps.hidden = true;
+        steps.append(
+            textEl('li', '', 'pwa_install.ios_step_1', 'No Safari, toque em Partilhar (o quadrado com uma seta para cima; pode estar no menu ⋯).'),
+            textEl('li', '', 'pwa_install.ios_step_2', 'Escolha «Adicionar ao ecrã principal».'),
+            textEl('li', '', 'pwa_install.ios_step_3', 'Confirme em «Adicionar».')
+        );
+        main.setAttribute('aria-expanded', 'false');
+        main.setAttribute('aria-controls', steps.id);
+        main.addEventListener('click', () => {
+            steps.hidden = !steps.hidden;
+            main.setAttribute('aria-expanded', String(!steps.hidden));
+        });
+        // Logo a seguir ao botão que os mostra
+        aside.append(steps);
+    } else {
+        main.addEventListener('click', install);
+    }
+    aside.append(never);
+
+    later.addEventListener('click', () => {
+        snooze();
+        hide();
+    });
+    never.addEventListener('click', () => {
+        local.setItem(DISMISSED_KEY, 'true');
+        hide();
+    });
+    aside.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hide();
+    });
+    return aside;
 }
 
-// Handle "Don't show again" button click
-function handleDismissClick() {
-    localStorage.setItem('guiafaro-pwa-install-dismissed', 'true');
-    hideInstallModal();
+function show(ios) {
+    // Volta a confirmar: pode ter sido dispensado noutro separador entretanto
+    if (bar || !canOffer() || (!ios && !deferredPrompt)) return;
+    bar = buildBar(ios);
+    document.body.appendChild(bar);
+    session.setItem(SHOWN_KEY, '1');
 }
 
-
-
-// Initialize PWA install prompt
 function initPWAInstallPrompt() {
-    console.log('Initializing PWA install prompt...');
-    
-    // Check if we should show the prompt
-    if (!isMobileDevice()) {
-        console.log('Not a mobile device, skipping PWA install prompt');
-        return;
-    }
-    
-    if (isAppInstalled()) {
-        console.log('App already installed, skipping PWA install prompt');
-        return;
-    }
-    
-    if (hasUserDismissedPermanently()) {
-        console.log('User has dismissed PWA install prompt permanently');
-        return;
-    }
-    
-    // iOS devices don't support beforeinstallprompt, so show manual instructions
+    if (!isMobileDevice() || isAppInstalled()) return;
+    local = storage('localStorage');
+    session = storage('sessionStorage');
+    if (!local || !session) return;
+
+    isReturningVisit(local, session);
+
     if (isIOSDevice()) {
-        console.log('iOS device detected, showing manual installation instructions');
-        
-        // Show iOS install instructions after page load
-        setTimeout(() => {
-            createInstallModal();
-            showInstallModal();
-        }, 3000); // Wait 3 seconds after page load
-        
+        if (canOffer()) setTimeout(() => show(true), SHOW_DELAY_MS);
         return;
     }
-    
-    // Listen for the beforeinstallprompt event (Android and other browsers)
+
     window.addEventListener('beforeinstallprompt', (e) => {
-        console.log('beforeinstallprompt event fired');
-        
-        // Prevent the default browser install prompt
+        // Sem o aviso de instalação do próprio navegador: o convite é este, e só quando canOffer() deixa
         e.preventDefault();
-        
-        // Store the event for later use
         deferredPrompt = e;
-        
-        // Create and show our custom modal
-        createInstallModal();
-        
-        // Show modal after a short delay to ensure page is fully loaded
-        setTimeout(() => {
-            showInstallModal();
-        }, 2000); // Wait 2 seconds after page load
+        if (canOffer()) setTimeout(() => show(false), SHOW_DELAY_MS);
     });
-    
-    // Listen for successful installation
     window.addEventListener('appinstalled', () => {
-        console.log('PWA was installed successfully');
         deferredPrompt = null;
-        hideInstallModal();
+        hide();
     });
 }
 
-// Initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPWAInstallPrompt);
 } else {
     initPWAInstallPrompt();
-}
-
-// Export functions for testing if needed
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        isMobileDevice,
-        isAppInstalled,
-        hasUserDismissedPermanently
-    };
 }

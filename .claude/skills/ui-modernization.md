@@ -30,9 +30,10 @@ Things this design deliberately does **not** do (they were the "AI template" tel
 
 ## Tokens
 
-All colour comes from tokens on `:root` (light) and `body.dark-mode` (dark). High contrast mode
-(`body.high-contrast`, in `accessibility.css`) overrides the same tokens with black/white/yellow.
-Never hardcode a hex in new CSS.
+All colour comes from tokens on `:root` (light) and `html.dark-mode` (dark). High contrast mode
+(`html.high-contrast`, in `accessibility.css`) overrides the same tokens with black/white/yellow.
+Both classes, and the saved font size, are set on `<html>` before the first paint by
+`assets/js/display-prefs.js` (never on `body`). Never hardcode a hex in new CSS.
 
 | Token | Light | Use |
 |---|---|---|
@@ -58,10 +59,19 @@ bottom of `:root` so older stylesheets keep working. Use the new names in new CS
 Radius is nearly square (`--radius-sm` 2px … `--radius-lg` 4px). Shadows (`--shadow-md/lg`) are only
 for things that float above the page: dropdowns, the index panel, toasts, modals.
 
+Stacking uses only the `--z-*` tokens on `:root` (style.css), never a raw number: `raised` 1 ·
+`popover` 10 · `dropdown` 20 · `masthead` 100 · `tab-bar` 200 · `floating` 300 (back to top) · `bar`
+400 (install bar, voice button) · `menu` 500 (accessibility menu, masthead with the Índice panel open) ·
+`modal` 600 · `toast` 700 · `alert` 800 · `skip-link` 900. Maps (`#mapa`, `.map-container`…) are
+`isolation: isolate`, so Leaflet's own z-indexes stay inside the map and never cover a dropdown.
+
 ## Typography
 
 Self-hosted in `assets/fonts/` (SIL OFL, licences alongside), declared with `@font-face` at the top
-of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-range`.
+of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-range`. Not preloaded on
+purpose: measured on a slow connection, the preloads took bandwidth from the CSS and delayed the first
+paint by ~0.2–0.3 s, to remove a small reflow when Fraunces arrives; `optional` would mean Chrome never
+shows Fraunces (not even from the service worker cache).
 
 - **Fraunces** (variable, `opsz` + `wght`) — `--font-display`: `h1`–`h3`, wordmark, ledes, entry
   titles, big numbers (temperatures, phone numbers, emergency numbers, timeline dates).
@@ -73,6 +83,9 @@ of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-ran
   `2xl` fluid ~1.6–2.25 · `3xl` fluid 2.5–4.5rem (page `h1`).
 - Body line-height 1.65; long text capped at `--measure` (68ch).
 - `h4` is body-font bold, not serif.
+- **Sentence case** for every title, button, label and nav item, in PT and EN: only the first word and
+  proper names take a capital ("Limpar filtros", "Onde ir agora", "Farmácias de serviço"; a document's
+  own name, like "Política de Privacidade", may keep its capitals when quoted in running text).
 
 ## Layout
 
@@ -82,10 +95,18 @@ of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-ran
   below). The masthead wordmark is not a heading.
 - Top-level `main > section`s are separated by hairline rules. Their first `h2`/`h3` gets an
   automatic terracotta section number (`01`, `02`… via CSS counters, hidden from assistive tech).
-  Add `.no-number` to opt out.
+  Add `.no-number` to opt out (disclaimers, link lists, the 404 page's links).
+- **Heading outline**: `h1` (hero) → `h2` for each top-level section → `h3` for sub-headings inside it;
+  levels never skip. Section titles are compact (1.375rem, a weak `:where()` rule in style.css); a display
+  section opts in to a large title with a plain class rule (`.emergency-card`, `.tempo-section`,
+  `.off-season`…). A section whose content needs no visible title still gets an `.sr-only` `h2`.
 - "Article" sections (`.service-card`, `.transport-card`, `.info-section`, `.about-section`,
   `.privacy-section`, … or any section with `.is-article`) become a two-column layout ≥ 900px: sticky
   title on the left (4/12), content on the right (8/12).
+- **"Nesta página"** (`.page-toc`, `src/ui/page-toc.js`) for long pages, opt-in with `<main data-page-toc>`:
+  a folded block under the page header on phones; ≥ 900px `main.has-page-toc` turns the left column into
+  a sticky index of the sections (current one in terracotta, `aria-current="location"`) and each section's
+  title goes back above its text. Every listed section needs a fixed `id` in the HTML.
 - Repeated items are **entries**, not cards: a 1px `--rule-strong` top border, serif title, muted
   meta, laid out in auto-fill columns (`.entry-grid`, or the page-family grids in
   `components.css`). Use `.entry` for new ones.
@@ -93,14 +114,25 @@ of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-ran
 ## Site chrome
 
 - **Masthead** (`src/partials/header.html`): kicker + tool row (language, theme, notifications;
-  `accessibility.js` and `voice-navigation.js` append their buttons into `#masthead-tools`), serif
-  wordmark + tagline, global search (injected by `search.js`), then the nav between a heavy and a thin
-  rule.
+  `accessibility.js` and `voice-navigation.js` put their buttons in its `.tool-slot`s), serif wordmark +
+  tagline, global search (`search.js` replaces `.search-slot`), then the nav between a heavy and a thin
+  rule. The slots keep each control's room from the first paint (`html.js`, `html.voice-nav-supported`;
+  "Room for the controls the JS adds" in style.css), so the masthead does not grow when the JS arrives —
+  on a phone the search box alone pushed the page down 58 px, and with 130% text, when the tool row also
+  wrapped, 138 px. A new control the JS adds to the masthead needs its own slot, the same size. The tool row
+  wraps onto a second line with large text; keep it that way. On phones the masthead is
+  compact: smaller wordmark, no tagline and no nav row (the tab bar replaces it). The skip link
+  ("Saltar para o conteúdo", `.skip-link`) is the first element of the partial, so it is the first
+  thing Tab reaches; it targets `#main-content`, which every page's `<main>` has.
 - **Nav** (`src/partials/navigation.html`): max 7 primary links + favourites + the **Índice** button,
   which opens a panel listing every page in numbered groups (behaviour in `src/core/main.js`:
   `aria-expanded`, Esc and click-outside close). Current page = terracotta underline via
   `aria-current="page"` (set in `main.js`). New pages go in the index panel; only promote to the
   primary row if it's top-7 important.
+- **Tab bar** (phones, `src/partials/footer.html`): Início · Mapa · Saúde · Hoje · Índice. Its Índice button
+  opens the same panel, which on phones sits just above the bar wherever the page is scrolled (focus
+  moves into it; Esc returns to the button). Favourites are in the panel. Keep labels short and use the
+  same name for a page everywhere ("Lazer", "O que fazer hoje" / "Hoje").
 - **Colophon** (`src/partials/footer.html`): dark ink band, columns for mission, sources, project
   links, donation.
 - **Icons**: `<svg class="icon" aria-hidden="true"><use href="#i-name"></use></svg>`, ids listed in
@@ -120,21 +152,53 @@ of `style.css`. `font-display: swap`, latin + latin-ext subsets via `unicode-ran
   `.schedule-box`, `.highlight-box`, …) map onto the same look.
 - **Tags**: `.tag` (and legacy `.activity-tag`, `.servico-badge`, …) — 1px outline, small caps-ish,
   no fill.
-- **Filters**: `.filter-btn` / `.filter-checkbox` — outline; selected = solid ink.
+- **Filters**: `.filter-btn` / `.filter-checkbox` — outline; selected = solid ink. Each group of
+  filters is a `<fieldset>` with a `<legend>` (restaurants, hotels), so a screen reader names the group.
+- **Search boxes**: one clear button only — the site's `×` (`#clear-search`, `.search-clear-btn`,
+  `hidden` while the box is empty, shown with `.hidden = false`); the browser's own cancel button is
+  hidden in those boxes.
+- **Toasts** (`.notification`): ink background, paper text, `--radius-sm`, `--shadow-lg`, no coloured
+  stripe (an error toast uses `--danger` as its background); `width: max-content` capped at
+  `min(92vw, 28rem)` (with `left: 50%` alone it wraps at half the screen); above the tab bar on phones.
+  Screen readers get the text from one persistent `role="status"` region, not from a new element each
+  time (see `showToast` in `src/ui/voice-navigation.js`).
 - **Tables**: plain semantic markup; ruled, small-caps header, tabular numerals. Wrap wide tables in
   `.table-scroll`.
-- **Home** (`index.html`): `.home-hero` (headline + Arco da Vila line drawing), `.urgent-line`
-  (112 / SNS 24 / pharmacies / where to go now — keep it; it's the fastest path to urgent help),
+- **Home** (`index.html`): `.urgent-line` first in `<main>`, right under the nav (112 / SNS 24 /
+  pharmacies / where to go now — keep it there; it must be on the first screen at every size), then
+  `.home-hero` (headline + Arco da Vila line drawing),
   `.fact-row` (weather + municipality), `.section-index` (numbered table of contents),
   `.home-closing`.
+- **Phone numbers**: always a `tel:` link, so a phone can call with one tap. On its own after a
+  label: `<a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>`. Inside a
+  translated sentence: a plain `<a href="tel:…">` in the `pt.json`/`en.json` value (on a `<span>`, add
+  `data-i18n-html="true"`). Emergency grids: the whole `<a class="emergency-item" href="tel:…">` is the
+  link. Numbers from data: `phoneLink()` from `src/utils/phone-link.js`. `npm run check` fails on a
+  9-digit number without a link; short numbers (112, 1400) are up to you.
+- **Install invitation** (`pwa-install.css`, `src/utils/pwa-install-prompt.js`): a bar at the
+  bottom, above the tab bar — never a modal, never takes focus, never on the health pages.
+- **Triage** (`.triage-now`, `saude-onde-ir-agora.html`): the page opens with "Qual é a gravidade?" —
+  risk to life → 112 (red `.btn-call-large`) first, then SNS 24. The 112 button stays on the first phone
+  screen; don't put anything above it but the page header.
+- **Map page** (`mapa.html`): map first on phones — only the title, the buttons and one sideways-scrolling
+  row of category chips (`.filtros-chips`) come before it; status, intro, search, list and layers follow.
+  ≥ 1024px: controls and list on the left, the map sticky on the right (`#mapa-section` grid).
+- **Listing cards** (restaurants, hotels — `src/utils/listing-card.js`): small-caps meta line
+  (`.listing-meta`: type · category · zone · price), serif name, the description in body ink
+  (`.listing-description`), then address / hours / phone with sprite icons (`.listing-details`, labels for
+  screen readers only). No label/value tables; prices in ink.
+- **Long filter sets** fold into `<details class="filters-section">`; the summary shows how many are on
+  (`.filters-active-count`), so a folded panel still tells the list is filtered.
+- **Alerts** (`alerts.css`, `src/ui/alerts.js`): only `warning`/`important` get `role="alert"`
+  (interrupts a screen reader); the rest are `role="status"`.
 - **Map pins**: `.map-pin` with `--pin` colour + sprite icon, used in Leaflet `divIcon`s.
 - Page families (`components.css`): timeline, emergency numbers, recycling bins (the one place
   literal colour is information), hotel/restaurant entries, simulators, premium guide, offline.
 
 ## Dark mode
 
-Token-driven only: `body.dark-mode` redefines the tokens and everything re-themes. **Do not add
-`body.dark-mode .component { … }` rules** — if something looks wrong in dark mode, it's using a
+Token-driven only: `html.dark-mode` redefines the tokens and everything re-themes. **Do not add
+`html.dark-mode .component { … }` rules** — if something looks wrong in dark mode, it's using a
 hardcoded colour; switch it to a token. The only exceptions are the colophon background and text on
 saturated fills (`.btn-call-large`, `.map-pin`, `.favorites-count`).
 
@@ -149,6 +213,8 @@ saturated fills (`.btn-call-large`, `.map-pin`, `.favorites-count`).
 - [ ] Dynamic updates use `aria-live` (see `alerts.js`, weather widget).
 - [ ] Respect `prefers-reduced-motion` (global rule in `style.css`).
 - [ ] Works at 200% zoom and with the a11y font-size control (it scales the root `font-size`).
+- [ ] `hidden` really hides: a global `[hidden] { display: none !important }` in `style.css` beats
+  any component `display`, so no per-component `X[hidden]` rules are needed.
 
 ## Rules
 
@@ -172,9 +238,11 @@ saturated fills (`.btn-call-large`, `.map-pin`, `.favorites-count`).
 
 1. [ ] Uses `metaCommon`, `header`, `footer`, `scriptsCommon` partials.
 2. [ ] Opens with `<section class="hero">` + single `<h1>` + lede.
-3. [ ] Listed in `vite.config.js`, the Índice panel, and `sitemap.xml`.
+3. [ ] Listed in `htmlPages` (`scripts/pages.mjs`), the Índice panel, and `sitemap.xml`.
 4. [ ] No inline styles; only tokens; only shared components (or a new family in `components.css`).
 5. [ ] PT + EN strings.
 6. [ ] Accessibility checklist above.
-7. [ ] If it should work offline: added to `sw.js` `HTML_PAGES`, `CACHE_VERSION` bumped.
+7. [ ] Offline: every page is saved by the service worker once it has been opened with a connection.
+   Only a page that must work offline before its first visit (like the health pages) goes in `sw.js`
+   `PRECACHE_URLS`, PT and `/en/`, with `CACHE_VERSION` bumped.
 8. [ ] Verified with a real build: `docker exec cidadedefaro-dev sh -c "cd /app && npm run build"`.

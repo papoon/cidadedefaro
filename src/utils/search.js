@@ -917,7 +917,7 @@ function createSearchInterface() {
                 aria-controls="search-results-listbox"
                 aria-autocomplete="list"
             />
-            <button id="search-clear-btn" class="search-clear-btn" title="Limpar pesquisa" aria-label="Limpar pesquisa" data-i18n="ui.clear_search" data-i18n-attr="title,aria-label">
+            <button type="button" id="search-clear-btn" class="search-clear-btn" title="Limpar pesquisa" aria-label="Limpar pesquisa" data-i18n="ui.clear_search" data-i18n-attr="title,aria-label" hidden>
                 <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
             </button>
         </div>
@@ -1118,9 +1118,13 @@ function initializeGlobalSearch() {
     // Se as traduções já tiverem carregado (JSON em cache), o i18n.js não volta a passar por aqui
     applyTranslations(searchInterface, { search: t('search'), ui: t('ui') });
     
-    // Inserir antes da navegação
+    // No lugar reservado no cabeçalho (src/partials/header.html), que já ocupa o espaço da caixa
+    // desde o primeiro desenho; sem ele, antes da navegação
+    const slot = header.querySelector('#search-slot');
     const nav = header.querySelector('nav');
-    if (nav) {
+    if (slot) {
+        slot.replaceWith(searchInterface);
+    } else if (nav) {
         header.insertBefore(searchInterface, nav);
     } else {
         header.appendChild(searchInterface);
@@ -1160,7 +1164,7 @@ function initializeGlobalSearch() {
     // Escolher uma sugestão: pesquisar já esse termo
     function chooseSuggestion(text) {
         searchInput.value = text;
-        clearBtn.style.display = 'block';
+        clearBtn.hidden = false;
         clearTimeout(searchTimeout);
         runSearch();
         searchInput.focus();
@@ -1223,13 +1227,13 @@ function initializeGlobalSearch() {
         loadPlaces();
 
         if (query.length < 2) {
-            clearBtn.style.display = query ? 'block' : 'none';
+            clearBtn.hidden = !query;
             if (searchStatus) searchStatus.textContent = '';
             showSuggestionsOnly(query);
             return;
         }
 
-        clearBtn.style.display = 'block';
+        clearBtn.hidden = false;
 
         // Debounce
         searchTimeout = setTimeout(runSearch, 300);
@@ -1239,7 +1243,7 @@ function initializeGlobalSearch() {
     clearBtn.addEventListener('click', function() {
         searchInput.value = '';
         closeResults();
-        clearBtn.style.display = 'none';
+        clearBtn.hidden = true;
         searchInput.focus();
     });
 
@@ -1248,7 +1252,7 @@ function initializeGlobalSearch() {
         if (e.key === 'Escape') {
             searchInput.value = '';
             closeResults();
-            clearBtn.style.display = 'none';
+            clearBtn.hidden = true;
             return;
         }
 

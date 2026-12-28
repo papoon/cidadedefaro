@@ -2,6 +2,7 @@
 // Funções puras (recebem texto, devolvem problemas), para se poderem testar com data simulada.
 
 import { daysSince, isStale, VERIFIED_MAX_DAYS } from '../src/utils/stale.js';
+import { isDialable } from '../src/utils/sanitize.js';
 
 export { VERIFIED_MAX_DAYS };
 
@@ -10,11 +11,9 @@ const withoutComments = (text) => text.replace(/<!--[\s\S]*?-->/g, '');
 /**
  * Número utilizável num link: só dígitos, com "+" opcional no início.
  * Aceita números curtos (112, 1400, 116111), nacionais (9 dígitos) e internacionais (+351…).
+ * A mesma regra que o site usa para criar links a partir dos dados (telHref em src/utils/sanitize.js).
  */
-export function isValidPhone(number) {
-    if (number.startsWith('+351')) return /^\+351\d{9}$/.test(number);
-    return /^(\d{3,6}|\d{9}|\+[1-9]\d{7,14})$/.test(number);
-}
+export const isValidPhone = isDialable;
 
 /**
  * Links tel:/sms: mal formados
@@ -110,10 +109,11 @@ const isScriptUrl = (value) => /^[\x00-\x20]*(?:javascript|vbscript):/i.test(dec
 // Traduções: entram com innerHTML (src/intl/apply-translations.js), por isso só esta marcação passa
 const TRANSLATION_TAGS = { strong: new Set(), em: new Set(), a: new Set(['href', 'target', 'rel']) };
 const SAFE_TRANSLATION_HREF = /^(?:https:\/\/[^\s"'<>`]+|mailto:[^\s"'<>`?&%]+|(?!\/\/)[\w.\/-]*(?:#[\w-]+)?)$/i;
+const isSafeTranslationHref = (value) => SAFE_TRANSLATION_HREF.test(value) || (value.startsWith('tel:') && isDialable(value.slice(4)));
 const SAFE_REL = /^(?:noopener|noreferrer|nofollow|external)(?:\s+(?:noopener|noreferrer|nofollow|external))*$/;
 
 /**
- * Marcação não permitida numa tradução. Só <strong>, <em> e <a> (href https:, mailto: ou uma página do
+ * Marcação não permitida numa tradução. Só <strong>, <em> e <a> (href https:, mailto:, tel: ou uma página do
  * site; target="_blank"; rel noopener/noreferrer). Nada de <img>, <script>, on*, style, javascript:…
  * @param {string} text - valor de pt.json/en.json
  * @returns {string[]} um texto por problema
@@ -137,7 +137,7 @@ export function translationHtmlProblems(text) {
         const allowed = TRANSLATION_TAGS[tag.name];
         for (const [name, value] of tag.attrs) {
             if (!allowed.has(name)) problems.push(`${short(tag.raw)}: atributo "${name}" não permitido`);
-            else if (name === 'href' && !SAFE_TRANSLATION_HREF.test(value)) problems.push(`${short(tag.raw)}: href "${short(value)}" não permitido (só https:, mailto: ou páginas do site)`);
+            else if (name === 'href' && !isSafeTranslationHref(value)) problems.push(`${short(tag.raw)}: href "${short(value)}" não permitido (só https:, mailto:, tel: ou páginas do site)`);
             else if (name === 'target' && value !== '_blank') problems.push(`${short(tag.raw)}: target "${value}" não permitido (só _blank)`);
             else if (name === 'rel' && !SAFE_REL.test(value)) problems.push(`${short(tag.raw)}: rel "${value}" não permitido`);
         }
@@ -157,6 +157,97 @@ export function translationValueProblems(value) {
         return [`valor do tipo ${kind} não permitido (só strings; agrupar com objetos)`];
     }
     return translationHtmlProblems(value);
+}
+
+// ---------- telefones sem link ----------
+
+/**
+ * Texto e etiquetas de um HTML, por ordem: { text, index } ou { tag, index }. Ignora comentários e o
+ * conteúdo de <script>/<style>; um "<" que não abre uma etiqueta fica no texto. index é a posição no
+ * HTML original (para o número da linha).
+ */
+function* htmlTokens(html) {
+    const src = html.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+    const lt = /<(?=[a-zA-Z\/])/g;
+    let textStart = 0;
+    let search = 0;
+    for (;;) {
+        lt.lastIndex = search;
+        const m = lt.exec(src);
+        if (!m) break;
+        TAG.lastIndex = m.index;
+        const t = TAG.exec(src);
+        if (!t) {
+            search = m.index + 1;
+            continue;
+        }
+        if (m.index > textStart) yield { text: src.slice(textStart, m.index), index: textStart };
+        const tag = { closing: t[1] === '/', name: t[2].toLowerCase(), ...parseAttributes(t[3]), raw: t[0] };
+        yield { tag, index: m.index };
+        textStart = search = m.index + t[0].length;
+        if (!tag.closing && (tag.name === 'script' || tag.name === 'style')) {
+            const end = src.toLowerCase().indexOf(`</${tag.name}`, search);
+            textStart = search = end === -1 ? src.length : end;
+        }
+    }
+    if (textStart < src.length) yield { text: src.slice(textStart), index: textStart };
+}
+
+const lineAt = (text, index) => text.slice(0, index).split('\n').length;
+const isTelLink = (tag) => tag.name === 'a' && !tag.closing && /^\s*tel:/i.test(new Map(tag.attrs).get('href') ?? '');
+
+// Número português de 9 dígitos (fixo, móvel, 800/808), com ou sem +351, separado por espaços ou pontos.
+// Os números curtos (112, 144, 1400) não se distinguem de outros números: esses não se verificam.
+const SEP = '(?:[\\s.]|&nbsp;|&#160;)';
+const PHONE_IN_TEXT = new RegExp(`(?<![\\d+\\-/.,])(?:\\+351${SEP}?)?[2-9]\\d{2}(?:${SEP}?\\d){6}(?![\\d\\-])`, 'g');
+
+/**
+ * Números de telefone escritos fora de um link tel:. Num telemóvel, tocar no número tem de abrir a
+ * chamada: <a href="tel:289870870" class="phone-link" translate="no">289 870 870</a>.
+ * @param {string} html - uma página, um partial ou um valor de pt.json/en.json
+ * @returns {{ number: string, line: number }[]}
+ */
+export function phonesWithoutLink(html) {
+    const text = String(html);
+    const found = [];
+    let inTelLink = false;
+    for (const token of htmlTokens(text)) {
+        if (token.tag) {
+            if (token.tag.name === 'a') inTelLink = isTelLink(token.tag);
+            continue;
+        }
+        if (inTelLink) continue;
+        for (const m of token.text.matchAll(PHONE_IN_TEXT)) {
+            found.push({ number: m[0].replace(/&nbsp;|&#160;/g, ' '), line: lineAt(text, token.index + m.index) });
+        }
+    }
+    return found;
+}
+
+/**
+ * Elementos cujo conteúdo vem de uma tradução (data-i18n sem data-i18n-attr), como os trata
+ * src/intl/apply-translations.js. inTelLink: o elemento é ou está dentro de um link tel:.
+ * markup: a tradução entra como HTML (innerHTML); num <span> sem data-i18n-html="true" entra como
+ * texto, e um <a> ou <strong> da tradução aparecia escrito na página.
+ * @param {string} html
+ * @returns {{ key: string, markup: boolean, inTelLink: boolean, line: number }[]}
+ */
+export function translatedContent(html) {
+    const text = String(html);
+    const found = [];
+    let inTelLink = false;
+    for (const token of htmlTokens(text)) {
+        const { tag } = token;
+        if (!tag) continue;
+        if (tag.name === 'a') inTelLink = isTelLink(tag);
+        if (tag.closing) continue;
+        const attrs = new Map(tag.attrs);
+        const key = attrs.get('data-i18n');
+        if (!key || attrs.has('data-i18n-attr')) continue;
+        const markup = attrs.get('data-i18n-html') === 'true' || tag.name !== 'span';
+        found.push({ key, markup, inTelLink, line: lineAt(text, token.index) });
+    }
+    return found;
 }
 
 /** Diretivas de uma CSP: Map nome -> [valores]. */

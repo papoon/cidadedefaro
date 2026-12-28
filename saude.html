@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pages.health_title">Centros de Saúde e USF em Faro: Contactos - Faro Formoso</title>
+    <title data-i18n="pages.health_title">Centros de saúde e USF em Faro: Contactos - Faro Formoso</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Telefones das USF Al-Gharb, Farol, Golfinho, Ossónoba e Ria Formosa (Faro e Montenegro), do Hospital de Faro e das farmácias, com moradas e mapa." data-i18n="meta.saude.description" data-i18n-attr="content">
@@ -20,7 +20,7 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://faroformoso.pt/saude.html">
-    <meta property="og:title" content="Centros de Saúde e USF em Faro: Contactos" data-i18n="meta.saude.og_title" data-i18n-attr="content">
+    <meta property="og:title" content="Centros de saúde e USF em Faro: Contactos" data-i18n="meta.saude.og_title" data-i18n-attr="content">
     <meta property="og:description" content="Telefones das USF, do Hospital de Faro e das farmácias, com moradas e mapa." data-i18n="meta.saude.og_description" data-i18n-attr="content">
     <meta property="og:site_name" content="Faro Formoso">
     <meta property="og:locale" content="pt_PT">
@@ -28,7 +28,7 @@
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Centros de Saúde e USF em Faro: Contactos" data-i18n="meta.saude.og_title" data-i18n-attr="content">
+    <meta name="twitter:title" content="Centros de saúde e USF em Faro: Contactos" data-i18n="meta.saude.og_title" data-i18n-attr="content">
     <meta name="twitter:description" content="Telefones das USF, do Hospital de Faro e das farmácias, com moradas e mapa." data-i18n="meta.saude.og_description" data-i18n-attr="content">
     
     <!-- Security Headers -->
@@ -43,7 +43,7 @@
 
     <main id="main-content" role="main">
         <section class="hero">
-            <h1 data-i18n="health.hero_title">Saúde e Serviços Essenciais</h1>
+            <h1 data-i18n="health.hero_title">Saúde e serviços essenciais</h1>
             <p data-i18n="health.hero_description">Informações sobre hospitais, centros de saúde, farmácias e contactos de emergência em Faro.</p>
             
             <!-- Quick Access Link -->
@@ -58,11 +58,11 @@
 
         <!-- Hospital de Faro -->
         <section class="service-card" id="hospital-faro" data-favorite="service">
-            <h3><span data-i18n="health.hospital_title">Hospital de Faro</span></h3>
+            <h2><span data-i18n="health.hospital_title">Hospital de Faro</span></h2>
             <div class="service-info">
                 <p><strong data-i18n="saude.nome">Nome:</strong> <span data-i18n="health.hospital_name">Unidade Local de Saúde do Algarve – Hospital de Faro</span></p>
                 <p><strong data-i18n="saude.morada">Morada:</strong> <span translate="no">Rua Leão Penedo, 8000-386 Faro</span></p>
-                <p><strong data-i18n="saude.telefone">Telefone:</strong> 289 891 100</p>
+                <p><strong data-i18n="saude.telefone">Telefone:</strong> <a href="tel:289891100" class="phone-link" translate="no">289 891 100</a></p>
                 <p><strong data-i18n="saude.urgncias">Urgências:</strong> <span data-i18n="health.available_24h">Disponível 24 horas</span></p>
                 <p><strong data-i18n="saude.servios">Serviços:</strong> <span data-i18n="health.hospital_services">Urgências gerais, cirurgia, medicina interna, pediatria, obstetrícia, e outras especialidades</span></p>
             </div>
@@ -74,7 +74,7 @@
 
         <!-- Centros de Saúde (dados: OpenStreetMap, verificados em 2026-11) -->
         <section class="service-card" id="centros-de-saude" data-favorite="service">
-            <h3><span data-i18n="health.centers_title">Centros de Saúde</span></h3>
+            <h2><span data-i18n="health.centers_title">Centros de saúde</span></h2>
             <div class="service-info">
                 <ul class="location-list">
                     <li>
@@ -113,7 +113,7 @@
 
         <!-- Farmácias -->
         <section class="service-card" data-favorite="service" id="farmacias-section">
-            <h3><span data-i18n="health.pharmacies_title">Farmácias</span></h3>
+            <h2><span data-i18n="health.pharmacies_title">Farmácias</span></h2>
             <div class="service-info">
                 <p><strong data-i18n="health.label_info">Informação:</strong> <span data-i18n="health.pharmacies_info">Existem várias farmácias em Faro, com escala de serviço noturno rotativa.</span></p>
                 <p><strong data-i18n="health.patacao_label">Farmácia no Patacão:</strong> <a href="saude.html#farm-13" translate="no">Farmácia Huguette Ribeiro</a></p>
@@ -121,13 +121,13 @@
                     <!-- Farmácias serão carregadas dinamicamente via JavaScript -->
                 </ul>
                 <button type="button" id="btn-ver-mais-farmacias" class="btn-ver-mais" aria-expanded="false" data-i18n="health.show_more_pharmacies">Ver mais farmácias</button>
-                     <p><strong data-i18n="health.label_pharmacies_on_duty">Farmácias de Serviço:</strong> <span data-i18n="health.pharmacies_on_duty_info">Para saber que farmácia está de serviço, ligue para a Linha 1400 ou consulte</span> <a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" translate="no">farmaciasdeservico.net</a></p>
+                     <p><strong data-i18n="health.label_pharmacies_on_duty">Farmácias de serviço:</strong> <span data-i18n="health.pharmacies_on_duty_info" data-i18n-html="true">Para saber que farmácia está de serviço, ligue para a linha <a href="tel:1400">1400</a> ou consulte</span> <a href="https://www.farmaciasdeservico.net" target="_blank" rel="noopener noreferrer" translate="no">farmaciasdeservico.net</a></p>
             </div>
         </section>
 
         <!-- Qualidade do ar e pólenes (src/data/ar-uv.js - Open-Meteo / CAMS) -->
         <section class="service-card" aria-labelledby="air-title">
-            <h3 id="air-title"><span data-i18n="air.title">Qualidade do Ar e Pólenes</span></h3>
+            <h2 id="air-title"><span data-i18n="air.title">Qualidade do ar e pólenes</span></h2>
             <p data-i18n="air.intro">Útil para quem tem asma, alergias ou problemas respiratórios.</p>
             <div id="air-quality" class="live-data" aria-live="polite">
                 <p class="live-data-note" data-i18n="live_data.loading">A carregar…</p>
@@ -136,19 +136,19 @@
 
         <!-- Contactos de Emergência -->
         <section class="service-card" data-favorite="service" id="saude-mental" aria-labelledby="mental-title" data-verified="2026-12-21">
-            <h3 id="mental-title"><span data-i18n="mental.title">Saúde Mental e Cuidados Continuados</span></h3>
+            <h2 id="mental-title"><span data-i18n="mental.title">Saúde mental e cuidados continuados</span></h2>
             <div class="contact-box">
-                <h4><span data-i18n="mental.now_title">Precisa de falar com alguém agora</span></h4>
+                <h3><span data-i18n="mental.now_title">Precisa de falar com alguém agora</span></h3>
                 <ul>
                     <li><strong><span data-i18n="mental.sns_label">SNS 24, opção 4:</span></strong> <a href="tel:808242424" class="phone-link" translate="no">808 24 24 24</a> – <span data-i18n="mental.sns_desc">aconselhamento psicológico, 24 horas. Também atende em inglês.</span></li>
-                    <li><strong><span data-i18n="mental.l1411_label">Linha de Prevenção do Suicídio:</span></strong> <a href="tel:1411" class="phone-link" translate="no">1411</a> – <span data-i18n="mental.l1411_desc">gratuita e confidencial, 24 horas.</span></li>
+                    <li><strong><span data-i18n="mental.l1411_label">Linha de prevenção do suicídio:</span></strong> <a href="tel:1411" class="phone-link" translate="no">1411</a> – <span data-i18n="mental.l1411_desc">gratuita e confidencial, 24 horas.</span></li>
                     <li><strong><span data-i18n="mental.danger_label">Perigo de vida imediato:</span></strong> <a href="tel:112" class="phone-link" translate="no">112</a></li>
                 </ul>
             </div>
             <div class="service-info">
-                <h4><span data-i18n="mental.followup_title">Acompanhamento</span></h4>
+                <h3><span data-i18n="mental.followup_title">Acompanhamento</span></h3>
                 <p><span data-i18n="mental.followup_desc">Para consultas de psicologia ou psiquiatria no SNS, fale com o seu médico de família: é ele que encaminha para o hospital.</span></p>
-                <h4><span data-i18n="mental.rncci_title">Cuidados continuados e apoio em casa</span></h4>
+                <h3><span data-i18n="mental.rncci_title">Cuidados continuados e apoio em casa</span></h3>
                 <p><span data-i18n="mental.rncci_desc">A Rede Nacional de Cuidados Continuados Integrados (RNCCI) dá internamento para recuperar ou enfermagem em casa a quem perdeu autonomia. Não se pede diretamente: no hospital, fale com a equipa de gestão de altas; em casa, com o médico, o enfermeiro ou o assistente social do centro de saúde.</span></p>
                 <p><a href="https://www.sns24.gov.pt/tema/saude-mental/" target="_blank" rel="noopener noreferrer" class="external-link" data-i18n="mental.link_sns">Saúde mental (SNS 24)</a> <a href="idosos.html#cuidadores" data-i18n="mental.link_carers">Cuidadores informais</a></p>
             </div>
@@ -156,24 +156,24 @@
         </section>
 
         <section class="service-card" id="contactos-emergencia" data-favorite="service">
-            <h3 data-i18n="health.emergency_contacts_title">Contactos de Emergência</h3>
+            <h2 data-i18n="health.emergency_contacts_title">Contactos de emergência</h2>
             <div class="service-info">
-                <p><strong data-i18n="saude.nota_importante">Nota importante:</strong> <span data-i18n="health.emergency_call_prefix">Em caso de emergência médica grave, ligue sempre para o</span> <strong data-i18n="saude.112">112</strong>.</p>
-                <p data-i18n="health.sns24_available" data-i18n-html="true">A <strong>SNS 24 (808 24 24 24)</strong> está disponível 24 horas para aconselhamento de saúde não urgente.</p>
+                <p><strong data-i18n="saude.nota_importante">Nota importante:</strong> <span data-i18n="health.emergency_call_prefix">Em caso de emergência médica grave, ligue sempre para o</span> <strong><a href="tel:112" translate="no">112</a></strong>.</p>
+                <p data-i18n="health.sns24_available" data-i18n-html="true">A <strong>SNS 24 (<a href="tel:808242424">808 24 24 24</a>)</strong> está disponível 24 horas para aconselhamento de saúde não urgente.</p>
             </div>
             <div class="emergency-grid">
-                <div class="emergency-item">
-                    <div class="label" data-i18n="health.general_emergency">Emergência Geral</div>
-                    <div class="number">112</div>
-                </div>
-                <div class="emergency-item">
+                <a class="emergency-item" href="tel:112">
+                    <div class="label" data-i18n="health.general_emergency">Emergência geral</div>
+                    <div class="number" translate="no">112</div>
+                </a>
+                <a class="emergency-item" href="tel:808242424">
                     <div class="label" translate="no">SNS 24</div>
-                    <div class="number">808 24 24 24</div>
-                </div>
+                    <div class="number" translate="no">808 24 24 24</div>
+                </a>
             </div>
             <div>
                 <a href="saude-onde-ir-agora.html" class="btn-maps" data-i18n="health.see_all_emergency">
-                    Ver Todos os Contactos de Emergência
+                    Ver todos os contactos de emergência
                 </a>
                 <p data-i18n="health.see_all_emergency_desc">
                     Acesso rápido a urgências, centros de saúde, farmácias de serviço e mais informações detalhadas.
@@ -183,13 +183,13 @@
 
         <!-- Mapa com Localizações -->
         <section class="service-card">
-            <h3 data-i18n="health.services_map_title">Mapa de Serviços de Saúde</h3>
+            <h2 data-i18n="health.services_map_title">Mapa de serviços de saúde</h2>
             <p data-i18n="saude.localizao_dos_principais_servios_de_sade">Localização dos principais serviços de saúde em Faro:</p>
             <div id="mapa-saude"></div>
         </section>
         <!-- Aviso médico (reutiliza as chaves de saude-onde-ir-agora) -->
-        <section class="disclaimer" role="complementary" aria-labelledby="disclaimer-title">
-            <h4 id="disclaimer-title" data-i18n="health_now.disclaimer_title">Aviso Importante</h4>
+        <section class="disclaimer no-number" role="complementary" aria-labelledby="disclaimer-title">
+            <h2 id="disclaimer-title" data-i18n="health_now.disclaimer_title">Aviso importante</h2>
             <p data-i18n="health_now.disclaimer_text">
                 Esta página fornece informação de caráter geral e não substitui o aconselhamento, diagnóstico ou tratamento médico profissional. 
                 Em caso de dúvida ou emergência médica, contacte sempre um profissional de saúde qualificado ou ligue para o 112. 

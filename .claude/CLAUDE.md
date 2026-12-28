@@ -38,7 +38,8 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   `assets/lang/pt.json` / `assets/lang/en.json`. When adding a `data-i18n` key, add it to **both** files with an
   actual translation — don't copy the Portuguese string into `en.json` as a placeholder and forget it (this has
   shipped broken before, e.g. `guia_premium.*` keys). Prefer clean, semantic key names (`section.field_name`)
-  over auto-generated accent-stripped slugs.
+  over auto-generated accent-stripped slugs. Titles, buttons and labels are in sentence case in both languages
+  (UI skill, Typography).
 - Never render user-supplied or dynamic content via `innerHTML`/string-interpolated HTML (e.g. in `src/ui/alerts.js`).
   Build DOM nodes with `createElement`/`textContent` instead — this codebase had a real XSS bug from exactly this pattern.
   The two remaining templates that take translated text (`src/ui/accessibility.js`, `src/ui/voice-navigation.js`)
@@ -47,7 +48,7 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   (external links) or `isSameOriginUrl` (site pages) from `src/utils/sanitize.js` before becoming an `href`;
   anything else is shown as plain text. Favourites only ever link to this site.
 - Translations are inserted with `innerHTML` (`src/intl/apply-translations.js`), so a value in `pt.json`/`en.json`
-  may only contain `<strong>`, `<em>` and `<a href>` (https:, `mailto:` or a site page; `target="_blank"`,
+  may only contain `<strong>`, `<em>` and `<a href>` (https:, `mailto:`, `tel:` or a site page; `target="_blank"`,
   `rel="noopener noreferrer"`). `npm run check` fails on any other markup or attribute. Every leaf value must be a
   string — group with objects, never arrays/numbers: a non-string would skip the markup check, so the check
   rejects it and `applyTranslations` ignores it.
@@ -66,11 +67,40 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
 - The "perto de mim" Overpass query rounds the person's position to 3 decimals (~100 m, `aproximarCoordenada` in
   `src/data/mapa.js`), as the privacy policy says. Any new request that carries the user's position must be at
   least as coarse — and the policy (`privacy.*` keys + `politica-privacidade.html`) updated if what is sent changes.
+- Every phone number is a `tel:` link (patterns in the UI skill: `.phone-link`, a plain `<a href="tel:…">` inside
+  translations, `phoneLink()` for numbers from data). A number that is the whole content of an element needs no
+  translation key: no `data-i18n` on it.
+- The install invitation (`src/utils/pwa-install-prompt.js`) is a non-modal bar: from the second visit, once per
+  visit, never on `saude.html`/`saude-onde-ir-agora.html`. It stores only whether the site was visited before, the
+  "Agora não" date (30 days) and "Não mostrar novamente". If what it stores changes, update `privacy.local_data_item2`.
+- Phones (≤768px) navigate with the tab bar in `src/partials/footer.html`: Início · Mapa · Saúde · Hoje · Índice. The
+  masthead nav row is hidden there, so the tab bar's "Índice" button opens the same `#nav-index` panel as the
+  masthead one (every `[aria-controls="nav-index"]` button is a toggle, `initNavIndex` in `src/core/main.js`);
+  favourites are reached through that panel. One name per page across nav, index, tab bar and `<h1>`: "Lazer" for
+  `lazer.html`, "O que fazer hoje" for `oque-fazer-hoje.html` (tab bar: "Hoje").
+- Long pages get the "Nesta página" index with `<main … data-page-toc>` plus
+  `<script type="module" src="src/ui/page-toc.js">` (today: `viver-em-faro.html`, `problemas-frequentes.html`). It lists
+  each `main > section` with a leading `h2`/`h3` and a fixed `id` written in the HTML: ids are never generated from
+  the heading text, so links work in both languages. A section without an id is left out (`tests/page-toc.test.js`
+  checks both pages).
+- Restaurant and hotel cards are built from `src/utils/listing-card.js` (meta line, description, details with
+  icons). Values from the data ("Tradicional", "Centro"…) are shown through the matching filter key
+  (`VALUE_KEYS` in `src/data/restaurantes.js` / `hoteis.js`): a new category or zone needs that key in both
+  language files.
 - Keep the site fully static — no backend/server-side logic. Data comes from public/open APIs and sources listed in the root [README.md](../README.md).
 - Respect accessibility (WCAG) and dark-mode support already present in `src/ui/accessibility.js` and site-wide styles.
 - Newer pages have gone in without being linked from `src/partials/navigation.html` and without a `sitemap.xml`
   entry (e.g. `saude-onde-ir-agora.html`) — when adding a page, add both, not just the `scripts/pages.mjs` entry.
-  `npm run check` lists everything a new page still needs (sitemap PT + `/en/`, hreflang, `sw.js`, meta keys).
+  `npm run check` lists everything a new page still needs (sitemap PT + `/en/`, hreflang, meta keys).
+- `assets/js/display-prefs.js` is a classic script in `<head>` (`src/partials/meta-common.html`; the build moves it
+  after the stylesheets, `scripts/head-order.mjs`) that runs before the first paint: it sets `html.dark-mode`,
+  `html.high-contrast` and the root font size from storage, plus `html.js`, `html.voice-nav-supported` and
+  `html.notifications-unsupported`. It repeats the storage keys of `src/ui/ux.js`/`accessibility.js` and the support
+  tests of `voice-navigation.js`/`push-notifications.js`: keep them the same. Theme classes live on `<html>`, never
+  `body`. Controls the JS adds to the masthead fill slots in `src/partials/header.html` that keep their room from the
+  first paint (`.tool-slot`, `.search-slot`): a new one needs a slot of the same size, or the page jumps when the JS
+  arrives. The fonts are not preloaded, on purpose (UI skill, Typography).
+- z-index only through the `--z-*` tokens on `:root` in `style.css` (the scale is in the UI skill), never a number.
 
 ## English pages are static HTML under `/en/`, generated after the Vite build
 
@@ -88,7 +118,25 @@ truth for the Faro-inspired design system (palette, typography, spacing, compone
   `src/utils/site-root.js`; a bare relative path 404s from `/en/`. Links between pages stay relative on purpose
   (inside `/en/` they lead to the English pages).
 - `sitemap.xml` has two `<url>` entries per page (PT and `/en/`), each with the three alternates.
-- `sw.js` lists both `./page.html` and `./en/page.html`.
+- `<html lang="pt-PT">` in every page, `en-GB` in `/en/` (set by `build-en.mjs`; `HTML_LANG` in `src/intl/i18n.js`
+  for the dynamic mode), so a screen reader does not pick a Brazilian or US voice.
+- The Portuguese pages are translated at build time too (`pt.json` applied), so the browser only needs the keys the
+  JS uses: the build writes `dist/assets/lang/<lang>.runtime.json` (`scripts/runtime-dictionary.mjs`, ~8 KB with
+  gzip instead of ~68 KB) and the static pages load it; `npm run dev` and the `NO_EN` pages load the full file. A key
+  used from JS must be written in the source: a quoted literal, or a template literal that starts with the key
+  (`` t(`holidays.names.${id}`) ``), never one that starts with a variable (`` t(`${group}.level_${x}`) ``): the
+  build cannot find it and the page shows the raw value (`tests/runtime-dictionary.test.js` rejects it).
+- JS that adds children to an element with `data-i18n` loses them whenever that element is translated (dev mode,
+  a language change): give the translated text its own `<span>` (the panel titles in `oque-fazer-hoje.html`, which
+  get the «Aplica-se hoje» badge).
+- `404.html`: GitHub Pages serves it for any missing path, at any depth, so the build makes its URLs absolute
+  (`ROOT_RELATIVE_PAGES` in `build-en.mjs`, both languages). A missing `/en/…` path (unless the saved language is
+  Portuguese), or any missing path when the saved language is English, is sent to `/en/404.html`
+  (`redirectTarget()` in `i18n.js`). It is in `NOT_IN_SITEMAP` and `NOT_IN_NAV`.
+- `sw.js` precaches only the pages that must work offline before their first visit: `index.html`, `offline.html`,
+  `saude.html` and `saude-onde-ir-agora.html`, each as `./x` and `./en/x` (`SW_CORE` in `scripts/check-site.mjs`),
+  plus `assets/js/display-prefs.js` and the two runtime dictionaries. Every other page is saved when it is opened
+  with a connection, and `offline.html` lists only the pages that really are in the cache.
 
 ## The build actually bundles and hashes JS/CSS — don't assume it doesn't
 
@@ -105,12 +153,12 @@ This tripped up a prior session badly, so it's spelled out explicitly:
   over from the copy step. Verify against the actual built HTML's `<script src>`/`<link href>` first
   (`docker exec cidadedefaro-dev npm run build` then `grep` `dist/*.html`).
 - Practical implication for `sw.js`: you **cannot** statically list the real JS/CSS bundle URLs in
-  `PRECACHE_URLS`/`HTML_PAGES` — their filenames are hash-derived and unknown until build time. Don't add raw
+  `PRECACHE_URLS`/`DATA_FILES` — their filenames are hash-derived and unknown until build time. Don't add raw
   `src/*.js` or `assets/styles/*.css` paths there. Instead rely on the runtime "Cache First" fetch handler
   (already in `sw.js`, matches any `.css`/`.js`/`.json` request) to opportunistically cache the real hashed
-  bundles as pages are visited. Only precache things requested at their literal, unhashed path: page HTML itself
-  (`index.html`, `mapa.html`, ...) and JSON files fetched at runtime via `fetch()` from `assets/data/*.json`
-  (these are not part of the HTML import graph, so Vite doesn't touch them).
+  bundles as pages are visited. Only precache things requested at their literal, unhashed path: the core page HTML
+  (see `/en/` above), `assets/js/display-prefs.js`, `assets/lang/*.runtime.json` and JSON files fetched at runtime
+  via `fetch()` from `assets/data/*.json` (these are not part of the HTML import graph, so Vite doesn't touch them).
 - Whenever you touch `sw.js`'s cached asset lists, bump `CACHE_VERSION` — otherwise already-installed clients can
   keep serving a stale cache under the same cache name indefinitely.
 
@@ -152,8 +200,11 @@ This tripped up a prior session badly, so it's spelled out explicitly:
 - `npm run build` — production build
 - `npm run preview` — preview production build locally
 - `npm run check` — consistency check (`scripts/check-site.mjs`): PT/EN i18n keys, `data-i18n` keys used in HTML,
-  and every `htmlPages` entry present in `sitemap.xml`, navigation/footer and `sw.js`. Runs in CI; `--warnings` lists
-  values identical in PT and EN. It also fails on malformed `tel:`/`sms:` links (digits and a leading `+` only) and
+  and every `htmlPages` entry present in `sitemap.xml` and navigation/footer; `sw.js` must precache the core pages
+  (`SW_CORE`) and may only name pages that exist. Runs in CI; `--warnings` lists
+  values identical in PT and EN. It also fails on malformed `tel:`/`sms:` links (digits and a leading `+` only), on
+  9-digit phone numbers without a `tel:` link (in HTML, and in translations used as an element's content), on a
+  `<span data-i18n>` whose translation has markup but no `data-i18n-html="true"` (it would show as text), and
   warns about `data-verified="YYYY-MM-DD"` blocks older than 180 days (rules in `scripts/check-content.mjs`; use
   `isStale` from `src/utils/stale.js` for the age of any hand-verified data). Page exceptions are the `NOT_IN_*` sets at the top of the script.
 - `npm test` — Vitest unit tests in `tests/` (jsdom). Logic files export their classes/functions for tests

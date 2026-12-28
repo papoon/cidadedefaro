@@ -27,6 +27,15 @@ let mapaRota = null;
 let mapaRotaInicializado = false;
 
 // Popup "<strong>label</strong><br>nome" construído com DOM (sem interpolar HTML)
+// Local escolhido numa das listas: o nome como aparece na lista (já na língua da página) e a
+// etiqueta da lista ("De onde"), para o popup e para o nome do marcador
+function escolhaDe(selectId, local) {
+    const select = document.getElementById(selectId);
+    const nome = select?.selectedOptions?.[0]?.textContent.trim() || local.nome;
+    const rotulo = document.querySelector(`label[for="${selectId}"]`)?.textContent.trim().replace(/:$/, '') || '';
+    return { nome, rotulo };
+}
+
 function criarPopupLocal(label, nome) {
     const wrap = document.createElement('div');
     const strong = document.createElement('strong');
@@ -74,6 +83,14 @@ function formatarDistancia(km) {
     }
 }
 
+const t = (key, fallback) => {
+    const value = window.i18n?.t?.(key);
+    return typeof value === 'string' ? value : fallback;
+};
+
+// Cópia da marcação dos resultados, guardada ao carregar a página (ver calcularTempo)
+let resultadosOriginais = null;
+
 // Função para mostrar mensagem de erro
 function mostrarErro(mensagem) {
     const resultsContainer = document.getElementById('results');
@@ -96,12 +113,12 @@ function calcularTempo() {
 
     // Validação
     if (!origemId || !destinoId) {
-        mostrarErro('Por favor, selecione origem e destino.');
+        mostrarErro(t('mobility.error_select', 'Escolha a origem e o destino.'));
         return;
     }
 
     if (origemId === destinoId) {
-        mostrarErro('Origem e destino não podem ser o mesmo local.');
+        mostrarErro(t('mobility.error_same', 'A origem e o destino não podem ser o mesmo local.'));
         return;
     }
 
@@ -126,39 +143,9 @@ function calcularTempo() {
     // Atualizar interface
     const resultsContainer = document.getElementById('results');
     
-    // Restaurar estrutura de resultados se necessário (caso tenha sido substituída por erro)
-    if (!document.getElementById('tempo-pe')) {
-        resultsContainer.innerHTML = `
-            <div class="result-card">
-                <h4>A pé</h4>
-                <div class="result-info">
-                    <div class="result-item">
-                        <div class="result-label">Tempo estimado</div>
-                        <div class="result-value" id="tempo-pe">--</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Distância</div>
-                        <div class="result-value" id="distancia-pe">--</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="result-card">
-                <h4>De bicicleta</h4>
-                <div class="result-info">
-                    <div class="result-item">
-                        <div class="result-label">Tempo estimado</div>
-                        <div class="result-value" id="tempo-bicicleta">--</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Distância</div>
-                        <div class="result-value" id="distancia-bicicleta">--</div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="mapa-rota" class="map-container"></div>
-        `;
+    // Uma mensagem de erro substitui os resultados: repor a marcação original (já na língua da página)
+    if (!document.getElementById('tempo-pe') && resultadosOriginais) {
+        resultsContainer.replaceChildren(...resultadosOriginais.cloneNode(true).childNodes);
     }
     
     document.getElementById('tempo-pe').textContent = formatarTempo(tempoPe);
@@ -232,11 +219,13 @@ function inicializarMapaRota(origem, destino) {
         });
 
         // Adicionar marcadores
-        const marcadorOrigem = L.marker([origem.lat, origem.lng], { icon: iconeOrigem }).addTo(mapaRota);
-        marcadorOrigem.bindPopup(criarPopupLocal('Origem', origem.nome));
+        const de = escolhaDe('origem', origem);
+        const para = escolhaDe('destino', destino);
+        const marcadorOrigem = L.marker([origem.lat, origem.lng], { icon: iconeOrigem, title: `${de.rotulo}: ${de.nome}` }).addTo(mapaRota);
+        marcadorOrigem.bindPopup(criarPopupLocal(de.rotulo, de.nome));
 
-        const marcadorDestino = L.marker([destino.lat, destino.lng], { icon: iconeDestino }).addTo(mapaRota);
-        marcadorDestino.bindPopup(criarPopupLocal('Destino', destino.nome));
+        const marcadorDestino = L.marker([destino.lat, destino.lng], { icon: iconeDestino, title: `${para.rotulo}: ${para.nome}` }).addTo(mapaRota);
+        marcadorDestino.bindPopup(criarPopupLocal(para.rotulo, para.nome));
 
         // Adicionar linha entre origem e destino
         const linha = L.polyline([
@@ -265,6 +254,8 @@ function inicializarMapaRota(origem, destino) {
 
 // Inicializar eventos quando o DOM estiver pronto
 document.addEventListener('DOMContentLoaded', function() {
+    resultadosOriginais = document.getElementById('results')?.cloneNode(true) || null;
+
     // Adicionar listeners para os selectores
     const selectOrigem = document.getElementById('origem');
     const selectDestino = document.getElementById('destino');

@@ -21,7 +21,7 @@ describe('i18n', () => {
   it('carrega português por omissão e traduz elementos', () => {
     expect(window.i18n.getCurrentLanguage()).toBe('pt')
     expect(document.getElementById('t').textContent).toBe(lang('pt').nav.home)
-    expect(document.documentElement.lang).toBe('pt')
+    expect(document.documentElement.lang).toBe('pt-PT')
   })
 
   it('traduz atributos com data-i18n-attr sem mexer no texto', () => {
@@ -41,5 +41,6 @@ describe('i18n', () => {
     await loaded
     expect(document.getElementById('t').textContent).toBe(lang('en').nav.home)
     expect(localStorage.getItem('guiafaro-lang')).toBe('en')
+    expect(document.documentElement.lang).toBe('en-GB')
   })
 })

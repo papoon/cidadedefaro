@@ -43,7 +43,7 @@ let statusOfflineExibido = false;
 window.addEventListener('online', () => {
     console.log('✓ Conexão restaurada');
     ocultarNotificacaoOffline();
-    mostrarNotificacao('Ligação restaurada', 'success');
+    mostrarNotificacao(window.i18n?.t('offline.back_online') || 'Ligação restaurada', 'success');
 });
 
 window.addEventListener('offline', () => {
@@ -57,6 +57,19 @@ window.addEventListener('load', () => {
         mostrarNotificacaoOffline();
     }
 });
+
+// Página offline (offline.html): mostrar só as páginas que estão mesmo guardadas neste aparelho.
+// O service worker guarda as essenciais na instalação e as outras quando são abertas com ligação;
+// as restantes levariam outra vez a esta página. Sem a Cache API, a lista fica completa.
+export async function marcarPaginasGuardadas(lista = document.getElementById('cached-pages-list')) {
+    if (!lista || !('caches' in window)) return;
+    await Promise.all(Array.from(lista.querySelectorAll('a[href]'), async (link) => {
+        const guardada = await caches.match(link.href).catch(() => undefined);
+        const item = link.closest('li');
+        if (item) item.hidden = !guardada;
+    }));
+}
+marcarPaginasGuardadas();
 
 // Funções de notificação
 function mostrarNotificacaoOffline() {
@@ -77,7 +90,15 @@ function mostrarNotificacaoOffline() {
         document.body.appendChild(notificacao);
     }
     
-    // Adicionar estilos se ainda não existirem
+    garantirEstilosNotificacoes();
+    notificacao.style.display = 'block';
+    statusOfflineExibido = true;
+}
+
+// Os estilos dos três avisos (sem rede, ligação restaurada, versão nova). Cada aviso chama esta
+// função: antes só o aviso sem rede a chamava, e a barra «Há uma versão nova do site» aparecia
+// sem estilos no fim da página (quem não tinha estado sem rede nunca a via).
+function garantirEstilosNotificacoes() {
     if (!document.getElementById('offline-notification-styles')) {
         const styles = document.createElement('style');
         styles.id = 'offline-notification-styles';
@@ -90,7 +111,7 @@ function mostrarNotificacaoOffline() {
                 background-color: var(--warn-tint); color: var(--ink); border-bottom: 1px solid var(--warn);
                 padding: 0.75rem;
                 text-align: center;
-                z-index: 10000;
+                z-index: var(--z-toast);
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
                 animation: slideDown 0.3s ease-out;
             }
@@ -136,7 +157,7 @@ function mostrarNotificacaoOffline() {
                 padding: 1rem 1.5rem;
                 border-radius: var(--radius-sm);
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                z-index: 9999;
+                z-index: var(--z-toast);
                 animation: fadeInUp 0.3s ease-out;
                 max-width: 400px;
             }
@@ -173,20 +194,41 @@ function mostrarNotificacaoOffline() {
                 }
             }
             
+            /* width: without it, left: 50% leaves the bar half the screen. The animation keeps
+               translateX(-50%): with fadeInUp the bar slid in off-centre and then jumped */
             .update-notification {
                 position: fixed;
                 bottom: 2rem;
                 left: 50%;
                 transform: translateX(-50%);
+                width: max-content;
+                max-width: min(92vw, 28rem);
                 background-color: var(--ink); color: var(--paper);
                 padding: 1rem 1.5rem;
                 border-radius: var(--radius-sm);
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                z-index: 9999;
+                z-index: var(--z-toast);
                 display: flex;
                 gap: 1rem;
                 align-items: center;
-                animation: fadeInUp 0.3s ease-out;
+                animation: fadeInUpCentered 0.3s ease-out;
+            }
+
+            /* Clear of the phone tab bar (src/partials/footer.html), like .notification in style.css */
+            @media (max-width: 768px) {
+                .update-notification,
+                .notification-toast { bottom: calc(3.5rem + 2px + var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+            }
+
+            @keyframes fadeInUpCentered {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, 1rem);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate(-50%, 0);
+                }
             }
             
             .update-notification button {
@@ -201,9 +243,6 @@ function mostrarNotificacaoOffline() {
         `;
         document.head.appendChild(styles);
     }
-    
-    notificacao.style.display = 'block';
-    statusOfflineExibido = true;
 }
 
 function ocultarNotificacaoOffline() {
@@ -217,7 +256,8 @@ function ocultarNotificacaoOffline() {
     statusOfflineExibido = false;
 }
 
-function mostrarNotificacao(mensagem, tipo = 'success') {
+export function mostrarNotificacao(mensagem, tipo = 'success') {
+    garantirEstilosNotificacoes();
     const toast = document.createElement('div');
     toast.className = `notification-toast ${tipo}`;
     toast.textContent = mensagem;
@@ -233,15 +273,16 @@ function mostrarNotificacao(mensagem, tipo = 'success') {
     }, 3000);
 }
 
-function mostrarNotificacaoAtualizacao() {
+export function mostrarNotificacaoAtualizacao() {
+    garantirEstilosNotificacoes();
     const notificacao = document.createElement('div');
     notificacao.className = 'update-notification';
     const texto = document.createElement('span');
-    texto.textContent = 'Nova versão disponível.';
+    texto.textContent = window.i18n?.t('offline.update_available') || 'Há uma versão nova do site.';
     // Sem onclick="…": a CSP não permite JavaScript inline
     const botao = document.createElement('button');
     botao.type = 'button';
-    botao.textContent = 'Atualizar agora';
+    botao.textContent = window.i18n?.t('offline.update_now') || 'Atualizar agora';
     botao.addEventListener('click', atualizarPagina);
     notificacao.append(texto, botao);
     document.body.appendChild(notificacao);
